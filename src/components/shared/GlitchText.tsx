@@ -11,11 +11,12 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
   className = '',
   color = 'white' 
 }) => {
+  // Map color options to design system colors
   const colorClasses = {
-    red: 'text-red-500',
-    blue: 'text-blue-500',
-    green: 'text-green-500',
-    white: 'text-white',
+    red: 'text-[#ff0033]',      // Red glitch effect color
+    blue: 'text-[#0066ff]',     // Blue glitch effect color
+    green: 'text-[#00ff41]',    // Green from design system primary
+    white: 'text-[#fadae9]',    // White from design system on-background
   };
 
   // Add keyframe animations to the document head if not already present
