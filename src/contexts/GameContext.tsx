@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { GameState, VimMode, Level } from '../types';
+import { GameState, VimMode, Level, NarrativeState } from '../types';
 import { CURRICULUM } from '../../constants';
 import * as STATIC_LEVELS_MOD from '../../constants_static';
 
@@ -43,6 +43,14 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [currentLevel, setCurrentLevel] = useState<Level | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [narrativeState, setNarrativeState] = useState<NarrativeState>({
+    currentEpisode: null,
+    storyBeatsCompleted: [],
+    eventsDiscovered: [],
+    charactersMet: [],
+    loreFragments: [],
+    narrativeFlags: {}
+  });
   const hasJumpedRef = useRef(false);
 
   const loadLevel = async (index: number) => {
@@ -56,6 +64,14 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     
     // Logic: Only show EPISODE_INTRO if we are moving to a NEW episode AND it's not the very first level.
     const isNewEpisode = index > 0 && prevConfig && config.episode > prevConfig.episode;
+    
+    // Update narrative state when episode changes
+    if (isNewEpisode) {
+      setNarrativeState(prev => ({
+        ...prev,
+        currentEpisode: config.episode
+      }));
+    }
     
     setIsLoading(true);
     
@@ -136,7 +152,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     currentLevel,
     setCurrentLevel,
     isLoading,
-    loadLevel
+    loadLevel,
+    narrativeState,
+    setNarrativeState
   };
 
   return (

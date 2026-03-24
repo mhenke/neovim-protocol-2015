@@ -1,4 +1,5 @@
 export * from './narrative';
+import { NarrativeState } from './narrative';
 
 import React from 'react';
 
@@ -101,4 +102,6 @@ export interface GameContextType {
   setCurrentLevel: React.Dispatch<React.SetStateAction<Level | null>>;
   isLoading: boolean;
   loadLevel: (index: number) => Promise<void>;
+  narrativeState: NarrativeState;
+  setNarrativeState: React.Dispatch<React.SetStateAction<NarrativeState>>;
 }
