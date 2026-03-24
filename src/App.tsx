@@ -4,6 +4,7 @@ import { TerminalLayout } from './components/layout/TerminalLayout';
 import { VimEditor } from './components/vim/VimEditor';
 import { useGame } from './contexts/GameContext';
 import { GlitchText } from './components/shared/GlitchText';
+import { StatusBar } from './components/layout/StatusBar';
 
 const AppContent: React.FC = () => {
   const { gameState, currentLevel, loadLevel } = useGame();
@@ -44,11 +45,7 @@ const AppContent: React.FC = () => {
         </div>
         
         {/* Status Bar */}
-        <div className="border-t border-[#33ff00] py-1 px-4 flex items-center justify-between text-xs bg-black bg-opacity-50">
-          <div>MODE: {gameState.mode}</div>
-          <div>CURSOR: {gameState.cursor.y + 1},{gameState.cursor.x + 1}</div>
-          <div>STATUS: {gameState.status}</div>
-        </div>
+        <StatusBar />
       </div>
     </TerminalLayout>
   );
