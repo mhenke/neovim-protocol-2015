@@ -1,3 +1,5 @@
+export * from './narrative';
+
 import React from 'react';
 
 export enum VimMode {
