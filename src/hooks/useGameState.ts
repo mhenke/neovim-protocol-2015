@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { GameState, VimMode, Level } from '../../types';
+import { GameState, VimMode, Level } from '../types';
 import { CURRICULUM } from '../../constants';
 import * as STATIC_LEVELS_MOD from '../../constants_static';
 

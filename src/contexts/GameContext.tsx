@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { GameState, VimMode, Level } from '../../types';
+import { GameState, VimMode, Level } from '../types';
 import { CURRICULUM } from '../../constants';
 import * as STATIC_LEVELS_MOD from '../../constants_static';
 
@@ -9,14 +9,7 @@ const STATIC_LEVELS: any = (STATIC_LEVELS_MOD as any).default ||
                            STATIC_LEVELS_MOD as any;
 
 // Define the context type
-interface GameContextType {
-  gameState: GameState;
-  setGameState: React.Dispatch<React.SetStateAction<GameState>>;
-  currentLevel: Level | null;
-  setCurrentLevel: React.Dispatch<React.SetStateAction<Level | null>>;
-  isLoading: boolean;
-  loadLevel: (index: number) => Promise<void>;
-}
+import { GameContextType } from '../types';
 
 // Create the context
 const GameContext = createContext<GameContextType | undefined>(undefined);
