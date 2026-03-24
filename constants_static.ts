@@ -33,8 +33,6 @@ export const STATIC_LEVELS: Record<number, GeminiLevelResponse> = {
         type: "verify_key_sequence",
         expectedKeySequence: ["j", "l", "l", "l"],
         value: "Agent Echo - Last Transmission",
-        cursor: 3,
-        cursorExact: true,
         loreFragment: "LOG_00: \"Backdoor found. I have breached the R&D perimeter.\"",
         keyHint: "j l"
       },
@@ -215,7 +213,7 @@ export const STATIC_LEVELS: Record<number, GeminiLevelResponse> = {
     loreReveal: "LOG_06: 'The firewall config is a web of lies. I've rewoven it.' - Echo",
     hints: ["`ci\"` changes inside double quotes.", "`diw` deletes inner word.", "`daw` deletes a word (with space)."],
     tasks: [
-      { description: "Change the policy to 'deny'.", type: "contains", value: \"\"deny\"\", loreFragment: "LOG_06A: 'Flipping the policy bit.'", keyHint: "ci\"" },
+      { description: "Change the policy to 'deny'.", type: "contains", value: '"deny"', loreFragment: "LOG_06A: 'Flipping the policy bit.'", keyHint: "ci\"" },
       { description: "Delete just the word 'me' from 'delete_me' using 'diw'.", type: "contains", value: "delete_ and_space", loreFragment: "LOG_06B: 'Inner word deletion.'", keyHint: "diw" },
       { description: "Delete the word 'and_space' and the space before it using 'daw'.", type: "missing", value: "and_space", loreFragment: "LOG_06C: 'Word and space deletion.'", keyHint: "daw" },
     ]

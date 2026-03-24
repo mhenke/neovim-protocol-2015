@@ -1,5 +1,5 @@
 
-import { GameState, Cursor, VimMode } from '../types';
+import { GameState, Cursor, VimMode } from '@/types';
 
 // --- Helpers ---
 

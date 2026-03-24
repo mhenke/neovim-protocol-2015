@@ -58,12 +58,12 @@ The application uses **Google Gemini 1.5 Flash** to dynamically generate hacking
     This application requires a Google Gemini API Key.
     Create a `.env` file in the root directory:
     ```env
-    API_KEY=your_google_gemini_api_key_here
+    GEMINI_API_KEY=your_google_gemini_api_key_here
     ```
 
 4.  **Run the application**
     ```bash
-    npm start
+    npm run dev
     ```
     Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
 
@@ -73,6 +73,56 @@ The application uses **Google Gemini 1.5 Flash** to dynamically generate hacking
 *   **Styling**: TailwindCSS (Custom animations for CRT effects)
 *   **AI/LLM**: Google GenAI SDK (`@google/genai`)
 *   **Font**: Fira Code & VT323 (Google Fonts)
+
+## 👨‍💻 Development
+
+For developers and AI coding agents working on this project, please refer to the [AGENTS.md](AGENTS.md) file which contains:
+
+*   Build/lint/test commands
+*   Code style guidelines
+*   Project structure and conventions
+*   Vim engine implementation requirements
+*   Task validation requirements
+*   Performance and accessibility considerations
+
+This file is essential for maintaining consistency and quality when contributing to the project.
+
+## 📖 Project Overview
+
+**Neovim Protocol: 2015** is a retro-futuristic terminal game that teaches Neovim/Vim keyboard shortcuts through an immersive cyberpunk narrative.
+
+### Core Concept
+- Players assume the role of "Ghost", a hacker trying to rescue an AI named "Echo" from a corporate mainframe
+- Gameplay involves solving hacking challenges using authentic Vim keybindings (hjkl navigation, insert mode, text objects, etc.)
+- The interface is a stylized terminal with CRT effects, glitch text, and cyberpunk aesthetics
+
+### Technical Implementation
+- **Frontend**: React 19 + TypeScript with TailwindCSS for styling
+- **Vim Engine**: Custom implementation in TypeScript (not WASM) supporting Normal, Insert, Visual, and Command modes
+- **AI Integration**: Google Gemini API dynamically generates level content while following a strict curriculum
+- **Game Structure**: 3 Episodes (Foundation, Efficiency, Mastery) with 15 progressive levels teaching Vim skills
+
+### Key Features
+- Authentic Vim keybinding simulation with accurate cursor behavior and text manipulation
+- Narrative progression with character dialogues (Anchor, Echo, NETOPS, WATCHDOG)
+- Task validation system that checks for specific text changes or cursor positions
+- Performance tracking with time limits and keystroke counts
+- Retro UI with scanlines, screen flicker, and glitch effects
+
+### Educational Approach
+- Levels are carefully designed to teach one Vim concept at a time
+- Tasks progress from basic navigation (hjkl) to advanced features (registers, macros, global substitution)
+- Immediate feedback through narrative "lore fragments" when completing tasks
+- Curriculum-aligned challenges that match real Neovim behavior
+
+### Development Guidelines
+- Strict adherence to authentic Vim behavior for all operations
+- TypeScript for type safety with explicit interfaces
+- Task validation logic in `constants_static.ts` with corresponding documentation
+- No mouse/GUI interactions - pure keyboard-driven gameplay
+- Performance optimized with React.memo, useMemo, and proper state management
+
+This project combines technical implementation of a Vim engine with narrative design to create an engaging way to learn Vim muscle memory through gameplay.
 
 ## 📝 License
 
