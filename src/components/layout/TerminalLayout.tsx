@@ -8,16 +8,16 @@ interface TerminalLayoutProps {
 
 export const TerminalLayout: React.FC<TerminalLayoutProps> = ({ children, showHeader = true }) => {
   return (
-    <div className="h-screen bg-[#050505] text-[#a9b7c6] font-mono flex flex-col relative overflow-hidden">
-      {/* Background Noise */}
+    <div className="h-screen cyberpunk-bg font-mono flex flex-col relative overflow-hidden">
+      {/* Background Grid with design system colors */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-0 pointer-events-none bg-[length:100%_4px,3px_100%]"></div>
       
-      {/* Scanlines overlay for CRT effect */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0)_50%,rgba(0,0,0,0.1)_50%)] z-10 pointer-events-none bg-[length:100%_4px] animate-pulse opacity-30"></div>
+      {/* CRT Scanline Overlay */}
+      <div className="scanline-overlay z-10"></div>
       
       {/* Header */}
       {showHeader && (
-        <div className="border-b border-[#33ff00] py-2 px-4 flex items-center justify-between">
+        <div className="border-b cyberpunk-border py-2 px-4 flex items-center justify-between">
           <GlitchText 
             text="NEOVIM PROTOCOL: 2015" 
             className="text-xl" 
@@ -47,7 +47,7 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({ children, showHe
       
       {/* Status bar */}
       {showHeader && (
-        <div className="border-t border-[#33ff00] py-1 px-4 flex items-center justify-between text-xs">
+        <div className="status-bar">
           <div>STATUS: OPERATIONAL</div>
           <div>ENCRYPTION: AES-256</div>
         </div>
