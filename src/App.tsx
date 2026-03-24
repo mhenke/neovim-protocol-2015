@@ -11,7 +11,7 @@ const AppContent: React.FC = () => {
   // Load the first level on initial render
   React.useEffect(() => {
     loadLevel(0);
-  }, [loadLevel]);
+  }, []); // Empty dependency array so it only runs once
 
   return (
     <TerminalLayout>
@@ -24,7 +24,7 @@ const AppContent: React.FC = () => {
             color="green" 
           />
           <div className="text-sm">
-            LEVEL {currentLevel?.config.id || 0} - {currentLevel?.config.title || 'INITIALIZING'}
+            LEVEL {currentLevel?.config.id || 0} - {currentLevel?.config.episodeTitle || 'INITIALIZING'}
           </div>
         </div>
         
