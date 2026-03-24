@@ -1,4 +1,8 @@
 import { LevelConfig } from '../types';
+import { levels } from '../content/levels';
+import { episodes } from '../content/episodes';
+import { narrativeContent } from '../content/narrative';
+import { characters } from '../content/characters';
 
 export interface NarrativeContent {
   gameIntro: {
@@ -56,7 +60,9 @@ export const narrativeService: NarrativeContent = {
   },
 
   episodeIntro: (episode: number) => {
-    const episodes: Record<number, any> = {
+    const episodeData = episodes.find(e => e.id === episode) || episodes[0];
+    
+    const episodeMessages: Record<number, any> = {
       1: {
         title: "THE BREACH",
         description: "Agent 'Echo' went dark 72 hours ago. You are at the perimeter.\n\nThe system logs are fragmented, but they contain the coordinates to the R&D sector.\n\nUse basic navigation and editing tools to reconstruct the trail without tripping the perimeter alarms.",
@@ -83,18 +89,21 @@ export const narrativeService: NarrativeContent = {
       }
     };
     
-    return episodes[episode] || episodes[1];
+    return episodeMessages[episode] || episodeMessages[1];
   },
 
   levelIntro: (level: LevelConfig) => {
+    const levelData = levels.find(l => l.id === level.id) || levels[0];
     return {
-      title: level.episodeTitle,
-      objective: level.objective,
-      skills: level.newKeys
+      title: levelData.title,
+      objective: levelData.objective,
+      skills: levelData.skills
     };
   },
 
   levelComplete: (level: LevelConfig, stats: { time: number; keystrokes: number; efficiency: number }) => {
+    const levelData = levels.find(l => l.id === level.id) || levels[0];
+    
     // Determine efficiency rating
     const efficiencyRating = stats.efficiency >= 90 ? 'S' : 
                             stats.efficiency >= 75 ? 'A' : 
@@ -107,15 +116,17 @@ export const narrativeService: NarrativeContent = {
                            efficiencyRating === 'C' ? 'text-purple-400' : 'text-red-400';
     
     return {
-      title: level.episodeTitle,
-      skills: level.newKeys,
+      title: levelData.title,
+      skills: levelData.skills,
       efficiencyRating,
       efficiencyColor
     };
   },
 
   episodeComplete: (episode: number) => {
-    const episodes: Record<string, any> = {
+    const episodeData = episodes.find(e => e.id === episode) || episodes[0];
+    
+    const episodeMessages: Record<string, any> = {
       "1": {
         title: "THE BREACH COMPLETE",
         summary: "Perimeter logs decrypted. R&D sector coordinates acquired.",
@@ -145,7 +156,7 @@ export const narrativeService: NarrativeContent = {
       }
     };
     
-    return episodes[episode.toString()] || episodes["1"];
+    return episodeMessages[episode.toString()] || episodeMessages["1"];
   },
 
   gameComplete: {
