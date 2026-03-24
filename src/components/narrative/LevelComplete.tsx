@@ -3,6 +3,8 @@ import { TerminalLayout } from '../layout/TerminalLayout';
 import { GlitchText } from '../shared/GlitchText';
 import { Button } from '../shared/Button';
 import { StoryPanel } from '../ui/StoryPanel';
+import { narrativeService } from '../../services/narrativeService';
+import { LevelConfig } from '../../types';
 
 interface LevelCompleteProps {
   level: {
@@ -25,16 +27,19 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
   onNext,
   onReplay
 }) => {
-  // Determine efficiency rating
-  const efficiencyRating = stats.efficiency >= 90 ? 'S' : 
-                          stats.efficiency >= 75 ? 'A' : 
-                          stats.efficiency >= 60 ? 'B' : 
-                          stats.efficiency >= 40 ? 'C' : 'D';
+  // Create a LevelConfig object to pass to the narrative service
+  const levelConfig: LevelConfig = {
+    id: level.number,
+    episode: Math.ceil(level.number / 5), // Roughly map level to episode
+    episodeTitle: level.title,
+    filename: `level_${level.number}.txt`,
+    objective: "",
+    newKeys: level.skills,
+    mechanics: []
+  };
   
-  const efficiencyColor = efficiencyRating === 'S' ? 'text-yellow-400' : 
-                          efficiencyRating === 'A' ? 'text-green-400' : 
-                          efficiencyRating === 'B' ? 'text-blue-400' : 
-                          efficiencyRating === 'C' ? 'text-purple-400' : 'text-red-400';
+  // Get content from narrative service
+  const content = narrativeService.levelComplete(levelConfig, stats);
 
   return (
     <TerminalLayout showHeader={false}>
@@ -53,7 +58,7 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
             <h3 className="text-green-400 text-xl font-bold mb-4 text-center">MISSION STATUS</h3>
             <div className="bg-gray-800 bg-opacity-50 border border-green-500 rounded-lg p-4 mb-6">
               <p className="text-gray-200 text-lg font-mono text-center">
-                "{level.title}" successfully completed
+                "{content.title}" successfully completed
               </p>
             </div>
             
@@ -68,14 +73,14 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
                 <div className="text-gray-400">KEYSTROKES</div>
               </div>
               <div className="bg-gray-800 bg-opacity-50 border border-green-500 rounded-lg p-4 text-center">
-                <div className={`text-2xl font-bold ${efficiencyColor}`}>{efficiencyRating}</div>
+                <div className={`text-2xl font-bold ${content.efficiencyColor}`}>{content.efficiencyRating}</div>
                 <div className="text-gray-400">EFFICIENCY</div>
               </div>
             </div>
             
             <h3 className="text-green-400 text-xl font-bold mb-4 text-center">SKILLS MASTERED</h3>
             <div className="flex flex-wrap justify-center gap-2 mb-8">
-              {level.skills.map((skill, index) => (
+              {content.skills.map((skill, index) => (
                 <span 
                   key={index} 
                   className="px-3 py-1 bg-green-900 bg-opacity-30 border border-green-500 rounded-full text-green-400 text-sm"

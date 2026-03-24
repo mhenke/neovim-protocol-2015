@@ -5,6 +5,7 @@ import { VimEditor } from './components/vim/VimEditor';
 import { useGame } from './contexts/GameContext';
 import { GlitchText } from './components/shared/GlitchText';
 import { StatusBar } from './components/layout/StatusBar';
+import { narrativeService } from './services/narrativeService';
 
 // Narrative components
 import { GameIntro } from './components/narrative/GameIntro';
@@ -34,31 +35,24 @@ const AppContent: React.FC = () => {
   }
 
   if (gameState.status === 'EPISODE_INTRO' && currentLevel) {
-    // Map episodes to narrative data
-    const episodeData: Record<number, any> = {
-      1: {
-        number: 1,
-        title: "THE BREACH",
-        description: "Agent 'Echo' went dark 72 hours ago. You are at the perimeter.\n\nThe system logs are fragmented, but they contain the coordinates to the R&D sector.\n\nUse basic navigation and editing tools to reconstruct the trail without tripping the perimeter alarms.",
-        color: 'blue' as const
-      },
-      2: {
-        number: 2,
-        title: "THE TRACE",
-        description: "You've breached R&D. The security here is adaptive. 'Watcher' daemons trace every connection.\n\nSpeed is your only defense. You must manipulate data structures instantly. Repetitive actions will get you caught.\n\nEfficiency is survival.",
-        color: 'purple' as const
-      },
-      3: {
-        number: 3,
-        title: "THE CORE",
-        description: "You've reached the Core. The truth is worse than we thought.\n\nEcho wasn't captured. Echo was uploaded. They are the system now.\n\nTo free them, you must operate with surgical precision. The interface provides no help here. You must know your tools.",
-        color: 'yellow' as const
-      }
+    // Get episode data from narrative service
+    const episodeContent = narrativeService.episodeIntro(currentLevel.config.episode);
+    
+    const episodeData = {
+      number: currentLevel.config.episode,
+      title: episodeContent.title,
+      description: episodeContent.description,
+      color: currentLevel.config.episode === 1 ? 'blue' as const : 
+              currentLevel.config.episode === 2 ? 'purple' as const : 'yellow' as const
     };
 
     return (
       <EpisodeIntro 
-        episode={episodeData[currentLevel.config.episode] || episodeData[1]}
+        episode={episodeData}
+        character={episodeContent.character ? {
+          name: episodeContent.character.name,
+          image: undefined // We don't have character images yet
+        } : undefined}
         onStart={() => {
           setGameState(prev => ({ ...prev, status: 'BRIEFING' }));
         }}
@@ -103,16 +97,23 @@ const AppContent: React.FC = () => {
       );
     } else {
       // Episode complete screen
+      const episodeCompleteContent = narrativeService.episodeComplete(currentLevel?.config.episode || 1);
+      
       const episodeCompleteData = {
         number: currentLevel?.config.episode || 1,
-        title: currentLevel?.config.episodeTitle || "Episode Complete",
-        summary: "Episode objectives completed successfully.",
-        nextEpisodeTitle: "Next Episode"
+        title: episodeCompleteContent.title,
+        summary: episodeCompleteContent.summary,
+        nextEpisodeTitle: episodeCompleteContent.nextEpisodeTitle
       };
 
       return (
         <EpisodeComplete 
           episode={episodeCompleteData}
+          character={episodeCompleteContent.character ? {
+            name: episodeCompleteContent.character.name,
+            message: episodeCompleteContent.character.message,
+            image: undefined // We don't have character images yet
+          } : undefined}
           onNext={() => {
             // Load next level
             if (currentLevel) {

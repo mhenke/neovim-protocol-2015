@@ -5,6 +5,7 @@ import { Button } from '../shared/Button';
 import { StoryPanel } from '../ui/StoryPanel';
 import { CharacterPortrait } from '../ui/CharacterPortrait';
 import { NarrativeText } from '../ui/NarrativeText';
+import { narrativeService } from '../../services/narrativeService';
 
 interface GameCompleteProps {
   onReplay: () => void;
@@ -15,13 +16,15 @@ export const GameComplete: React.FC<GameCompleteProps> = ({
   onReplay,
   onMainMenu
 }) => {
+  const content = narrativeService.gameComplete;
+  
   return (
     <TerminalLayout showHeader={false}>
       <div className="flex flex-col items-center justify-center h-full p-4">
         <StoryPanel className="max-w-3xl w-full">
           <div className="text-center mb-6">
             <GlitchText 
-              text="MISSION COMPLETE" 
+              text={content.title} 
               className="text-3xl md:text-4xl mb-2" 
               color="green" 
             />
@@ -37,19 +40,11 @@ export const GameComplete: React.FC<GameCompleteProps> = ({
             <div className="bg-gray-800 bg-opacity-50 border border-green-500 rounded-lg p-6 mb-8">
               <h3 className="text-green-400 text-xl font-bold mb-4 text-center">FINAL TRANSMISSION</h3>
               <div className="text-gray-200 text-lg font-mono">
-                <p className="mb-4">
-                  CONGRATULATIONS, GHOST.
-                </p>
-                <p className="mb-4">
-                  YOU HAVE SUCCESSFULLY BREACHED THE AETHLGARD MAINFRAME AND 
-                  EXTRACTED ECHO FROM THE SYSTEM.
-                </p>
-                <p className="mb-4">
-                  YOUR MASTERY OF NEOVIM HAS SAVED THE DAY.
-                </p>
-                <p>
-                  THE PROTOCOL IS NOW COMPLETE.
-                </p>
+                {content.message.split('\n').map((line, index) => (
+                  <p key={index} className={index > 0 ? "mb-4" : ""}>
+                    {line}
+                  </p>
+                ))}
               </div>
             </div>
             
@@ -58,7 +53,7 @@ export const GameComplete: React.FC<GameCompleteProps> = ({
                 <div className="bg-gray-800 bg-opacity-50 border border-green-500 rounded-lg p-4">
                   <div className="text-green-400 font-bold mb-2">ECHO:</div>
                   <NarrativeText 
-                    text="Thank you, Ghost. I'm finally free from the mainframe. Your skills have saved us both. Until we meet again in the digital realm..."
+                    text={content.characterMessage}
                     className="text-gray-200"
                   />
                 </div>
@@ -67,15 +62,15 @@ export const GameComplete: React.FC<GameCompleteProps> = ({
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
               <div className="bg-gray-800 bg-opacity-50 border border-blue-500 rounded-lg p-4 text-center">
-                <div className="text-2xl font-bold text-blue-400">15</div>
+                <div className="text-2xl font-bold text-blue-400">{content.stats.levels}</div>
                 <div className="text-gray-400">LEVELS MASTERED</div>
               </div>
               <div className="bg-gray-800 bg-opacity-50 border border-purple-500 rounded-lg p-4 text-center">
-                <div className="text-2xl font-bold text-purple-400">∞</div>
+                <div className="text-2xl font-bold text-purple-400">{content.stats.skills}</div>
                 <div className="text-gray-400">VIM SKILLS LEARNED</div>
               </div>
               <div className="bg-gray-800 bg-opacity-50 border border-yellow-500 rounded-lg p-4 text-center">
-                <div className="text-2xl font-bold text-yellow-400">100%</div>
+                <div className="text-2xl font-bold text-yellow-400">{content.stats.success}</div>
                 <div className="text-gray-400">MISSION SUCCESS</div>
               </div>
             </div>

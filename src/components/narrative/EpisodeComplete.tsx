@@ -5,6 +5,7 @@ import { Button } from '../shared/Button';
 import { StoryPanel } from '../ui/StoryPanel';
 import { CharacterPortrait } from '../ui/CharacterPortrait';
 import { NarrativeText } from '../ui/NarrativeText';
+import { narrativeService } from '../../services/narrativeService';
 
 interface EpisodeCompleteProps {
   episode: {
@@ -26,6 +27,9 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
   character,
   onNext 
 }) => {
+  // Get content from narrative service
+  const content = narrativeService.episodeComplete(episode.number);
+  
   return (
     <TerminalLayout showHeader={false}>
       <div className="flex flex-col items-center justify-center h-full p-4">
@@ -43,25 +47,25 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
             <h3 className="text-green-400 text-xl font-bold mb-4 text-center">MISSION SUMMARY</h3>
             <div className="bg-gray-800 bg-opacity-50 border border-green-500 rounded-lg p-4 mb-6">
               <p className="text-gray-200 text-lg font-mono text-center">
-                {episode.summary}
+                {content.summary}
               </p>
             </div>
             
-            {character && (
+            {content.character && (
               <div className="flex flex-col md:flex-row gap-6 mb-8">
                 <div className="flex-shrink-0 flex justify-center md:justify-start">
                   <CharacterPortrait 
-                    src={character.image}
-                    alt={`${character.name} portrait`}
-                    characterName={character.name}
+                    src={character?.image}
+                    alt={`${content.character.name} portrait`}
+                    characterName={content.character.name}
                   />
                 </div>
                 
                 <div className="flex-1">
                   <div className="bg-gray-800 bg-opacity-50 border border-green-500 rounded-lg p-4">
-                    <div className="text-green-400 font-bold mb-2">{character.name}:</div>
+                    <div className="text-green-400 font-bold mb-2">{content.character.name}:</div>
                     <NarrativeText 
-                      text={character.message}
+                      text={content.character.message}
                       className="text-gray-200"
                     />
                   </div>
@@ -71,7 +75,7 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
             
             <div className="text-center mt-8">
               <GlitchText 
-                text={`NEXT: ${episode.nextEpisodeTitle}`} 
+                text={`NEXT: ${content.nextEpisodeTitle}`} 
                 className="text-xl mb-4" 
                 color="blue" 
               />
