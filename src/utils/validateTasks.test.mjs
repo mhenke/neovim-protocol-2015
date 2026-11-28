@@ -4,11 +4,16 @@ import { validateTasks } from './validateTasks.ts';
 import fc from 'fast-check';
 import { STATIC_LEVELS } from '../../constants_static.ts';
 
-const task = (type, value, extra = {}) => ({ description: 'objective', type, value, completed: false, ...extra });
+const task = (type, value, extra = {}) => ({
+  description: 'objective', type, completed: false, ...(value === undefined ? {} : { value }), ...extra,
+});
 const snapshot = { text: ['// Agent Echo', 'next'], cursor: { x: 3, y: 0 }, keys: [] };
 
 test('a motion objective requires both the ordered keys and the target position', () => {
-  const objective = task('verify_key_sequence', 'Agent', { expectedKeySequence: ['j', 'l', 'l', 'l'] });
+  const objective = task('verify_key_sequence', undefined, {
+    expectedKeySequence: ['j', 'l', 'l', 'l'],
+    target: { kind: 'cursor', value: 'Agent' },
+  });
   assert.equal(validateTasks([objective], { ...snapshot, keys: ['l', 'j', 'l', 'l'] })[0].completed, false);
   assert.equal(validateTasks([objective], { ...snapshot, cursor: { x: 0, y: 0 }, keys: ['j', 'l', 'l', 'l'] })[0].completed, false);
   assert.equal(validateTasks([objective], { ...snapshot, keys: ['j', 'l', 'l', 'l'] })[0].completed, true);
@@ -27,18 +32,11 @@ test('an Ex command objective is not satisfied by typing its characters in the b
   assert.equal(validateTasks([objective], { ...snapshot, command: ':w' })[0].completed, true);
 });
 
-test('cursor objectives accept any occurrence of the target on a line', () => {
-  fc.assert(fc.property(
-    fc.constantFrom('ERROR', 'TRACE', 'WARN'),
-    fc.array(fc.constantFrom('a', 'b', ' '), { maxLength: 12 }),
-    (target, filler) => {
-      const line = `${target} ${filler.join('')} ${target}`;
-      const result = validateTasks([task('cursor_on', target)], {
-        text: [line], cursor: { x: line.lastIndexOf(target), y: 0 }, keys: [],
-      });
-      assert.equal(result[0].completed, true);
-    },
-  ), { seed: 20261127, numRuns: 200 });
+test('a command-and-cursor objective requires both an executed command and its target', () => {
+  const objective = task('command_and_cursor_on', 'Agent', { command: [':e next.log', ':e main.log'] });
+  assert.equal(validateTasks([objective], snapshot)[0].completed, false);
+  assert.equal(validateTasks([objective], { ...snapshot, command: ':e next.log', cursor: { x: 0, y: 0 } })[0].completed, false);
+  assert.equal(validateTasks([objective], { ...snapshot, command: ':e next.log' })[0].completed, true);
 });
 
 test('contains and missing objectives agree with the current file contents', () => {
@@ -74,7 +72,9 @@ test('the editing lesson checks the corrected flag, undo, and redo in order', ()
   assert.deepEqual(deleted.map(item => item.completed), [true, false, false]);
   const undone = validateTasks(deleted, { text: original, cursor, keys: ['x', 'u'] });
   assert.deepEqual(undone.map(item => item.completed), [true, true, false]);
-  const redone = validateTasks(undone, { text: corrected, cursor, keys: ['x', 'u', 'Ctrl-r'] });
+  const afterRedo = { cursor: { x: 'critical_flag=1'.length, y: 4 }, keys: ['x', 'u', 'Ctrl-r'] };
+  assert.equal(validateTasks(undone, { text: original, ...afterRedo })[2].completed, false);
+  const redone = validateTasks(undone, { text: corrected, ...afterRedo });
   assert.deepEqual(redone.map(item => item.completed), [true, true, true]);
 });
 
@@ -119,4 +119,23 @@ test('key-sequence objectives match arbitrary exact suffixes only', () => {
     assert.equal(validateTasks([objective], { ...snapshot, keys: [...prefix, ...expected] })[0].completed, true);
     assert.equal(validateTasks([objective], { ...snapshot, keys: [...prefix, ...expected, 'j'] })[0].completed, false);
   }), { seed: 20261130, numRuns: 200 });
+});
+
+test('cursor objectives accept every occurrence and reject positions outside them', () => {
+  fc.assert(fc.property(
+    fc.constantFrom('ERROR', 'TRACE', 'WARN'),
+    fc.array(fc.constantFrom('a', 'b', ' '), { maxLength: 12 }),
+    (target, filler) => {
+      const line = `>${target} ${filler.join('')} ${target}<`;
+      const first = line.indexOf(target);
+      const last = line.lastIndexOf(target);
+      const objective = task('cursor_on', target);
+      for (const x of [first, first + target.length - 1, last, last + target.length - 1]) {
+        assert.equal(validateTasks([objective], { ...snapshot, text: [line], cursor: { x, y: 0 } })[0].completed, true);
+      }
+      for (const x of [0, last + target.length, line.length]) {
+        assert.equal(validateTasks([objective], { ...snapshot, text: [line], cursor: { x, y: 0 } })[0].completed, false);
+      }
+    },
+  ), { seed: 20261134, numRuns: 200 });
 });

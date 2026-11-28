@@ -4,6 +4,16 @@ type SplitKind = 'help' | 'file';
 type SplitAction = 'open' | 'focus' | 'reject';
 type QuitAction = 'close-help' | 'close-split' | 'quit-main' | 'reject-split';
 
+export const HELP_FILE = '[Neovim help]';
+
+export function getSplitKind(
+  view: EditorView | null,
+  names: WeakMap<EditorView, string>,
+): SplitKind | null {
+  if (!view) return null;
+  return names.get(view) === HELP_FILE ? 'help' : 'file';
+}
+
 export function getWindowTarget(
   key: string,
   current: EditorView,

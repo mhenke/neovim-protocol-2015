@@ -5,7 +5,6 @@ import { Button } from '../shared/Button';
 import { StoryPanel } from '../ui/StoryPanel';
 import { CharacterPortrait } from '../ui/CharacterPortrait';
 import { NarrativeText } from '../ui/NarrativeText';
-import { narrativeService } from '../../services/narrativeService';
 
 interface EpisodeIntroProps {
   episode: {
@@ -16,7 +15,7 @@ interface EpisodeIntroProps {
   };
   character?: {
     name: string;
-    image?: string;
+    message: string;
   };
   onStart: () => void;
 }
@@ -45,12 +44,7 @@ const EPISODE_COLORS = {
   }
 } as const;
 
-export const EpisodeIntro: React.FC<EpisodeIntroProps> = ({ 
-  episode,
-  character,
-  onStart 
-}) => {
-  const content = narrativeService.episodeIntro(episode.number);
+export const EpisodeIntro: React.FC<EpisodeIntroProps> = ({ episode, character, onStart }) => {
   const colors = EPISODE_COLORS[episode.color];
 
   return (
@@ -67,10 +61,9 @@ export const EpisodeIntro: React.FC<EpisodeIntroProps> = ({
           </div>
           
           <div className="flex flex-col md:flex-row gap-6 mb-8">
-            {character && content.character && (
+            {character && (
               <div className="flex-shrink-0 flex justify-center md:justify-start">
                 <CharacterPortrait 
-                  src={character.image}
                   alt={`${character.name} portrait`}
                   characterName={character.name}
                 />
@@ -85,11 +78,11 @@ export const EpisodeIntro: React.FC<EpisodeIntroProps> = ({
                 />
               </div>
               
-              {character && content.character && (
+              {character && (
                 <div className="bg-surface-container-high/60 border border-primary-container rounded-none p-4 mb-6 backdrop-blur">
                   <div className="text-primary-container font-headline font-bold mb-2">{character.name}:</div>
                   <NarrativeText 
-                    text={content.character.message}
+                    text={character.message}
                     className="text-on-surface font-body"
                   />
                 </div>

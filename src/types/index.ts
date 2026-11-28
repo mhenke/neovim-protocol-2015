@@ -1,15 +1,17 @@
-export * from './narrative';
-import { NarrativeState } from './narrative';
+import type React from 'react';
+import type { NarrativeState } from './narrative';
 
-import React from 'react';
+export type { NarrativeState } from './narrative';
 
-export enum VimMode {
-  NORMAL = 'NORMAL',
-  INSERT = 'INSERT',
-  VISUAL = 'VISUAL',
-  VISUAL_LINE = 'VISUAL_LINE',
-  COMMAND = 'COMMAND'
-}
+export const VimMode = {
+  NORMAL: 'NORMAL',
+  INSERT: 'INSERT',
+  VISUAL: 'VISUAL',
+  VISUAL_LINE: 'VISUAL_LINE',
+  COMMAND: 'COMMAND',
+} as const;
+
+export type VimMode = keyof typeof VimMode;
 
 interface Cursor {
   x: number;
@@ -29,73 +31,57 @@ export interface LevelConfig {
   maxKeystrokes?: number; // Count (Episode 3)
 }
 
-type TaskType = 'contains' | 'missing' | 'cursor_on' | 'run_command' | 'command_and_cursor_on' | 'verify_key_sequence';
+type TaskValues = string | string[];
 
-export interface Task {
-  description: string;
-  type: TaskType;
-  value?: string | string[];
-  command?: string | string[];
-  completed: boolean;
-  loreFragment?: string;
-  keyHint?: string;
-  expectedKeySequence?: string[];
-}
+type SequenceTarget =
+  | { kind: 'cursor'; value: TaskValues }
+  | { kind: 'line'; text: string };
 
-export interface Level {
+type TaskPayloads = {
+  contains: { value: TaskValues };
+  missing: { value: TaskValues };
+  cursor_on: { value: TaskValues };
+  run_command: { value: TaskValues };
+  command_and_cursor_on: { value: TaskValues; command: TaskValues };
+  verify_key_sequence: { expectedKeySequence: string[]; target?: SequenceTarget };
+};
+
+type TaskDefinition<K extends keyof TaskPayloads = keyof TaskPayloads> = {
+  [P in K]: {
+    type: P;
+    description: string;
+    loreFragment?: string;
+    keyHint?: string;
+  } & TaskPayloads[P];
+}[K];
+
+export type Task<K extends keyof TaskPayloads = keyof TaskPayloads> =
+  TaskDefinition<K> & { completed: boolean };
+
+export interface Level extends Omit<StaticLevelContent, 'tasks'> {
   id: number;
   config: LevelConfig;
-  briefing: string;
-  initialText: string[];
-  targetText: string[] | ((currentText: string[]) => boolean);
   tasks: Task[];
-  hints: string[];
-  loreReveal: string;
 }
 
 export interface StaticLevelContent {
   briefing: string;
   initialText: string[];
+  files?: Record<string, string>;
   targetText: string[];
   loreReveal: string;
   hints: string[];
-  tasks: Array<Omit<Task, 'completed'>>;
-}
-
-type DialogType = 'NONE' | 'HELP' | 'MAP' | 'HINTS';
-
-interface LastAction {
-  type: 'delete' | 'change' | 'indent' | 'insert';
-  subType?: 'line' | 'word' | 'char' | 'object';
-  text?: string; // For insert/change
-  count?: number;
-  object?: string; // for text objects
+  tasks: TaskDefinition[];
 }
 
 export interface GameState {
   currentLevelIndex: number;
   mode: VimMode;
-  text: string[];
   cursor: Cursor;
-  clipboard: string | null; // Register "
-  clipboardType: 'line' | 'char' | null;
-  commandBuffer: string; 
-  commandPrefix?: string; // ':' or '/' shown in UI but not stored in buffer
-  operatorBuffer: string; // Pending operator (d, c, y)
-  motionBuffer: string;   // Pending motion numbers (e.g. '2' in '2w') or chars (e.g. 'f')
-  countBuffer: string;    // Numeric prefix (e.g. '5' in '5j')
-  message: string; 
+  message: string;
   status: 'LANDING' | 'BOOT' | 'EPISODE_INTRO' | 'BRIEFING' | 'PLAYING' | 'SUCCESS' | 'GAMEOVER' | 'EPISODE_COMPLETE';
-  loreLog: string[];
-  activeDialog: DialogType;
-  // Mechanics
   timeLeft: number | null;
   keystrokeCount: number;
-  lastAction: LastAction | null; // For Dot command
-  insertBuffer: string; // Track text typed during current insert session
-  viewLayout: 'single' | 'vsplit' | 'hsplit';
-  lastExecutedCommand: string | null; // To validate run_command tasks
-  commandHistory: string[]; // NEW: Stores recent key presses for sequence verification
 }
 
 export interface GameContextType {
@@ -103,8 +89,6 @@ export interface GameContextType {
   setGameState: React.Dispatch<React.SetStateAction<GameState>>;
   currentLevel: Level | null;
   setCurrentLevel: React.Dispatch<React.SetStateAction<Level | null>>;
-  isLoading: boolean;
-  loadLevel: (index: number) => Promise<void>;
+  loadLevel: (index: number) => void;
   narrativeState: NarrativeState;
-  setNarrativeState: React.Dispatch<React.SetStateAction<NarrativeState>>;
 }

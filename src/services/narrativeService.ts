@@ -1,3 +1,16 @@
+interface EpisodeIntroContent {
+  title: string;
+  description: string;
+  character?: { name: string; message: string };
+}
+
+interface EpisodeCompleteContent {
+  title: string;
+  summary: string;
+  nextEpisodeTitle: string;
+  character?: { name: string; message: string };
+}
+
 interface NarrativeContent {
   gameIntro: {
     title: string;
@@ -5,23 +18,8 @@ interface NarrativeContent {
     description: string;
     instructions: string;
   };
-  episodeIntro: (episode: number) => {
-    title: string;
-    description: string;
-    character?: {
-      name: string;
-      message: string;
-    };
-  };
-  episodeComplete: (episode: number) => {
-    title: string;
-    summary: string;
-    nextEpisodeTitle: string;
-    character?: {
-      name: string;
-      message: string;
-    };
-  };
+  episodeIntro: (episode: number) => EpisodeIntroContent;
+  episodeComplete: (episode: number) => EpisodeCompleteContent;
   gameComplete: {
     title: string;
     message: string;
@@ -43,7 +41,7 @@ export const narrativeService: NarrativeContent = {
   },
 
   episodeIntro: (episode: number) => {
-    const episodeMessages: Record<number, any> = {
+    const episodeMessages: Record<number, EpisodeIntroContent> = {
       1: {
         title: "THE BREACH",
         description: "Agent 'Echo' went dark 72 hours ago. You are at the perimeter.\n\nThe system logs are fragmented, but they contain the coordinates to the R&D sector.\n\nUse basic navigation and editing tools to reconstruct the trail without tripping the perimeter alarms.",
@@ -74,7 +72,7 @@ export const narrativeService: NarrativeContent = {
   },
 
   episodeComplete: (episode: number) => {
-    const episodeMessages: Record<string, any> = {
+    const episodeMessages: Record<number, EpisodeCompleteContent> = {
       "1": {
         title: "THE BREACH COMPLETE",
         summary: "Perimeter logs decrypted. R&D sector coordinates acquired.",

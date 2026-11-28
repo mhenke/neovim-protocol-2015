@@ -12,10 +12,8 @@ export const Button: React.FC<ButtonProps> = ({
   className = '', 
   ...props 
 }) => {
-  // Base classes for all buttons
   const baseClasses = 'font-label font-bold uppercase tracking-widest transition-all duration-200 ease-in-out transform relative rounded-none';
   
-  // Variant-specific classes using design system classes
   const variantClasses = {
     primary: 'bg-primary-container text-on-primary border-none py-3 px-6 hover:translate-x-1 hover:translate-y-1 hover:shadow-[2px_2px_0px_var(--primary-container)] active:translate-x-0 active:translate-y-0',
     secondary: 'bg-transparent text-secondary border border-secondary py-3 px-6 hover:bg-secondary-container hover:text-on-secondary active:translate-x-1 active:translate-y-1',
@@ -28,7 +26,6 @@ export const Button: React.FC<ButtonProps> = ({
     >
       <span className="relative inline-block">
         {children}
-        {/* Glitch effect layers */}
         <span 
           aria-hidden="true"
           className="absolute top-0 left-0 opacity-70"

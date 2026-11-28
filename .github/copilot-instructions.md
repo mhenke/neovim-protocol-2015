@@ -8,24 +8,24 @@ Adopt the role of a critical collaborator, not a supportive assistant. Your job 
 - The game has no AI service or API-key requirement.
 
 ## Key Architecture & Files
-- **src/App.tsx**: React entry point and narrative screen transitions.
+- **src/main.tsx** and **src/App.tsx**: React entry point and screen transitions.
 - **constants.ts** and **constants_static.ts**: Curriculum metadata and static challenge data.
-- **src/components/vim/VimEditor.tsx**: Vim editor and in-memory files.
+- **src/components/vim/VimEditor.tsx**: CodeMirror integration; **src/utils/virtualFiles.ts** owns mission files and unsaved buffers.
 - **src/utils/validateTasks.ts**: Task completion logic.
-- **THEATRE.md, PERSONA.md**: Narrative and design alignment docs.
+- **docs/NARRATIVE_DESIGN.md** and **docs/STORY_ARC.md**: Current narrative design.
 - **README.md**: High-level project and setup info.
 
 ## Developer Workflows
 - **Install**: `npm install`
 - **Run**: `npm run dev` (serves at http://localhost:3000)
 - **Curriculum Update**: Edit `constants.ts` and `constants_static.ts`; document changes in `TASK_VALIDATION.md` and `NEOVIM_BEHAVIOR_AUDIT.md`.
-- **Testing**: Run `node --test src/utils/validateTasks.test.mjs`, then play changed challenges in the browser.
+- **Testing**: Run the relevant `node:test` files (or `npm test` for curriculum-wide changes), then play changed missions in the browser.
 
 ## Project-Specific Conventions
-- **Strict Vim Key Emulation**: All navigation and editing must match real Neovim, including edge cases (see audit docs).
+- **Vim Behavior**: Teach real Neovim editing actions. Document simulator differences in `NEOVIM_BEHAVIOR_AUDIT.md`.
 - **Task Validation**: Each level/task has explicit validation logic; update both the logic and documentation when making changes.
 - **Documentation**: All curriculum or logic changes must be logged in `TASK_VALIDATION.md` and/or `NEOVIM_BEHAVIOR_AUDIT.md`.
-- **No Mouse/GUI**: All user actions are keyboard-only; UI must reinforce this constraint.
+- **Keyboard Play**: Preserve keyboard focus and progression without a pointer.
 
 ## Integration & Data Flow
 - **Game State**: Managed in React state, with level/task progression driven by user keystrokes and validation logic.
@@ -36,4 +36,4 @@ Adopt the role of a critical collaborator, not a supportive assistant. Your job 
 - To change navigation or validation: update its behavior, regression tests, and audit documentation.
 
 ---
-For further details, see `README.md`, `TASK_VALIDATION.md`, and `NEOVIM_BEHAVIOR_AUDIT.md`.
+See [AGENTS.md](../AGENTS.md) for the current project guardrails and verification workflow.

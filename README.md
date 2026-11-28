@@ -74,20 +74,11 @@ Requires Node.js 22.18 or later.
 
 *   **Frontend**: React 19, TypeScript
 *   **Styling**: TailwindCSS (Custom animations for CRT effects)
-*   **Font**: Fira Code & VT323 (Google Fonts)
+*   **Fonts**: Space Grotesk, Inter, and Fira Code (Google Fonts)
 
 ## 👨‍💻 Development
 
-For developers and AI coding agents working on this project, please refer to the [AGENTS.md](AGENTS.md) file which contains:
-
-*   Build/lint/test commands
-*   Code style guidelines
-*   Project structure and conventions
-*   Vim engine implementation requirements
-*   Task validation requirements
-*   Performance and accessibility considerations
-
-This file is essential for maintaining consistency and quality when contributing to the project.
+See [AGENTS.md](AGENTS.md) for project guardrails, [PRODUCT.md](PRODUCT.md) for confirmed product intent, and [the project scan](.claude/pipeline/project-doc.md) for architecture and test scope.
 
 ### Analysis and tests
 

@@ -11,12 +11,11 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
   className = '',
   color = 'white' 
 }) => {
-  // Map color options to design system colors
   const colorClasses = {
-    red: 'text-error',      // Red glitch effect color
-    blue: 'text-tertiary-container',     // Blue glitch effect color
-    green: 'text-primary-container',    // Green from design system primary
-    white: 'text-on-background',    // White from design system on-background
+    red: 'text-error',
+    blue: 'text-tertiary-container',
+    green: 'text-primary-container',
+    white: 'text-on-background',
   };
 
   return (

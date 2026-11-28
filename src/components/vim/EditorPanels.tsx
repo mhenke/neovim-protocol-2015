@@ -44,14 +44,13 @@ export const EditorWindows: React.FC<EditorWindowsProps> = ({
       <div className="bg-surface-container-lowest px-2 py-1 text-xs">{fileName}</div>
       <div ref={mainMount} className="min-h-0 flex-1" />
     </section>
-    {splitFile && (
-      <section
-        className={`flex min-w-0 flex-1 flex-col border border-outline ${splitFile === helpFile ? 'order-first' : ''}`}
-        aria-label={splitFile}
-      >
-        <div className="bg-surface-container-lowest px-2 py-1 text-xs">{splitFile}</div>
-        <div ref={splitMount} className="min-h-0 flex-1" />
-      </section>
-    )}
+    <section
+      hidden={splitFile === null}
+      className={`${splitFile === null ? 'hidden' : 'flex'} min-w-0 flex-1 flex-col border border-outline ${splitFile === helpFile ? 'order-first' : ''}`}
+      aria-label={splitFile ?? undefined}
+    >
+      <div className="bg-surface-container-lowest px-2 py-1 text-xs">{splitFile}</div>
+      <div ref={splitMount} className="min-h-0 flex-1" />
+    </section>
   </div>
 );

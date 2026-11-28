@@ -3,7 +3,7 @@ import { basicSetup, EditorView } from 'codemirror';
 import { EditorState } from '@codemirror/state';
 import { getCM, Vim, vim } from '@replit/codemirror-vim';
 import { useGame } from '../../contexts/GameContext';
-import { VimMode } from '../../types';
+import type { VimMode } from '../../types';
 import { validateTasks } from '../../utils/validateTasks';
 import {
   getEditorSnapshot,
@@ -14,14 +14,13 @@ import {
   updateGameState,
 } from '../../utils/editorState';
 import { VirtualFiles } from '../../utils/virtualFiles';
-import { getQuitAction, getSplitAction, getWindowTarget } from '../../utils/windowCommands';
+import { getQuitAction, getSplitAction, getSplitKind, getWindowTarget, HELP_FILE } from '../../utils/windowCommands';
 import { EditorWindows, MissionObjectives } from './EditorPanels';
 
 interface VimEditorProps {
   className?: string;
 }
 
-const HELP_FILE = '[Neovim help]';
 const HELP_TEXT = [
   'NEOVIM PROTOCOL: BEGINNER HELP',
   '',
@@ -34,14 +33,12 @@ const HELP_TEXT = [
   'Full Neovim documentation: https://neovim.io/doc/user/',
 ].join('\n');
 
-const levelFiles: Record<number, Record<string, string>> = {
-  5: {
-    'manifest_part_2.log': '// manifest_part_2.log\nTRACE: secondary manifest accessed.',
-  },
-  11: {
-    'credentials.cfg': '// credentials.cfg\naccess=authorized\nsource=main.log',
-  },
-};
+function getMode(view: EditorView): VimMode {
+  const cm = getCM(view);
+  return getVimModeName(!!cm?.state.dialog, cm?.state.vim);
+}
+
+type MissionEx = (view: EditorView, file: string, argument: string) => void;
 
 const editorTheme = EditorView.theme({
   '&': { height: '100%', backgroundColor: 'var(--surface)', color: 'var(--on-surface)' },
@@ -58,43 +55,46 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
   levelRef.current = currentLevel;
   const mainMount = useRef<HTMLDivElement>(null);
   const splitMount = useRef<HTMLDivElement>(null);
-  const mainView = useRef<EditorView | null>(null);
   const splitView = useRef<EditorView | null>(null);
-  const makeView = useRef<((parent: HTMLElement, name: string, text: string) => EditorView) | null>(null);
-  const filesRef = useRef<VirtualFiles | null>(null);
   const [fileName, setFileName] = useState(currentLevel?.config.filename ?? '');
   const [splitFile, setSplitFile] = useState<string | null>(null);
 
   useEffect(() => {
     const level = levelRef.current;
-    if (!level || !mainMount.current) return;
+    const mainParent = mainMount.current;
+    const splitParent = splitMount.current;
+    if (!level || !mainParent || !splitParent) return;
 
-    let closed = false;
     let pendingWindowCommand = false;
+    let objectives = level.tasks;
     const keys: string[] = [];
     const initialFiles = {
       [level.config.filename]: level.initialText.join('\n'),
-      ...levelFiles[level.id],
+      ...level.files,
     };
     const files = new VirtualFiles(initialFiles);
-    filesRef.current = files;
     const names = new WeakMap<EditorView, string>();
 
+    const publishMode = (view: EditorView) => {
+      if (!names.has(view)) return;
+      const mode = getMode(view);
+      setGameState(previous => previous.mode === mode ? previous : { ...previous, mode });
+    };
+
     const sync = (view: EditorView, command?: string) => {
-      const current = levelRef.current;
-      if (closed || !current || names.get(view) === HELP_FILE) return;
+      const name = names.get(view);
+      if (name === undefined) return;
+      if (name === HELP_FILE) return publishMode(view);
+      const mode = getMode(view);
       const snapshot = getEditorSnapshot(view);
-      const tasks = validateTasks(current.tasks, { ...snapshot, keys, command });
-      if (tasks.some((task, index) => task !== current.tasks[index])) {
-        const updated = { ...current, tasks };
-        levelRef.current = updated;
-        setCurrentLevel(updated);
+      const tasks = validateTasks(objectives, { ...snapshot, keys, command });
+      if (tasks.some((task, index) => task !== objectives[index])) {
+        objectives = tasks;
+        setCurrentLevel({ ...level, tasks });
       }
-      const cm = getCM(view);
-      const mode = VimMode[getVimModeName(!!cm?.state.dialog, cm?.state.vim)];
       setGameState(previous => updateGameState(
         previous,
-        snapshot,
+        snapshot.cursor,
         mode,
         command,
         tasks.every(task => task.completed),
@@ -102,6 +102,13 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
     };
 
     const report = (message: string) => setGameState(previous => ({ ...previous, message }));
+
+    const moveWindowFocus = (key: string, view: EditorView) => {
+      const target = getWindowTarget(key, view, main, splitView.current);
+      if (!target) return report('NO WINDOW IN THAT DIRECTION');
+      target.focus();
+      sync(target, `Ctrl-w ${key}`);
+    };
 
     const handleKey = (event: KeyboardEvent, view: EditorView) => {
       if (['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) return;
@@ -120,13 +127,7 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
         pendingWindowCommand = false;
         event.preventDefault();
         event.stopImmediatePropagation();
-        const target = getWindowTarget(event.key, view, mainView.current, splitView.current);
-        if (target) {
-          target.focus();
-          sync(target, `Ctrl-w ${event.key}`);
-        } else {
-          report('NO WINDOW IN THAT DIRECTION');
-        }
+        moveWindowFocus(event.key, view);
         return;
       }
 
@@ -134,7 +135,8 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
       queueMicrotask(() => sync(view));
     };
 
-    makeView.current = (parent, name, text) => {
+    const makeView = (parent: HTMLElement, name: string, text: string) => {
+      const readOnly = name === HELP_FILE;
       const view = new EditorView({
         doc: text,
         parent,
@@ -142,11 +144,11 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
           vim({ status: true }),
           basicSetup,
           editorTheme,
-          EditorState.readOnly.of(name === HELP_FILE),
-          EditorView.editable.of(name !== HELP_FILE),
+          EditorState.readOnly.of(readOnly),
+          EditorView.editable.of(!readOnly),
           EditorView.contentAttributes.of({
-            'aria-label': `Vim editor: ${name}`,
-            ...(name === HELP_FILE ? { tabindex: '0' } : {}),
+            'aria-label': readOnly ? 'Neovim help' : 'Vim editor',
+            ...(readOnly ? { tabindex: '0' } : {}),
           }),
           EditorView.updateListener.of(update => {
             if (update.docChanged || update.selectionSet) sync(update.view);
@@ -154,14 +156,46 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
         ],
       });
       names.set(view, name);
+      const cm = getCM(view);
+      cm?.on('dialog', () => publishMode(view));
+      cm?.on('vim-mode-change', () => sync(view));
       view.dom.addEventListener('keydown', event => handleKey(event, view), true);
       return view;
     };
 
-    const write = (cm: { cm6: EditorView }, command = ':w') => {
-      const view = cm.cm6;
-      const name = names.get(view);
-      if (!name) return false;
+    const main = makeView(mainParent, level.config.filename, initialFiles[level.config.filename]);
+
+    const openSplit = (name: string, text: string) => {
+      splitView.current = makeView(splitParent, name, text);
+      setSplitFile(name);
+    };
+
+    const destroySplit = (view: EditorView) => {
+      splitView.current = null;
+      names.delete(view);
+      view.destroy();
+    };
+
+    const closeSplit = (view: EditorView, command?: string) => {
+      // The Ex dispatcher still uses the window while closing its prompt.
+      queueMicrotask(() => {
+        if (splitView.current !== view) return;
+        destroySplit(view);
+        setSplitFile(null);
+        main.focus();
+        sync(main, command);
+      });
+    };
+
+    const onEx = (command: string, prefix: string, run: MissionEx) => {
+      Vim.defineEx(command, prefix, (cm, params) => {
+        const view = cm.cm6;
+        const file = names.get(view);
+        if (file !== undefined) run(view, file, params.argString?.trim() ?? '');
+      });
+    };
+
+    const write = (view: EditorView, name: string, command = ':w') => {
       if (name === HELP_FILE) {
         report("E45: 'readonly' option is set");
         return false;
@@ -171,130 +205,100 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
       return true;
     };
 
-    const quit = (cm: { cm6: EditorView }, params: { argString?: string } = {}) => {
-      const view = cm.cm6;
-      const name = names.get(view);
-      if (!name) return;
-      const force = params.argString?.trim() === '!';
-      const action = getQuitAction(name === HELP_FILE, view === mainView.current, !!splitView.current);
-      if (action === 'close-help') {
-        setSplitFile(null);
-        mainView.current?.focus();
-        if (mainView.current) sync(mainView.current, force ? ':q!' : ':q');
+    const quitFile = (view: EditorView, name: string, force: boolean) => {
+      const quittingMission = view === main;
+      const result = files.canQuit(name, view.state.doc.toString(), { force, includeHidden: quittingMission });
+      if (result.kind === 'error') return report(result.message);
+      if (quittingMission) {
+        setGameState(previous => ({ ...previous, status: 'LANDING', message: '' }));
         return;
       }
-      if (action === 'reject-split') return report('CLOSE THE OTHER WINDOW FIRST');
-      const result = files.canQuit(name, view.state.doc.toString(), {
-        force,
-        includeHidden: view === mainView.current,
-      });
-      if (result.ok === false) return report(result.message);
-      if (action === 'close-split') {
-        files.discard(name);
-        setSplitFile(null);
-        mainView.current?.focus();
-      } else {
-        setGameState(previous => ({ ...previous, status: 'LANDING', message: '' }));
+      files.discard(name);
+      closeSplit(view);
+    };
+
+    const quit: MissionEx = (view, name, argument) => {
+      const force = argument === '!';
+      switch (getQuitAction(name === HELP_FILE, view === main, splitView.current !== null)) {
+        case 'close-help': return closeSplit(view, force ? ':q!' : ':q');
+        case 'reject-split': return report('CLOSE THE OTHER WINDOW FIRST');
+        case 'close-split':
+        case 'quit-main': return quitFile(view, name, force);
       }
     };
 
-    Vim.defineEx('write', 'w', cm => { write(cm); });
-    Vim.defineEx('quit', 'q', quit);
-    Vim.defineEx('wq', 'wq', cm => { if (write(cm, ':wq')) quit(cm); });
-    Vim.defineEx('help', 'h', (cm: { cm6: EditorView }, params: { argString?: string }) => {
+    const isOpenInOtherWindow = (view: EditorView, name: string) => {
+      const other = view === main ? splitView.current : main;
+      return other !== null && names.get(other) === name;
+    };
+
+    const showFile = (view: EditorView, name: string, text: string) => {
+      names.set(view, name);
+      if (view === main) setFileName(name);
+      else setSplitFile(name);
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text }, selection: { anchor: 0 } });
+    };
+
+    onEx('write', 'w', (view, name) => { write(view, name); });
+    onEx('quit', 'q', quit);
+    onEx('wq', 'wq', (view, name) => {
+      if (write(view, name, ':wq')) quit(view, name, '');
+    });
+    onEx('help', 'h', (view, _name, topic) => {
       const current = splitView.current;
-      const action = getSplitAction(current ? names.get(current) === HELP_FILE ? 'help' : 'file' : null, 'help');
+      const action = getSplitAction(getSplitKind(current, names), 'help');
       if (action === 'focus') return current?.focus();
       if (action === 'reject') return report('ONLY TWO WINDOWS ARE AVAILABLE');
-      const topic = String(params.argString ?? '').trim();
-      sync(cm.cm6, `:help${topic ? ` ${topic}` : ''}`);
-      setSplitFile(HELP_FILE);
+      sync(view, `:help ${topic}`.trim());
+      openSplit(HELP_FILE, HELP_TEXT);
     });
-    Vim.defineEx('edit', 'e', (cm: { cm6: EditorView }, params: { argString?: string }) => {
-      const view = cm.cm6;
-      const name = String(params.argString ?? '').trim();
-      const currentName = names.get(view);
+    onEx('edit', 'e', (view, currentName, name) => {
       if (currentName === HELP_FILE) return report('CLOSE HELP WITH :q FIRST');
-      if (!currentName) return;
-      const result = files.open(name, currentName, view.state.doc.toString());
-      if (result.ok === false) return report(result.message);
-      names.set(view, name);
-      if (view === mainView.current) setFileName(name);
-      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: result.text }, selection: { anchor: 0 } });
+      if (isOpenInOtherWindow(view, name)) return report('FILE IS ALREADY OPEN IN THE OTHER WINDOW');
+      const result = files.open({ name, currentName, currentText: view.state.doc.toString() });
+      if (result.kind === 'error') return report(result.message);
+      if (name !== currentName) showFile(view, name, result.text);
       sync(view, `:e ${name}`);
     });
-    Vim.defineEx('vsplit', 'vs', (cm: { cm6: EditorView }, params: { argString?: string } = {}) => {
-      const name = String(params.argString ?? '').trim();
+    onEx('vsplit', 'vs', (view, currentName, name) => {
       const result = files.read(name);
-      if (result.ok === false) return report(result.message);
-      const current = splitView.current;
-      const kind = current ? names.get(current) === HELP_FILE ? 'help' : 'file' : null;
-      // shortcut: one secondary split per level; expand if a challenge needs more.
-      if (getSplitAction(kind, 'file') !== 'open') return report('ONLY TWO WINDOWS ARE AVAILABLE');
-      setSplitFile(name);
-      sync(cm.cm6, `:vs ${name}`);
+      if (result.kind === 'error') return report(result.message);
+      if (getSplitAction(getSplitKind(splitView.current, names), 'file') !== 'open') {
+        return report('ONLY TWO WINDOWS ARE AVAILABLE');
+      }
+      if (currentName === name) return report('FILE IS ALREADY OPEN IN THE OTHER WINDOW');
+      openSplit(name, result.text);
+      sync(view, `:vs ${name}`);
     });
 
     setFileName(level.config.filename);
-    const view = makeView.current(mainMount.current, level.config.filename, initialFiles[level.config.filename]);
-    mainView.current = view;
-    view.focus();
-    sync(view);
+    setSplitFile(null);
+    main.focus();
+    sync(main);
 
     return () => {
-      closed = true;
-      mainView.current = null;
-      makeView.current = null;
-      filesRef.current = null;
-      view.destroy();
+      if (splitView.current) destroySplit(splitView.current);
+      names.delete(main);
+      main.destroy();
     };
   }, [currentLevel?.id, setCurrentLevel, setGameState]);
 
   useEffect(() => {
-    if (!splitFile || !splitMount.current || !makeView.current) return;
-    const result = splitFile === HELP_FILE ? null : filesRef.current?.read(splitFile);
-    const text = splitFile === HELP_FILE ? HELP_TEXT : result?.ok ? result.text : undefined;
-    if (text === undefined) return;
-    const view = makeView.current(splitMount.current, splitFile, text);
-    splitView.current = view;
-    view.focus();
-    return () => {
-      splitView.current = null;
-      view.destroy();
-    };
+    if (splitFile !== null) splitView.current?.focus();
   }, [splitFile]);
 
   if (!currentLevel) return null;
 
   return (
     <div className={`flex h-full min-h-0 flex-col gap-3 p-4 lg:flex-row ${className}`}>
-      <aside className="max-h-48 overflow-auto border border-outline p-3 lg:max-h-none lg:w-80 lg:shrink-0">
-        <h2 className="mb-2 font-headline font-bold text-primary-container">MISSION OBJECTIVES</h2>
-        <ol className="space-y-3 text-sm" aria-label="Mission objectives">
-          {currentLevel.tasks.map((task, index) => (
-            <li key={index}>
-              <span className={task.completed ? 'text-primary-container' : 'text-on-surface'}>
-                {task.completed ? '[x]' : '[ ]'} {task.description}
-              </span>
-              {task.keyHint && <div className="text-on-surface-variant">Hint: {task.keyHint}</div>}
-            </li>
-          ))}
-        </ol>
-        <p className="mt-4 text-on-surface-variant">Complete the objectives, then type :w and press Enter.</p>
-        {gameState.timeLeft !== null && <p className="mt-2">TIME LEFT: {gameState.timeLeft}s</p>}
-      </aside>
-      <div className={`flex min-h-0 min-w-0 flex-1 gap-2 ${splitFile === HELP_FILE ? 'flex-col' : ''}`}>
-        <section className="flex min-w-0 flex-1 flex-col border border-outline" aria-label={fileName}>
-          <div className="bg-surface-container-lowest px-2 py-1 text-xs">{fileName}</div>
-          <div ref={mainMount} className="min-h-0 flex-1" />
-        </section>
-        {splitFile && (
-          <section className={`flex min-w-0 flex-1 flex-col border border-outline ${splitFile === HELP_FILE ? 'order-first' : ''}`} aria-label={splitFile}>
-            <div className="bg-surface-container-lowest px-2 py-1 text-xs">{splitFile}</div>
-            <div ref={splitMount} className="min-h-0 flex-1" />
-          </section>
-        )}
-      </div>
+      <MissionObjectives tasks={currentLevel.tasks} timeLeft={gameState.timeLeft} />
+      <EditorWindows
+        fileName={fileName}
+        splitFile={splitFile}
+        helpFile={HELP_FILE}
+        mainMount={mainMount}
+        splitMount={splitMount}
+      />
     </div>
   );
 };

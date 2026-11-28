@@ -1,6 +1,6 @@
 import React from 'react';
 import { useGame } from '../../contexts/GameContext';
-import { Level } from '../../types';
+import type { Level } from '../../types';
 import { narrativeService } from '../../services/narrativeService';
 import { EpisodeIntro } from '../narrative/EpisodeIntro';
 
@@ -16,17 +16,13 @@ export const EpisodeIntroScreen: React.FC<EpisodeIntroScreenProps> = ({ level })
     number: level.config.episode,
     title: episodeContent.title,
     description: episodeContent.description,
-    color: level.config.episode === 1 ? 'blue' as const :
-      level.config.episode === 2 ? 'purple' as const : 'yellow' as const
-  };
+    color: level.config.episode === 1 ? 'blue' : level.config.episode === 2 ? 'purple' : 'yellow',
+  } satisfies React.ComponentProps<typeof EpisodeIntro>['episode'];
 
   return (
     <EpisodeIntro
       episode={episodeData}
-      character={episodeContent.character ? {
-        name: episodeContent.character.name,
-        image: undefined // We don't have character images yet
-      } : undefined}
+      character={episodeContent.character}
       onStart={() => {
         setGameState(prev => ({ ...prev, status: 'BRIEFING' }));
       }}

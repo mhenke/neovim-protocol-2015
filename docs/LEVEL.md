@@ -25,7 +25,7 @@ In Episodes 1 and 2, players believe they're rescuing a captured partner. The tw
 
 ### LEVEL 3: BASIC EDITING
 **Core Skill:** `x`, `u`, `Ctrl-r`, `.`, `dd`, `cw`
-**Objectives:** Correct a duplicated flag, undo and redo the change, repeat it on a second flag, remove a daemon entry, and replace the action value.
+**Objectives:** Correct a duplicated flag, undo and redo the change, repeat it on a second flag, remove a daemon entry, and replace the action value. Undo, redo, and repeat check the resulting flag line rather than the caret column.
 **Narrative:** Ghost hides the intrusion from the watchdog without losing the evidence.
 
 ---

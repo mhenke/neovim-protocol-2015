@@ -10,8 +10,8 @@ import {
 } from './editorState.ts';
 
 const event = (key, extra = {}) => ({ key, ctrlKey: false, metaKey: false, altKey: false, ...extra });
-const state = { status: 'PLAYING', message: '', keystrokeCount: 0, lastExecutedCommand: null };
-const snapshot = { text: ['one', 'two'], cursor: { x: 1, y: 0 } };
+const state = { status: 'PLAYING', message: '', keystrokeCount: 0 };
+const cursor = { x: 1, y: 0 };
 
 test('normal-mode recording keeps command keys but ignores text entry and modified shortcuts', () => {
   const keys = [];
@@ -34,12 +34,14 @@ test('mode reporting prioritizes the command line and distinguishes Visual Line'
 });
 
 test('only a complete write submits the mission', () => {
-  const complete = updateGameState(state, snapshot, 'NORMAL', ':w', true);
+  const complete = updateGameState(state, cursor, 'NORMAL', ':w', true);
   assert.equal(complete.status, 'SUCCESS');
-  const incomplete = updateGameState(state, snapshot, 'NORMAL', ':w', false);
+  const incomplete = updateGameState(state, cursor, 'NORMAL', ':w', false);
   assert.equal(incomplete.status, 'PLAYING');
   assert.match(incomplete.message, /OBJECTIVES INCOMPLETE/);
-  assert.equal(updateGameState(state, snapshot, 'NORMAL', ':help nvim', true).status, 'PLAYING');
+  const finished = updateGameState(incomplete, cursor, 'NORMAL', ':help nvim', true);
+  assert.equal(finished.status, 'PLAYING');
+  assert.equal(finished.message, '');
 });
 
 test('keystroke limits fail only after the configured maximum', () => {
@@ -58,26 +60,47 @@ test('arbitrary input streams retain only the last 100 eligible Normal-mode keys
     insert: fc.boolean(),
     dialog: fc.boolean(),
   });
-  fc.assert(fc.property(fc.array(keyEvent, { maxLength: 180 }), events => {
-    const keys = [];
-    for (const item of events) recordNormalKey(keys, item, item.insert, item.dialog);
-    const expected = events
-      .filter(item => !item.insert && !item.dialog && !item.metaKey && !item.altKey)
-      .map(item => item.ctrlKey ? `Ctrl-${item.key.toLowerCase()}` : item.key)
-      .slice(-100);
-    assert.deepEqual(keys, expected);
-  }), { seed: 20261128, numRuns: 200 });
+  const normalKey = fc.record({
+    key: fc.constantFrom('x', 'u', '.', 'D', 'w'),
+    ctrlKey: fc.boolean(),
+  });
+  fc.assert(fc.property(
+    fc.array(normalKey, { minLength: 101, maxLength: 150 }),
+    fc.array(keyEvent, { maxLength: 80 }),
+    (normalKeys, mixedKeys) => {
+      const events = [...normalKeys.map(item => ({ ...event(item.key, item), insert: false, dialog: false })), ...mixedKeys];
+      const keys = [];
+      for (const item of events) recordNormalKey(keys, item, item.insert, item.dialog);
+      const expected = events
+        .filter(item => !item.insert && !item.dialog && !item.metaKey && !item.altKey)
+        .map(item => item.ctrlKey ? `Ctrl-${item.key.toLowerCase()}` : item.key)
+        .slice(-100);
+      assert.deepEqual(keys, expected);
+    },
+  ), { seed: 20261128, numRuns: 200 });
 });
 
 test('mission submission transitions hold for arbitrary commands and prior states', () => {
   fc.assert(fc.property(
-    fc.constantFrom('PLAYING', 'SUCCESS', 'LANDING'),
-    fc.constantFrom(':w', ':wq', ':help nvim', ':e next.log', undefined),
+    fc.constantFrom('PLAYING', 'SUCCESS', 'LANDING', 'GAMEOVER', 'BRIEFING', 'EPISODE_INTRO', 'EPISODE_COMPLETE'),
+    fc.oneof(fc.constantFrom(':w', ':wq', undefined), fc.string()),
     fc.boolean(),
     (status, command, allDone) => {
-      const result = updateGameState({ ...state, status }, snapshot, 'NORMAL', command, allDone);
+      const result = updateGameState({ ...state, status }, cursor, 'NORMAL', command, allDone);
       assert.equal(result.status, status === 'PLAYING' && command === ':w' && allDone ? 'SUCCESS' : status);
-      assert.equal(result.lastExecutedCommand, command ?? null);
     },
   ), { seed: 20261129, numRuns: 200 });
+});
+
+test('arbitrary keystroke counts enforce only the configured boundary', () => {
+  fc.assert(fc.property(
+    fc.nat(50), fc.option(fc.nat(50), { nil: undefined }),
+    (count, maximum) => {
+      const result = recordKeystroke({ ...state, keystrokeCount: count }, maximum);
+      const exceeded = maximum !== undefined && count + 1 > maximum;
+      assert.equal(result.keystrokeCount, count + 1);
+      assert.equal(result.status, exceeded ? 'GAMEOVER' : 'PLAYING');
+      assert.equal(result.message, exceeded ? 'KEYSTROKE LIMIT EXCEEDED' : '');
+    },
+  ), { seed: 20261133, numRuns: 200 });
 });

@@ -26,7 +26,6 @@ export const EpisodeCompleteScreen: React.FC = () => {
 
   const episodeCompleteData = {
     number: episode,
-    title: episodeCompleteContent.title,
     summary: episodeCompleteContent.summary,
     nextEpisodeTitle: episodeCompleteContent.nextEpisodeTitle
   };
@@ -34,11 +33,7 @@ export const EpisodeCompleteScreen: React.FC = () => {
   return (
     <EpisodeComplete
       episode={episodeCompleteData}
-      character={episodeCompleteContent.character ? {
-        name: episodeCompleteContent.character.name,
-        message: episodeCompleteContent.character.message,
-        image: undefined // We don't have character images yet
-      } : undefined}
+      character={episodeCompleteContent.character}
       onNext={() => {
         if (currentLevel) {
           loadLevel(currentLevel.config.id);

@@ -50,7 +50,7 @@ export function recordKeystroke(previous: GameState, maximum?: number): GameStat
 
 export function updateGameState(
   previous: GameState,
-  snapshot: EditorSnapshot,
+  cursor: EditorSnapshot['cursor'],
   mode: VimMode,
   command: string | undefined,
   allDone: boolean,
@@ -61,10 +61,9 @@ export function updateGameState(
     : allDone && previous.message.startsWith('OBJECTIVES INCOMPLETE') ? '' : previous.message;
   return {
     ...previous,
-    ...snapshot,
+    cursor,
     mode,
     message,
     status: writing && allDone && previous.status === 'PLAYING' ? 'SUCCESS' : previous.status,
-    lastExecutedCommand: command ?? previous.lastExecutedCommand,
   };
 }

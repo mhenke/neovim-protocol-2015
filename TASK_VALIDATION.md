@@ -8,6 +8,12 @@ The first lesson practices the simulator's `:help nvim`/`:q`, Insert and Normal 
 
 References: [Neovim first steps](https://neovim.io/doc/user/usr_02/), [movement](https://neovim.io/doc/user/usr_03/), and [startup](https://neovim.io/doc/user/starting/).
 
+## Current validation coverage
+
+Objective types require their matching data: a text or command value, both an executed command and cursor target, or an exact key suffix with an optional cursor or whole-line target. Undo, redo, and repeat check exact flag lines so a correct edit counts even when CodeMirror leaves the caret just past the last character. Cursor objectives still require the caret to be inside the target.
+
+The seeded fast-check tests in `src/utils/` cover eligible Normal-mode key history (at most 100 keys), modifier normalization, write-to-submit transitions, keystroke limits, directional focus, and all eight quit-routing combinations. The virtual-file model generates edit, open, write, quit-check, and discard sequences over distinct Unicode filenames and contents, and checks public reads after every operation. Unknown opens and quit checks do not mutate files; reopening the active file preserves its live edits.
+
 ## 15. Recent Issue & Fix Log (Continued)
 - Issue: Task required excessive 'w' motions (e.g., 13 times) to reach a target, making the experience tedious and unrealistic.
 	- Fix: Updated the task to require only the minimal, natural number of 'w' motions, matching Neovim's navigation flow.
@@ -100,7 +106,7 @@ If a task fails any of these criteria, revise it for clarity, authenticity, and 
 
 ---
 
-## Recent Changes & Notes (2025-12-24T19:42:19.026Z)
+## Historical changes (2025-12-24, before CodeMirror)
 - `verify_key_sequence` handling now clears short-term command history when a matching task completes to avoid accidental retriggers; make sure complex sequences nested within `sequence` tasks manage history appropriately.
 - Dialog/UI behavior updates:
   - Dialog messages are queued FIFO. Playtesters can dismiss dialogs with hotkeys: `d` for dynamic/Anchor/NETOPS/WATCHDOG messages and `e` for Echo historic logs.

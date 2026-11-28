@@ -1,10 +1,6 @@
-type FileReadResult =
-  | { ok: true; text: string }
-  | { ok: false; message: string };
-
-type FileQuitResult =
-  | { ok: true }
-  | { ok: false; message: string };
+type FileError = { kind: 'error'; message: string };
+type FileReadResult = { kind: 'success'; text: string } | FileError;
+type FileQuitResult = { kind: 'success' } | FileError;
 
 interface QuitOptions {
   force?: boolean;
@@ -23,13 +19,15 @@ export class VirtualFiles {
   read(name: string): FileReadResult {
     const text = this.buffers.get(name) ?? this.saved.get(name);
     return text === undefined
-      ? { ok: false, message: `E484: Can't open file ${name}` }
-      : { ok: true, text };
+      ? { kind: 'error', message: `E484: Can't open file ${name}` }
+      : { kind: 'success', text };
   }
 
-  open(name: string, currentName: string, currentText: string): FileReadResult {
+  open({ name, currentName, currentText }: { name: string; currentName: string; currentText: string }): FileReadResult {
     const result = this.read(name);
-    if (result.ok) this.buffers.set(currentName, currentText);
+    if (result.kind === 'error') return result;
+    if (name === currentName) return { kind: 'success', text: currentText };
+    this.buffers.set(currentName, currentText);
     return result;
   }
 
@@ -39,11 +37,11 @@ export class VirtualFiles {
   }
 
   canQuit(name: string, text: string, options: QuitOptions = {}): FileQuitResult {
-    const dirty = this.isDirty(name, text);
-    const hiddenDirty = options.includeHidden && this.hasHiddenDirty(name);
-    return !options.force && (dirty || hiddenDirty)
-      ? { ok: false, message: 'E37: No write since last change' }
-      : { ok: true };
+    if (options.force) return { kind: 'success' };
+    if (this.isDirty(name, text) || (options.includeHidden && this.hasHiddenDirty(name))) {
+      return { kind: 'error', message: 'E37: No write since last change' };
+    }
+    return { kind: 'success' };
   }
 
   discard(name: string): void {
@@ -55,6 +53,9 @@ export class VirtualFiles {
   }
 
   private hasHiddenDirty(currentName: string): boolean {
-    return [...this.buffers].some(([name, text]) => name !== currentName && this.isDirty(name, text));
+    for (const [name, text] of this.buffers) {
+      if (name !== currentName && this.isDirty(name, text)) return true;
+    }
+    return false;
   }
 }
