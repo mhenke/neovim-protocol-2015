@@ -25,21 +25,21 @@ export const GameComplete: React.FC<GameCompleteProps> = ({
           <div className="text-center mb-6">
             <GlitchText 
               text={content.title} 
-              className="text-3xl md:text-4xl mb-2" 
+              className="text-3xl md:text-4xl mb-2 font-headline font-black text-glow-primary" 
               color="green" 
             />
-            <div className="h-1 w-32 bg-green-500 mx-auto my-4"></div>
+            <div className="h-1 w-32 bg-primary-container mx-auto my-4"></div>
             <GlitchText 
               text="NEOVIM PROTOCOL: 2015" 
-              className="text-xl md:text-2xl" 
+              className="text-xl md:text-2xl font-headline font-black" 
               color="blue" 
             />
           </div>
           
           <div className="mb-8">
-            <div className="bg-gray-800 bg-opacity-50 border border-green-500 rounded-lg p-6 mb-8">
-              <h3 className="text-green-400 text-xl font-bold mb-4 text-center">FINAL TRANSMISSION</h3>
-              <div className="text-gray-200 text-lg font-mono">
+            <div className="bg-surface-container-high/60 rounded-none p-6 mb-8 backdrop-blur">
+              <h3 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">FINAL TRANSMISSION</h3>
+              <div className="text-on-surface text-lg font-body">
                 {content.message.split('\n').map((line, index) => (
                   <p key={index} className={index > 0 ? "mb-4" : ""}>
                     {line}
@@ -50,42 +50,43 @@ export const GameComplete: React.FC<GameCompleteProps> = ({
             
             <div className="flex flex-col md:flex-row gap-6 mb-8">
               <div className="flex-1">
-                <div className="bg-gray-800 bg-opacity-50 border border-green-500 rounded-lg p-4">
-                  <div className="text-green-400 font-bold mb-2">ECHO:</div>
+                <div className="bg-surface-container-high/60 rounded-none p-4 backdrop-blur">
+                  <div className="text-primary-container font-headline font-bold mb-2">ECHO:</div>
                   <NarrativeText 
                     text={content.characterMessage}
-                    className="text-gray-200"
+                    className="text-on-surface font-body"
                   />
                 </div>
               </div>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-              <div className="bg-gray-800 bg-opacity-50 border border-blue-500 rounded-lg p-4 text-center">
-                <div className="text-2xl font-bold text-blue-400">{content.stats.levels}</div>
-                <div className="text-gray-400">LEVELS MASTERED</div>
+              <div className="bg-surface-container-high/60 rounded-none p-4 text-center backdrop-blur">
+                <div className="text-2xl font-bold text-secondary-container">{content.stats.levels}</div>
+                <div className="text-on-surface-variant">LEVELS MASTERED</div>
               </div>
-              <div className="bg-gray-800 bg-opacity-50 border border-purple-500 rounded-lg p-4 text-center">
-                <div className="text-2xl font-bold text-purple-400">{content.stats.skills}</div>
-                <div className="text-gray-400">VIM SKILLS LEARNED</div>
+              <div className="bg-surface-container-high/60 rounded-none p-4 text-center backdrop-blur">
+                <div className="text-2xl font-bold text-tertiary-container">{content.stats.skills}</div>
+                <div className="text-on-surface-variant">VIM SKILLS LEARNED</div>
               </div>
-              <div className="bg-gray-800 bg-opacity-50 border border-yellow-500 rounded-lg p-4 text-center">
-                <div className="text-2xl font-bold text-yellow-400">{content.stats.success}</div>
-                <div className="text-gray-400">MISSION SUCCESS</div>
+              <div className="bg-surface-container-high/60 rounded-none p-4 text-center backdrop-blur">
+                <div className="text-2xl font-bold text-primary-container">{content.stats.success}</div>
+                <div className="text-on-surface-variant">MISSION SUCCESS</div>
               </div>
             </div>
           </div>
           
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Button 
+              autoFocus
               onClick={onReplay}
-              className="px-6 py-2 border border-blue-500 text-blue-400 hover:bg-blue-700 focus:ring-blue-500"
+              className="px-6 py-2 border border-secondary text-secondary hover:bg-secondary-container hover:text-on-secondary font-headline font-bold"
             >
               REPLAY CAMPAIGN
             </Button>
             <Button 
               onClick={onMainMenu}
-              className="px-6 py-2"
+              className="px-6 py-2 font-headline font-bold"
             >
               MAIN MENU
             </Button>
@@ -95,5 +96,3 @@ export const GameComplete: React.FC<GameCompleteProps> = ({
     </TerminalLayout>
   );
 };
-
-export default GameComplete;

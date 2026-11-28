@@ -37,16 +37,16 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
           <div className="text-center mb-6">
             <GlitchText 
               text={`EPISODE ${episode.number} COMPLETE`} 
-              className="text-2xl md:text-3xl mb-2" 
+              className="text-2xl md:text-3xl mb-2 font-headline font-black" 
               color="green" 
             />
-            <div className="h-1 w-24 bg-green-500 mx-auto my-4"></div>
+            <div className="h-1 w-24 bg-primary-container mx-auto my-4"></div>
           </div>
           
           <div className="mb-8">
-            <h3 className="text-green-400 text-xl font-bold mb-4 text-center">MISSION SUMMARY</h3>
-            <div className="bg-gray-800 bg-opacity-50 border border-green-500 rounded-lg p-4 mb-6">
-              <p className="text-gray-200 text-lg font-mono text-center">
+            <h3 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">MISSION SUMMARY</h3>
+            <div className="bg-surface-container-high/60 rounded-none p-4 mb-6 backdrop-blur">
+              <p className="text-on-surface text-lg font-body text-center">
                 {content.summary}
               </p>
             </div>
@@ -62,11 +62,11 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
                 </div>
                 
                 <div className="flex-1">
-                  <div className="bg-gray-800 bg-opacity-50 border border-green-500 rounded-lg p-4">
-                    <div className="text-green-400 font-bold mb-2">{content.character.name}:</div>
+                  <div className="bg-surface-container-high/60 rounded-none p-4 backdrop-blur">
+                    <div className="text-primary-container font-headline font-bold mb-2">{content.character.name}:</div>
                     <NarrativeText 
                       text={content.character.message}
-                      className="text-gray-200"
+                      className="text-on-surface font-body"
                     />
                   </div>
                 </div>
@@ -76,10 +76,10 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
             <div className="text-center mt-8">
               <GlitchText 
                 text={`NEXT: ${content.nextEpisodeTitle}`} 
-                className="text-xl mb-4" 
+                className="text-xl mb-4 font-headline font-black" 
                 color="blue" 
               />
-              <p className="text-gray-400">
+              <p className="text-on-surface-variant font-body">
                 Prepare for the next phase of your mission...
               </p>
             </div>
@@ -87,8 +87,9 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
           
           <div className="text-center">
             <Button 
+              autoFocus
               onClick={onNext}
-              className="px-6 py-2"
+              className="px-6 py-2 font-headline font-bold"
             >
               CONTINUE MISSION
             </Button>
@@ -98,5 +99,3 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
     </TerminalLayout>
   );
 };
-
-export default EpisodeComplete;

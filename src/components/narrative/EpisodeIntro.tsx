@@ -21,37 +21,37 @@ interface EpisodeIntroProps {
   onStart: () => void;
 }
 
+const EPISODE_COLORS = {
+  blue: {
+    border: 'border-secondary-container',
+    text: 'text-secondary',
+    bg: 'bg-surface-container-high/60',
+    button: 'border-secondary-container hover:bg-secondary-container hover:text-on-secondary',
+    glitch: 'blue'
+  },
+  purple: {
+    border: 'border-tertiary-container',
+    text: 'text-tertiary',
+    bg: 'bg-surface-container-high/60',
+    button: 'border-tertiary-container hover:bg-tertiary-container hover:text-on-tertiary',
+    glitch: 'blue'
+  },
+  yellow: {
+    border: 'border-primary-container',
+    text: 'text-primary',
+    bg: 'bg-surface-container-high/60',
+    button: 'border-primary-container hover:bg-primary-container hover:text-on-primary',
+    glitch: 'red'
+  }
+} as const;
+
 export const EpisodeIntro: React.FC<EpisodeIntroProps> = ({ 
   episode,
   character,
   onStart 
 }) => {
-  // Get content from narrative service
   const content = narrativeService.episodeIntro(episode.number);
-  
-  // Map episode colors to UI colors
-  const colorClasses = {
-    blue: {
-      border: 'border-blue-500',
-      text: 'text-blue-400',
-      bg: 'bg-blue-900 bg-opacity-30',
-      button: 'border-blue-500 hover:bg-blue-700 focus:ring-blue-500'
-    },
-    purple: {
-      border: 'border-purple-500',
-      text: 'text-purple-400',
-      bg: 'bg-purple-900 bg-opacity-30',
-      button: 'border-purple-500 hover:bg-purple-700 focus:ring-purple-500'
-    },
-    yellow: {
-      border: 'border-yellow-500',
-      text: 'text-yellow-400',
-      bg: 'bg-yellow-900 bg-opacity-30',
-      button: 'border-yellow-500 hover:bg-yellow-700 focus:ring-yellow-500'
-    }
-  };
-  
-  const colors = colorClasses[episode.color] || colorClasses.blue;
+  const colors = EPISODE_COLORS[episode.color];
 
   return (
     <TerminalLayout showHeader={false}>
@@ -59,46 +59,47 @@ export const EpisodeIntro: React.FC<EpisodeIntroProps> = ({
         <StoryPanel className="max-w-3xl w-full">
           <div className="text-center mb-6">
             <GlitchText 
-              text={`EPISODE ${episode.number}: ${content.title}`} 
-              className="text-2xl md:text-3xl mb-2" 
-              color={episode.color === 'blue' ? 'blue' : episode.color === 'purple' ? 'blue' : 'red'} 
+              text={`EPISODE ${episode.number}: ${episode.title}`} 
+              className="text-2xl md:text-3xl mb-2 font-headline font-black" 
+              color={colors.glitch} 
             />
             <div className={`h-1 w-24 mx-auto my-4 ${colors.border}`}></div>
           </div>
           
           <div className="flex flex-col md:flex-row gap-6 mb-8">
-            {content.character && (
+            {character && content.character && (
               <div className="flex-shrink-0 flex justify-center md:justify-start">
                 <CharacterPortrait 
-                  src={character?.image}
-                  alt={`${content.character.name} portrait`}
-                  characterName={content.character.name}
+                  src={character.image}
+                  alt={`${character.name} portrait`}
+                  characterName={character.name}
                 />
               </div>
             )}
             
             <div className="flex-1">
-              <div className={`p-4 rounded-lg ${colors.bg} border ${colors.border} mb-6`}>
+              <div className={`p-4 rounded-none ${colors.bg} border ${colors.border} mb-6 backdrop-blur`}>
                 <NarrativeText 
-                  text={content.description}
-                  className="text-lg"
+                  text={episode.description}
+                  className="text-lg font-body text-on-surface-variant"
                 />
               </div>
               
-              {content.character && (
-                <div className="bg-gray-800 bg-opacity-50 border border-green-500 rounded-lg p-4 mb-6">
-                  <div className="text-green-400 font-bold mb-2">{content.character.name}:</div>
+              {character && content.character && (
+                <div className="bg-surface-container-high/60 border border-primary-container rounded-none p-4 mb-6 backdrop-blur">
+                  <div className="text-primary-container font-headline font-bold mb-2">{character.name}:</div>
                   <NarrativeText 
                     text={content.character.message}
-                    className="text-gray-200"
+                    className="text-on-surface font-body"
                   />
                 </div>
               )}
               
               <div className="text-center">
                 <Button 
+                  autoFocus
                   onClick={onStart}
-                  className={`px-6 py-2 border ${colors.border} ${colors.button}`}
+                  className={`px-6 py-2 border rounded-none ${colors.border} ${colors.button} font-headline font-bold`}
                 >
                   INITIATE MISSION
                 </Button>
@@ -110,5 +111,3 @@ export const EpisodeIntro: React.FC<EpisodeIntroProps> = ({
     </TerminalLayout>
   );
 };
-
-export default EpisodeIntro;

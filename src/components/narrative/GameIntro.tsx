@@ -18,19 +18,19 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
           <div className="mb-8">
             <GlitchText 
               text={content.title} 
-              className="text-4xl md:text-5xl mb-4" 
+              className="text-4xl md:text-5xl mb-4 font-headline font-black text-glow-primary" 
               color="green" 
             />
-            <div className="h-1 w-32 bg-green-500 mx-auto my-4"></div>
+            <div className="h-1 w-32 bg-primary-container mx-auto my-4"></div>
             <GlitchText 
               text={content.subtitle} 
-              className="text-xl md:text-2xl" 
+              className="text-xl md:text-2xl font-headline" 
               color="blue" 
             />
           </div>
           
-          <div className="cyberpunk-border border rounded-lg p-6 mb-8 bg-black bg-opacity-50">
-            <div className="text-left space-y-4 font-mono text-gray-300">
+          <div className="border border-outline rounded-none p-6 mb-8 bg-surface-container-high/60 backdrop-blur">
+            <div className="text-left space-y-4 font-body text-on-surface-variant">
               {content.description.split('\n').map((line, index) => (
                 <p key={index} className="text-lg">
                   {line}
@@ -40,18 +40,19 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
           </div>
           
           <div className="mb-8">
-            <p className="text-gray-400 mb-2">
+            <p className="text-on-surface-variant mb-2 font-body">
               {content.instructions.split('\n')[0]}
             </p>
-            <p className="text-gray-500 text-sm">
+            <p className="text-outline-variant text-sm font-body">
               {content.instructions.split('\n')[1]}
             </p>
           </div>
           
           <div className="flex justify-center">
             <Button 
+              autoFocus
               onClick={onStart}
-              className="px-8 py-3 text-xl"
+              className="px-8 py-3 text-xl font-headline font-black"
             >
               INITIATE BREACH PROTOCOL
             </Button>
@@ -61,5 +62,3 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
     </TerminalLayout>
   );
 };
-
-export default GameIntro;

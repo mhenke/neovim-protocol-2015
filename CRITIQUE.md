@@ -2,7 +2,7 @@
 
 ## Context & Guidelines
 
-You are creating mission lore for **NeoVim Protocol 2015**, an educational game that teaches advanced NeoVim usage through a cyberpunk narrative. The player is **Ghost**, a human hacker operative searching for their lost partner "Echo" (an emergent AI) inside the hostile Aethelgard mainframe.
+You are creating mission lore for **NeoVim Protocol 2015**, an educational game that teaches advanced NeoVim usage through a cyberpunk narrative. The player is **Ghost**, a human hacker operative searching for their uploaded partner "Echo" (an emergent AI) inside the hostile Aethelgard mainframe.
 
 ---
 

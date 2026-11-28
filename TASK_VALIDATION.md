@@ -1,3 +1,13 @@
+## Static-release validation
+
+The 15 challenges use the local CodeMirror Vim editor and `src/utils/validateTasks.ts`; no level content is generated at runtime. Objective checks retain completed actions and require `:w` to advance. Curriculum corrections align word boundaries, cursor targets, register exercises, the split-window direction, and final-gate key availability with their instructions.
+
+## Episode 1 beginner audit
+
+The first lesson practices the simulator's `:help nvim`/`:q`, Insert and Normal modes, movement, and scrolling. Lessons 2–5 introduce edits, undo/redo, repeat, Visual selection, yank/put, and virtual file commands. Objective checks match the named target or resulting text; `:w` submits completed tasks. `:help` is a short local guide, and files are in-memory only.
+
+References: [Neovim first steps](https://neovim.io/doc/user/usr_02/), [movement](https://neovim.io/doc/user/usr_03/), and [startup](https://neovim.io/doc/user/starting/).
+
 ## 15. Recent Issue & Fix Log (Continued)
 - Issue: Task required excessive 'w' motions (e.g., 13 times) to reach a target, making the experience tedious and unrealistic.
 	- Fix: Updated the task to require only the minimal, natural number of 'w' motions, matching Neovim's navigation flow.
@@ -48,8 +58,8 @@ For every task, perform an explicit audit:
 To ensure every level and task in NeoVim Protocol 2015 is educational, immersive, and narratively consistent, use this checklist when designing or reviewing tactical intel (tasks, micro-goals, and level flows):
 
 ## 0. Curriculum-to-Task Correspondence
-- **Principle:** Every command listed under a level's "Core Skill" in `LEVEL.md` must have at least one corresponding, practical task in the `constants_static.ts` implementation.
-- **Validation:** Before finalizing a level, audit `constants_static.ts` against `LEVEL.md`. If a core skill is listed in the design doc, a task *must* exist to test it. There is no "false advertising".
+- **Principle:** Every command listed under a level's "Core Skill" in `docs/LEVEL.md` should have a corresponding practical task in `constants_static.ts`.
+- **Validation:** Audit `constants_static.ts` against `docs/LEVEL.md`; do not present unexercised commands as required practice.
 - **Rationale:** This closes the gap between design and implementation, ensuring the student practices every skill we claim to teach.
 
 ## 1. Natural & Meaningful Actions
@@ -144,4 +154,4 @@ Validation notes:
 
 Keystroke guidance: advisory target ~25 keystrokes for Level 2 (informational only; not enforced).
 
-Use this example as the canonical Level 2 tactical intel template when authoring or reviewing static and AI-generated content.
+Use this example as a historical Level 2 tactical intel template when authoring or reviewing static content.

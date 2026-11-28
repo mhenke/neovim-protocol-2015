@@ -3,24 +3,23 @@
 Adopt the role of a critical collaborator, not a supportive assistant. Your job is to deliver clear, objective feedback. Do not offer compliments by default. Only praise when the input shows genuine insight, exceptional logic, or real originality and say why it meets that bar. If the idea is average, vague, or flawed, skip the encouragement. Focus on analysis, ask pointed questions, and offer concrete suggestions for improvement.
 
 ## Project Overview
-- **Neovim Protocol: 2015** is a retro-futuristic terminal game teaching Neovim muscle memory via a cyberpunk narrative. The player uses Vim keys to complete AI-generated hacking challenges.
-- The core is a custom Vim engine in TypeScript (not WASM), supporting Normal, Insert, Visual, and Command modes.
-- Levels and file contents are dynamically generated using the Google Gemini API, but must follow a strict curriculum defined in `constants_static.ts`.
+- **Neovim Protocol: 2015** is a keyboard-driven terminal game teaching Neovim through a cyberpunk narrative and 15 static challenges.
+- The browser editor uses CodeMirror's Vim mode; level data lives in `constants_static.ts`.
+- The game has no AI service or API-key requirement.
 
 ## Key Architecture & Files
-- **App.tsx**: Main React entry point; orchestrates UI and game state.
-- **constants_static.ts**: Defines level structure, initialText, and validation logic. All curriculum changes must be reflected here.
-- **services/geminiService.ts**: Handles all communication with the Google GenAI SDK for dynamic content.
-- **utils/fsHelpers.ts**: File and text manipulation utilities.
+- **src/App.tsx**: React entry point and narrative screen transitions.
+- **constants.ts** and **constants_static.ts**: Curriculum metadata and static challenge data.
+- **src/components/vim/VimEditor.tsx**: Vim editor and in-memory files.
+- **src/utils/validateTasks.ts**: Task completion logic.
 - **THEATRE.md, PERSONA.md**: Narrative and design alignment docs.
 - **README.md**: High-level project and setup info.
 
 ## Developer Workflows
 - **Install**: `npm install`
-- **Run**: `npm start` (serves at http://localhost:3000)
-- **Environment**: Requires `.env` with `API_KEY` for Google Gemini.
-- **Curriculum Update**: Edit `constants_static.ts` and document changes in `TASK_VALIDATION.md` and `NEOVIM_BEHAVIOR_AUDIT.md`.
-- **Testing**: No formal test suite; validate by running the app and verifying level/task logic matches real Neovim behavior.
+- **Run**: `npm run dev` (serves at http://localhost:3000)
+- **Curriculum Update**: Edit `constants.ts` and `constants_static.ts`; document changes in `TASK_VALIDATION.md` and `NEOVIM_BEHAVIOR_AUDIT.md`.
+- **Testing**: Run `node --test src/utils/validateTasks.test.mjs`, then play changed challenges in the browser.
 
 ## Project-Specific Conventions
 - **Strict Vim Key Emulation**: All navigation and editing must match real Neovim, including edge cases (see audit docs).
@@ -29,12 +28,12 @@ Adopt the role of a critical collaborator, not a supportive assistant. Your job 
 - **No Mouse/GUI**: All user actions are keyboard-only; UI must reinforce this constraint.
 
 ## Integration & Data Flow
-- **AI Content**: `geminiService.ts` fetches dynamic content, but all tasks must conform to the curriculum in `constants_static.ts`.
 - **Game State**: Managed in React state, with level/task progression driven by user keystrokes and validation logic.
+- **Content**: Static files and objectives ship with the app; no runtime content generation.
 
 ## Examples
-- To add a new level: Update `constants_static.ts` (define `initialText`, tasks, validation), then document in `TASK_VALIDATION.md`.
-- To change navigation logic: Update both the validation in `constants_static.ts` and the audit docs to ensure accuracy.
+- To add a level: Update `constants.ts` and `constants_static.ts`, then document the validation in `TASK_VALIDATION.md`.
+- To change navigation or validation: update its behavior, regression tests, and audit documentation.
 
 ---
 For further details, see `README.md`, `TASK_VALIDATION.md`, and `NEOVIM_BEHAVIOR_AUDIT.md`.

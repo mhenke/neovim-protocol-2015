@@ -1,10 +1,4 @@
-import { LevelConfig } from '../types';
-import { levels } from '../content/levels';
-import { episodes } from '../content/episodes';
-import { narrativeContent } from '../content/narrative';
-import { characters } from '../content/characters';
-
-export interface NarrativeContent {
+interface NarrativeContent {
   gameIntro: {
     title: string;
     subtitle: string;
@@ -18,17 +12,6 @@ export interface NarrativeContent {
       name: string;
       message: string;
     };
-  };
-  levelIntro: (level: LevelConfig) => {
-    title: string;
-    objective: string;
-    skills: string[];
-  };
-  levelComplete: (level: LevelConfig, stats: { time: number; keystrokes: number; efficiency: number }) => {
-    title: string;
-    skills: string[];
-    efficiencyRating: string;
-    efficiencyColor: string;
   };
   episodeComplete: (episode: number) => {
     title: string;
@@ -55,13 +38,11 @@ export const narrativeService: NarrativeContent = {
   gameIntro: {
     title: "NEOVIM PROTOCOL: 2015",
     subtitle: "CYBERPUNK TERMINAL ADVENTURE",
-    description: "YEAR: 2015 — AETHLGARD BIOTECH CORP.\nSTATUS: MAINFRAME BREACH DETECTED\nIDENTITY: GHOST // ROLE: INTRUSION SPECIALIST\nOBJECTIVE: LOCATE AND EXTRACT ECHO // PARTNER/AI HYBRID\nTHREAT LEVEL: CRITICAL // DAEMON ACTIVITY INCREASING",
-    instructions: "A terminal-based adventure to master NeoVim through immersive cyberpunk narrative.\nUse Vim keys to navigate. Press H for help. Press SPACE to begin."
+    description: "YEAR: 2015 — AETHLGARD BIOTECH CORP.\nSTATUS: MAINFRAME BREACH DETECTED\nIDENTITY: GHOST // ROLE: INTRUSION SPECIALIST\nOBJECTIVE: LOCATE AND EXTRACT ECHO // MISSING PARTNER\nTHREAT LEVEL: CRITICAL // DAEMON ACTIVITY INCREASING",
+    instructions: "A terminal-based adventure to master Neovim through a cyberpunk narrative.\nUse Vim keys to navigate. Press SPACE to begin."
   },
 
   episodeIntro: (episode: number) => {
-    const episodeData = episodes.find(e => e.id === episode) || episodes[0];
-    
     const episodeMessages: Record<number, any> = {
       1: {
         title: "THE BREACH",
@@ -92,40 +73,7 @@ export const narrativeService: NarrativeContent = {
     return episodeMessages[episode] || episodeMessages[1];
   },
 
-  levelIntro: (level: LevelConfig) => {
-    const levelData = levels.find(l => l.id === level.id) || levels[0];
-    return {
-      title: levelData.title,
-      objective: levelData.objective,
-      skills: levelData.skills
-    };
-  },
-
-  levelComplete: (level: LevelConfig, stats: { time: number; keystrokes: number; efficiency: number }) => {
-    const levelData = levels.find(l => l.id === level.id) || levels[0];
-    
-    // Determine efficiency rating
-    const efficiencyRating = stats.efficiency >= 90 ? 'S' : 
-                            stats.efficiency >= 75 ? 'A' : 
-                            stats.efficiency >= 60 ? 'B' : 
-                            stats.efficiency >= 40 ? 'C' : 'D';
-    
-    const efficiencyColor = efficiencyRating === 'S' ? 'text-yellow-400' : 
-                           efficiencyRating === 'A' ? 'text-green-400' : 
-                           efficiencyRating === 'B' ? 'text-blue-400' : 
-                           efficiencyRating === 'C' ? 'text-purple-400' : 'text-red-400';
-    
-    return {
-      title: levelData.title,
-      skills: levelData.skills,
-      efficiencyRating,
-      efficiencyColor
-    };
-  },
-
   episodeComplete: (episode: number) => {
-    const episodeData = episodes.find(e => e.id === episode) || episodes[0];
-    
     const episodeMessages: Record<string, any> = {
       "1": {
         title: "THE BREACH COMPLETE",

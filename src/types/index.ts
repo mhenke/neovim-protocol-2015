@@ -11,7 +11,7 @@ export enum VimMode {
   COMMAND = 'COMMAND'
 }
 
-export interface Cursor {
+interface Cursor {
   x: number;
   y: number;
 }
@@ -29,23 +29,17 @@ export interface LevelConfig {
   maxKeystrokes?: number; // Count (Episode 3)
 }
 
-export type TaskType = 'contains' | 'missing' | 'cursor_on' | 'run_command' | 'command_and_cursor_on' | 'sequence' | 'verify_key_sequence';
+type TaskType = 'contains' | 'missing' | 'cursor_on' | 'run_command' | 'command_and_cursor_on' | 'verify_key_sequence';
 
 export interface Task {
   description: string;
   type: TaskType;
   value?: string | string[];
   command?: string | string[];
-  subTasks?: SubTask[];
-  currentStep?: number;
   completed: boolean;
-  loreFragment?: string; // Optional narrative reward for completing specific task
-  keyHint?: string; // Short key combo hint e.g. "ciw" or "j/k"
-  expectedKeySequence?: string[]; // NEW: Expected sequence of keys for 'verify_key_sequence' type
-}
-
-export interface SubTask extends Task {
-  subTasks?: never; // Subtasks do not have subtasks themselves
+  loreFragment?: string;
+  keyHint?: string;
+  expectedKeySequence?: string[];
 }
 
 export interface Level {
@@ -53,15 +47,24 @@ export interface Level {
   config: LevelConfig;
   briefing: string;
   initialText: string[];
-  targetText: string[] | ((currentText: string[]) => boolean); 
+  targetText: string[] | ((currentText: string[]) => boolean);
   tasks: Task[];
   hints: string[];
   loreReveal: string;
 }
 
-export type DialogType = 'NONE' | 'HELP' | 'MAP' | 'HINTS';
+export interface StaticLevelContent {
+  briefing: string;
+  initialText: string[];
+  targetText: string[];
+  loreReveal: string;
+  hints: string[];
+  tasks: Array<Omit<Task, 'completed'>>;
+}
 
-export interface LastAction {
+type DialogType = 'NONE' | 'HELP' | 'MAP' | 'HINTS';
+
+interface LastAction {
   type: 'delete' | 'change' | 'indent' | 'insert';
   subType?: 'line' | 'word' | 'char' | 'object';
   text?: string; // For insert/change

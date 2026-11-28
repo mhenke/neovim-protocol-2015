@@ -8,7 +8,7 @@ interface TerminalLayoutProps {
 
 export const TerminalLayout: React.FC<TerminalLayoutProps> = ({ children, showHeader = true }) => {
   return (
-    <div className="h-screen cyberpunk-bg font-mono flex flex-col relative overflow-hidden">
+    <div className="h-screen bg-surface text-on-surface font-body flex flex-col relative overflow-hidden crt-flicker">
       {/* Background Grid with design system colors */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-0 pointer-events-none bg-[length:100%_4px,3px_100%]"></div>
       
@@ -17,24 +17,24 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({ children, showHe
       
       {/* Header */}
       {showHeader && (
-        <div className="border-b cyberpunk-border py-2 px-4 flex items-center justify-between">
+        <div className="border-b-0 py-2 px-4 flex items-center justify-between bg-surface/80 backdrop-blur">
           <GlitchText 
             text="NEOVIM PROTOCOL: 2015" 
-            className="text-xl" 
+            className="text-xl font-headline font-bold text-glow-primary" 
             color="green" 
           />
           <div className="flex items-center space-x-4">
             <div className="flex items-center">
-              <div className="w-2 h-2 bg-red-500 rounded-full mr-1"></div>
-              <span className="text-xs">SYS</span>
+              <div className="w-2 h-2 bg-error rounded-full mr-1"></div>
+              <span className="text-xs font-label">SYS</span>
             </div>
             <div className="flex items-center">
-              <div className="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
-              <span className="text-xs">NET</span>
+              <div className="w-2 h-2 bg-primary-container rounded-full mr-1"></div>
+              <span className="text-xs font-label">NET</span>
             </div>
             <div className="flex items-center">
-              <div className="w-2 h-2 bg-blue-500 rounded-full mr-1"></div>
-              <span className="text-xs">USR</span>
+              <div className="w-2 h-2 bg-tertiary-container rounded-full mr-1"></div>
+              <span className="text-xs font-label">USR</span>
             </div>
           </div>
         </div>
@@ -47,7 +47,7 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({ children, showHe
       
       {/* Status bar */}
       {showHeader && (
-        <div className="status-bar">
+        <div className="border-t-0 py-1 px-4 flex items-center justify-between text-[10px] font-mono bg-surface-container-lowest">
           <div>STATUS: OPERATIONAL</div>
           <div>ENCRYPTION: AES-256</div>
         </div>
@@ -55,5 +55,3 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({ children, showHe
     </div>
   );
 };
-
-export default TerminalLayout;

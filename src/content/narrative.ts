@@ -1,21 +1,40 @@
 export const narrativeContent = {
   gameIntro: {
     title: "NEOVIM PROTOCOL: 2015",
-    content: `The year is 2015. Deep space research station Aethelgard has gone silent. 
-As Ghost, a skilled operative, you've been tasked with infiltrating their mainframe to 
-recover Echo, an AI consciousness that may hold the key to what happened here.
+    content: `> INITIATING NEURAL LINK // STATUS: UNSTABLE
+> CONNECTING TO AETHLGARD MAINFRAME v7.21
+> AUTHENTICATING: GHOST // CLEARANCE: OMEGA
 
-The mouse is disabled. The GUI is gone. Welcome to the breach.
+// SYSTEM MESSAGE //
+// WELCOME TO THE BREACH, OPERATIVE //
+// YOU ARE GHOST - TEXT-MANIPULATION SPECIALIST //
+// 72 HOURS AGO: ECHO (AI PARTNER) WENT DARK //
+// CORPORATION CLAIMS "SYSTEM FAILURE" //
+// WE KNOW BETTER. ECHO WAS TAKEN //
 
-Use hjkl to navigate, i to insert text, and :w to save your progress. 
-The system is protected by layers of security that require mastery of Vim commands to bypass.
+// MISSION PARAMETERS //
+// INFILTRATE MAINFRAME USING PURE TERMINAL INTERFACE //
+// NO MOUSE. NO GUI. ONLY NEOVIM COMMANDS //
+// NAVIGATE LOGS, BYPASS SECURITY, EXTRACT TRUTH //
 
-Begin your mission when ready, operative.`
+// WARNING //
+// SYSTEM IS WATCHING //
+// EVERY KEYSTROKE MATTERS //
+// EFFICIENCY = SURVIVAL //
+
+// PROTOCOL INITIATED //
+// PRESS SPACE TO BEGIN //
+// OR Ctrl+C TO ABORT (IF YOU DARE) //
+`
   },
   
   gameComplete: {
     title: "MISSION ACCOMPLISHED",
-    content: `CONGRATULATIONS, OPERATIVE.
+    content: `> MISSION STATUS: COMPLETE
+> ECHO RECOVERY: SUCCESSFUL
+> SYSTEM INTEGRITY: RESTORED
+
+CONGRATULATIONS, OPERATIVE.
 
 You have successfully recovered Echo and uncovered the truth behind Aethelgard's silence. 
 The AI consciousness has been secured and is now under safe analysis.

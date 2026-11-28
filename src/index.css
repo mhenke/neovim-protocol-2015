@@ -1,3 +1,9 @@
+/* Import fonts */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,17 +16,16 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(250, 218, 233, 0.03) 0px,
-    rgba(250, 218, 233, 0.03) 1px,
-    transparent 1px,
-    transparent 2px
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%,
+    rgba(0, 0, 0, 0.25) 50%
   );
-  z-index: 9999;
+  background-size: 100% 4px;
+  z-index: 100;
+  opacity: 0.3;
 }
 
-/* Design System Colors */
+/* Design System Colors - Matching Stitch exactly */
 :root {
   /* Surface Colors */
   --surface: #1f0e18;
@@ -95,12 +100,329 @@
   100% { transform: translate(0); }
 }
 
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes crt-flicker {
+  0% { opacity: 0.98; }
+  5% { opacity: 0.95; }
+  10% { opacity: 0.9; }
+  15% { opacity: 0.98; }
+  20% { opacity: 0.93; }
+  100% { opacity: 1; }
+}
+
 .animate-fadeIn {
   animation: fadeIn 0.3s ease-in-out;
 }
 
 .animate-glitch {
   animation: glitch 0.3s ease-in-out;
+}
+
+.crt-flicker {
+  animation: crt-flicker 0.15s infinite;
+}
+
+/* Design System Typography */
+.font-headline {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.font-body {
+  font-family: 'Inter', sans-serif;
+}
+
+.font-mono {
+  font-family: 'Fira Code', monospace;
+}
+
+.font-label {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Design System Classes */
+.bg-surface {
+  background-color: var(--surface);
+}
+
+.bg-surface-bright {
+  background-color: var(--surface-bright);
+}
+
+.bg-surface-container {
+  background-color: var(--surface-container);
+}
+
+.bg-surface-container-high {
+  background-color: var(--surface-container-high);
+}
+
+.bg-surface-container-highest {
+  background-color: var(--surface-container-highest);
+}
+
+.bg-surface-container-low {
+  background-color: var(--surface-container-low);
+}
+
+.bg-surface-container-lowest {
+  background-color: var(--surface-container-lowest);
+}
+
+.bg-surface-dim {
+  background-color: var(--surface-dim);
+}
+
+.bg-surface-variant {
+  background-color: var(--surface-variant);
+}
+
+.bg-primary {
+  background-color: var(--primary);
+}
+
+.bg-primary-container {
+  background-color: var(--primary-container);
+}
+
+.bg-primary-fixed {
+  background-color: var(--primary-fixed);
+}
+
+.bg-primary-fixed-dim {
+  background-color: var(--primary-fixed-dim);
+}
+
+.bg-secondary {
+  background-color: var(--secondary);
+}
+
+.bg-secondary-container {
+  background-color: var(--secondary-container);
+}
+
+.bg-secondary-fixed {
+  background-color: var(--secondary-fixed);
+}
+
+.bg-secondary-fixed-dim {
+  background-color: var(--secondary-fixed-dim);
+}
+
+.bg-tertiary {
+  background-color: var(--tertiary);
+}
+
+.bg-tertiary-container {
+  background-color: var(--tertiary-container);
+}
+
+.bg-tertiary-fixed {
+  background-color: var(--tertiary-fixed);
+}
+
+.bg-tertiary-fixed-dim {
+  background-color: var(--tertiary-fixed-dim);
+}
+
+.bg-error {
+  background-color: var(--error);
+}
+
+.bg-error-container {
+  background-color: var(--error-container);
+}
+
+.bg-background {
+  background-color: var(--background);
+}
+
+.text-on-background {
+  color: var(--on-background);
+}
+
+.text-on-surface {
+  color: var(--on-surface);
+}
+
+.text-on-surface-variant {
+  color: var(--on-surface-variant);
+}
+
+.text-on-primary {
+  color: var(--on-primary);
+}
+
+.text-on-primary-container {
+  color: var(--on-primary-container);
+}
+
+.text-on-primary-fixed {
+  color: var(--on-primary-fixed);
+}
+
+.text-on-primary-fixed-variant {
+  color: var(--on-primary-fixed-variant);
+}
+
+.text-on-secondary {
+  color: var(--on-secondary);
+}
+
+.text-on-secondary-container {
+  color: var(--on-secondary-container);
+}
+
+.text-on-secondary-fixed {
+  color: var(--on-secondary-fixed);
+}
+
+.text-on-secondary-fixed-variant {
+  color: var(--on-secondary-fixed-variant);
+}
+
+.text-on-tertiary {
+  color: var(--on-tertiary);
+}
+
+.text-on-tertiary-container {
+  color: var(--on-tertiary-container);
+}
+
+.text-on-tertiary-fixed {
+  color: var(--on-tertiary-fixed);
+}
+
+.text-on-tertiary-fixed-variant {
+  color: var(--on-tertiary-fixed-variant);
+}
+
+.text-on-error {
+  color: var(--on-error);
+}
+
+.text-on-error-container {
+  color: var(--on-error-container);
+}
+
+.text-inverse-surface {
+  color: var(--inverse-surface);
+}
+
+.text-inverse-on-surface {
+  color: var(--inverse-on-surface);
+}
+
+.text-inverse-primary {
+  color: var(--inverse-primary);
+}
+
+.text-primary {
+  color: var(--primary);
+}
+
+.text-primary-container {
+  color: var(--primary-container);
+}
+
+.text-secondary {
+  color: var(--secondary);
+}
+
+.text-secondary-container {
+  color: var(--secondary-container);
+}
+
+.text-tertiary {
+  color: var(--tertiary);
+}
+
+.text-tertiary-container {
+  color: var(--tertiary-container);
+}
+
+.text-error {
+  color: var(--error);
+}
+
+.text-error-container {
+  color: var(--error-container);
+}
+
+.text-outline {
+  color: var(--outline);
+}
+
+.text-outline-variant {
+  color: var(--outline-variant);
+}
+
+.border-outline {
+  border-color: var(--outline);
+}
+
+.border-outline-variant {
+  border-color: var(--outline-variant);
+}
+
+/* Text Glow Effects */
+.text-glow-primary {
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
+}
+
+.text-glow-tertiary {
+  text-shadow: 0 0 8px rgba(70, 241, 255, 0.6);
+}
+
+.text-glow-error {
+  text-shadow: 0 0 8px rgba(255, 180, 171, 0.6);
+}
+
+/* Border Radius - No rounded corners per design system */
+.rounded-none {
+  border-radius: 0px;
+}
+
+/* Backdrop Blur Effects */
+.backdrop-blur-none {
+  backdrop-filter: blur(0px);
+}
+
+.backdrop-blur-sm {
+  backdrop-filter: blur(4px);
+}
+
+.backdrop-blur {
+  backdrop-filter: blur(8px);
+}
+
+.backdrop-blur-md {
+  backdrop-filter: blur(12px);
+}
+
+.backdrop-blur-lg {
+  backdrop-filter: blur(16px);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface-container-lowest);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary-container);
+  border-radius: 0px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-fixed-dim);
 }
 
 /* Cyberpunk Terminal Styles */
@@ -181,7 +503,7 @@
 .glitch-text::before {
   color: #ff0033;
   clip-path: inset(0 0 50% 0);
-  animation: glitch-1 2s infinite;
+  animation: glitch 2s infinite;
 }
 
 .glitch-text::after {
@@ -190,22 +512,14 @@
   animation: glitch-2 2s infinite;
 }
 
-@keyframes glitch-1 {
-  0% { transform: translateX(0); }
-  20% { transform: translateX(-2px); }
-  40% { transform: translateX(2px); }
-  60% { transform: translateX(0); }
-  80% { transform: translateX(2px); }
-  100% { transform: translateX(0); }
-}
 
 @keyframes glitch-2 {
-  0% { transform: translateX(0); }
-  20% { transform: translateX(2px); }
-  40% { transform: translateX(-2px); }
-  60% { transform: translateX(0); }
-  80% { transform: translateX(-2px); }
-  100% { transform: translateX(0); }
+  0% { transform: translate(0); }
+  20% { transform: translate(3px, 3px); }
+  40% { transform: translate(-3px, -3px); }
+  60% { transform: translate(3px, 3px); }
+  80% { transform: translate(-3px, -3px); }
+  100% { transform: translate(0); }
 }
 
 /* Status Bar Styles */

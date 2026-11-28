@@ -1,5 +1,5 @@
 {
   "name": "Neovim Protocol: 2015",
-  "description": "An immersive, retro-futuristic terminal simulator set in 2015. Learn Neovim commands to hack through firewalls and uncover a hidden conspiracy. Powered by Gemini.",
+  "description": "A retro-futuristic terminal game for learning Neovim through static, narrative-driven challenges.",
   "requestFramePermissions": []
 }

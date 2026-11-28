@@ -1,5 +1,9 @@
 # Neovim-Exact Game Keybinding Implementation Guide
 
+The current browser game uses CodeMirror's Vim mode rather than the custom engine proposed below. The remainder is a historical design guide, not proof of complete Neovim fidelity; validate each shipped challenge against the actual browser editor.
+
+Episode 1 follows Neovim's [first steps](https://neovim.io/doc/user/usr_02/): help, modes, movement, editing, undo/redo, and writing. The game provides a short local help window, not the full Neovim manual. Its files are virtual and reset when a level ends; opening another available file preserves unsaved virtual buffers. Mission-file lifecycle rules live in `src/utils/virtualFiles.ts`, with focused regression tests beside it; the React editor owns windows and synchronization. With two windows open, close the secondary window before quitting the main window. See [`docs/LEVEL.md`](docs/LEVEL.md) for the current curriculum.
+
 ## Narrative Note: LoreFragments as Echo Logs
 All `loreFragment` fields in the curriculum are now written as Echo's logs—Echo is not able to communicate in real time at this stage of the story. These logs are Echo's own voice, providing context and narrative flavor after each task. Real-time communication (e.g., a "handler" or unknown helper) may be introduced in future story arcs, but for now, all narrative feedback is from Echo's perspective, not as generic mission logs.
 

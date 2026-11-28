@@ -1,12 +1,7 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { GameState, VimMode, Level, NarrativeState } from '../types';
 import { CURRICULUM } from '../../constants';
-import * as STATIC_LEVELS_MOD from '../../constants_static';
-
-// Handle different possible exports from constants_static
-const STATIC_LEVELS: any = (STATIC_LEVELS_MOD as any).default || 
-                           (STATIC_LEVELS_MOD as any).STATIC_LEVELS || 
-                           STATIC_LEVELS_MOD as any;
+import { STATIC_LEVELS } from '../../constants_static';
 
 // Define the context type
 import { GameContextType } from '../types';
@@ -51,98 +46,73 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loreFragments: [],
     narrativeFlags: {}
   });
-  const hasJumpedRef = useRef(false);
+
+  useEffect(() => {
+    if (gameState.status !== 'PLAYING') return;
+    const timer = window.setInterval(() => {
+      setGameState(prev => {
+        if (prev.timeLeft === null) return prev;
+        if (prev.timeLeft <= 1) {
+          return { ...prev, timeLeft: 0, status: 'GAMEOVER', message: 'CONNECTION TIMEOUT' };
+        }
+        return { ...prev, timeLeft: prev.timeLeft - 1 };
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [gameState.status]);
 
   const loadLevel = async (index: number) => {
     if (index >= CURRICULUM.length) {
-      setGameState(prev => ({ ...prev, status: 'EPISODE_COMPLETE', message: "SYSTEM RESTORED" }));
+      setGameState(prev => ({ ...prev, status: 'EPISODE_COMPLETE', message: 'SYSTEM RESTORED' }));
       return;
     }
 
     const config = CURRICULUM[index];
-    const prevConfig = CURRICULUM[index - 1];
-    
-    // Logic: Only show EPISODE_INTRO if we are moving to a NEW episode AND it's not the very first level.
-    const isNewEpisode = index > 0 && prevConfig && config.episode > prevConfig.episode;
-    
-    // Update narrative state when episode changes
-    if (isNewEpisode) {
-      setNarrativeState(prev => ({
-        ...prev,
-        currentEpisode: config.episode
-      }));
+    const staticLevelData = config && STATIC_LEVELS[config.id];
+    if (!config || !staticLevelData) {
+      setGameState(prev => ({ ...prev, status: 'GAMEOVER', message: `LEVEL ${index + 1} UNAVAILABLE` }));
+      return;
     }
-    
+
     setIsLoading(true);
-    
-    try {
-      // Map curriculum ID to static level data. STATIC_LEVELS keys map directly to curriculum IDs.
-      let staticLevelData: any = STATIC_LEVELS[config.id] || STATIC_LEVELS[config.id - 1];
-      if (!staticLevelData) {
-        throw new Error(`No static level data found for level ID: ${config.id}`);
-      }
-
-      const hydratedTasks: any[] = staticLevelData.tasks.map((t: any) => ({
-         ...t,
-         completed: false,
-         ...(t.type === 'sequence' && { currentStep: 0 })
-      }));
-
-      let levelData: Level = {
-        id: config.id,
-        config: config,
-        briefing: staticLevelData.briefing,
-        initialText: staticLevelData.initialText,
-        targetText: staticLevelData.targetText,
-        loreReveal: staticLevelData.loreReveal,
-        hints: staticLevelData.hints,
-        tasks: hydratedTasks
-      };
-
-      // Safety: Ensure text is never empty to prevent crash
-      if (!levelData.initialText || levelData.initialText.length === 0) {
-          levelData.initialText = ["DATA_CORRUPT", "RETRY_MANUAL_OVERRIDE"];
-      }
-
-      setCurrentLevel(levelData);
-      
-      setGameState(prev => ({
-        ...prev,
-        currentLevelIndex: index,
-        status: isNewEpisode ? 'EPISODE_INTRO' : 'BRIEFING',
-        mode: VimMode.NORMAL,
-        text: [...levelData.initialText],
-        cursor: { x: 0, y: 0 },
-        message: '',
-        commandBuffer: '',
-        operatorBuffer: '',
-        motionBuffer: '',
-        countBuffer: '',
-        activeDialog: 'NONE',
-        timeLeft: config.timeLimit || null,
-        keystrokeCount: 0,
-        lastAction: null,
-        insertBuffer: '',
-        viewLayout: 'single',
-        lastExecutedCommand: null,
-        commandHistory: [],
-      }));
-
-    } catch (e) {
-      console.error(e);
-      // Fallback to something reasonable if static data is missing
-      const fallbackConfig = CURRICULUM[0];
-      const fallbackLevel = STATIC_LEVELS[fallbackConfig.id];
-      setCurrentLevel({
-        id: fallbackConfig.id,
-        config: fallbackConfig,
-        ...fallbackLevel,
-        tasks: fallbackLevel.tasks.map((t: any) => ({...t, completed: false}))
-      });
-      setGameState(prev => ({...prev, message: "CONNECTION_LOST. RETRYING LOCAL CACHE.", status: 'BRIEFING', text: fallbackLevel.initialText}));
-    } finally {
-      setIsLoading(false);
+    const isNewEpisode = index === 0
+      ? gameState.status === 'LANDING' || gameState.status === 'EPISODE_COMPLETE'
+      : CURRICULUM[index - 1].episode < config.episode;
+    const levelData: Level = {
+      id: config.id,
+      config,
+      ...staticLevelData,
+      tasks: staticLevelData.tasks.map(task => ({ ...task, completed: false }))
+    };
+    setCurrentLevel(levelData);
+    if (isNewEpisode) {
+      setNarrativeState(prev => ({ ...prev, currentEpisode: config.episode }));
     }
+    setGameState(prev => ({
+      ...prev,
+      currentLevelIndex: index,
+      status: isNewEpisode ? 'EPISODE_INTRO' : 'BRIEFING',
+      mode: VimMode.NORMAL,
+      text: [...levelData.initialText],
+      cursor: { x: 0, y: 0 },
+      message: '',
+      commandBuffer: '',
+      commandPrefix: undefined,
+      operatorBuffer: '',
+      motionBuffer: '',
+      countBuffer: '',
+      clipboard: null,
+      clipboardType: null,
+      activeDialog: 'NONE',
+      timeLeft: config.timeLimit ?? null,
+      keystrokeCount: 0,
+      lastAction: null,
+      insertBuffer: '',
+      viewLayout: 'single',
+      lastExecutedCommand: null,
+      commandHistory: [],
+    }));
+    setIsLoading(false);
   };
 
   // Context value

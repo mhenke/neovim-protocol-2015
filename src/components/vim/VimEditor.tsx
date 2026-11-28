@@ -1,289 +1,300 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { basicSetup, EditorView } from 'codemirror';
+import { EditorState } from '@codemirror/state';
+import { getCM, Vim, vim } from '@replit/codemirror-vim';
 import { useGame } from '../../contexts/GameContext';
 import { VimMode } from '../../types';
-import { ModeIndicator } from './ModeIndicator';
+import { validateTasks } from '../../utils/validateTasks';
+import {
+  getEditorSnapshot,
+  getVimModeName,
+  isWindowCommand,
+  recordKeystroke,
+  recordNormalKey,
+  updateGameState,
+} from '../../utils/editorState';
+import { VirtualFiles } from '../../utils/virtualFiles';
+import { getQuitAction, getSplitAction, getWindowTarget } from '../../utils/windowCommands';
+import { EditorWindows, MissionObjectives } from './EditorPanels';
 
 interface VimEditorProps {
   className?: string;
 }
 
+const HELP_FILE = '[Neovim help]';
+const HELP_TEXT = [
+  'NEOVIM PROTOCOL: BEGINNER HELP',
+  '',
+  'This is the simulator’s short guide, not the full Neovim help.',
+  'Normal mode: h left, j down, k up, l right; w moves by words.',
+  'Insert mode: i inserts text; Esc returns to Normal mode.',
+  ':w writes the in-memory file. :e filename opens a mission file.',
+  ':q closes this help window. Press Enter after a colon command.',
+  '',
+  'Full Neovim documentation: https://neovim.io/doc/user/',
+].join('\n');
+
+const levelFiles: Record<number, Record<string, string>> = {
+  5: {
+    'manifest_part_2.log': '// manifest_part_2.log\nTRACE: secondary manifest accessed.',
+  },
+  11: {
+    'credentials.cfg': '// credentials.cfg\naccess=authorized\nsource=main.log',
+  },
+};
+
+const editorTheme = EditorView.theme({
+  '&': { height: '100%', backgroundColor: 'var(--surface)', color: 'var(--on-surface)' },
+  '.cm-scroller': { overflow: 'auto', fontFamily: "'Fira Code', monospace" },
+  '.cm-content': { caretColor: 'var(--primary-container)' },
+  '.cm-gutters': { backgroundColor: 'var(--surface-container-lowest)', color: 'var(--outline)', border: 'none' },
+  '.cm-panels': { backgroundColor: 'var(--surface-container-lowest)', color: 'var(--on-surface)' },
+  '&.cm-focused': { outline: '1px solid var(--primary-container)' },
+});
+
 export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
-  const { gameState, setGameState, currentLevel } = useGame();
-  const editorRef = useRef<HTMLDivElement>(null);
+  const { gameState, setGameState, currentLevel, setCurrentLevel } = useGame();
+  const levelRef = useRef(currentLevel);
+  levelRef.current = currentLevel;
+  const mainMount = useRef<HTMLDivElement>(null);
+  const splitMount = useRef<HTMLDivElement>(null);
+  const mainView = useRef<EditorView | null>(null);
+  const splitView = useRef<EditorView | null>(null);
+  const makeView = useRef<((parent: HTMLElement, name: string, text: string) => EditorView) | null>(null);
+  const filesRef = useRef<VirtualFiles | null>(null);
+  const [fileName, setFileName] = useState(currentLevel?.config.filename ?? '');
+  const [splitFile, setSplitFile] = useState<string | null>(null);
 
-  // Handle key events for vim navigation
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    // Prevent default browser behavior for special keys
-    if (e.key === 'Escape' || e.key === 'Backspace' || e.key.startsWith('Arrow')) {
-      e.preventDefault();
-    }
-
-    // Process key based on current mode
-    switch (gameState.mode) {
-      case VimMode.INSERT:
-        if (e.key === 'Escape') {
-          // Exit insert mode
-          setGameState(prev => ({
-            ...prev,
-            mode: VimMode.NORMAL,
-            insertBuffer: '',
-          }));
-        } else if (e.key === 'Backspace') {
-          // Handle backspace in insert mode
-          if (gameState.cursor.x > 0) {
-            const newText = [...gameState.text];
-            const currentLine = newText[gameState.cursor.y];
-            if (currentLine) {
-              newText[gameState.cursor.y] = 
-                currentLine.substring(0, gameState.cursor.x - 1) + 
-                currentLine.substring(gameState.cursor.x);
-              
-              setGameState(prev => ({
-                ...prev,
-                text: newText,
-                cursor: { 
-                  x: Math.max(0, prev.cursor.x - 1), 
-                  y: prev.cursor.y 
-                },
-                insertBuffer: prev.insertBuffer + e.key,
-              }));
-            }
-          }
-        } else if (e.key.length === 1) {
-          // Insert character
-          const newText = [...gameState.text];
-          const currentLine = newText[gameState.cursor.y] || '';
-          newText[gameState.cursor.y] = 
-            currentLine.substring(0, gameState.cursor.x) + 
-            e.key + 
-            currentLine.substring(gameState.cursor.x);
-          
-          setGameState(prev => ({
-            ...prev,
-            text: newText,
-            cursor: { 
-              x: prev.cursor.x + 1, 
-              y: prev.cursor.y 
-            },
-            insertBuffer: prev.insertBuffer + e.key,
-          }));
-        }
-        break;
-        
-      case VimMode.NORMAL:
-        switch (e.key) {
-          case 'i':
-            // Enter insert mode
-            setGameState(prev => ({
-              ...prev,
-              mode: VimMode.INSERT,
-            }));
-            break;
-            
-          case 'h':
-            // Move cursor left
-            setGameState(prev => ({
-              ...prev,
-              cursor: { 
-                x: Math.max(0, prev.cursor.x - 1), 
-                y: prev.cursor.y 
-              },
-            }));
-            break;
-            
-          case 'j':
-            // Move cursor down
-            setGameState(prev => ({
-              ...prev,
-              cursor: { 
-                x: prev.cursor.x, 
-                y: Math.min(prev.text.length - 1, prev.cursor.y + 1) 
-              },
-            }));
-            break;
-            
-          case 'k':
-            // Move cursor up
-            setGameState(prev => ({
-              ...prev,
-              cursor: { 
-                x: prev.cursor.x, 
-                y: Math.max(0, prev.cursor.y - 1) 
-              },
-            }));
-            break;
-            
-          case 'l':
-            // Move cursor right
-            const currentLineLength = gameState.text[gameState.cursor.y]?.length || 0;
-            setGameState(prev => ({
-              ...prev,
-              cursor: { 
-                x: Math.min(currentLineLength, prev.cursor.x + 1), 
-                y: prev.cursor.y 
-              },
-            }));
-            break;
-            
-          case 'x':
-            // Delete character under cursor
-            const lineToDeleteFrom = gameState.text[gameState.cursor.y];
-            if (lineToDeleteFrom && gameState.cursor.x < lineToDeleteFrom.length) {
-              const newText = [...gameState.text];
-              newText[gameState.cursor.y] = 
-                lineToDeleteFrom.substring(0, gameState.cursor.x) + 
-                lineToDeleteFrom.substring(gameState.cursor.x + 1);
-              
-              setGameState(prev => ({
-                ...prev,
-                text: newText,
-              }));
-            }
-            break;
-            
-          case ':':
-            // Enter command mode
-            setGameState(prev => ({
-              ...prev,
-              mode: VimMode.COMMAND,
-              commandBuffer: '',
-              commandPrefix: ':',
-            }));
-            break;
-        }
-        break;
-        
-      case VimMode.COMMAND:
-        if (e.key === 'Escape') {
-          // Exit command mode
-          setGameState(prev => ({
-            ...prev,
-            mode: VimMode.NORMAL,
-            commandBuffer: '',
-            commandPrefix: undefined,
-          }));
-        } else if (e.key === 'Enter') {
-          // Process command
-          if (gameState.commandBuffer === 'wq') {
-            // Save and quit - for now just return to normal mode
-            setGameState(prev => ({
-              ...prev,
-              mode: VimMode.NORMAL,
-              commandBuffer: '',
-              commandPrefix: undefined,
-            }));
-          } else if (gameState.commandBuffer === 'q') {
-            // Quit - for now just return to normal mode
-            setGameState(prev => ({
-              ...prev,
-              mode: VimMode.NORMAL,
-              commandBuffer: '',
-              commandPrefix: undefined,
-            }));
-          } else {
-            // Unknown command
-            setGameState(prev => ({
-              ...prev,
-              mode: VimMode.NORMAL,
-              commandBuffer: '',
-              commandPrefix: undefined,
-              message: 'E492: Not an editor command: ' + prev.commandBuffer,
-            }));
-          }
-        } else if (e.key === 'Backspace') {
-          // Delete character from command buffer
-          setGameState(prev => ({
-            ...prev,
-            commandBuffer: prev.commandBuffer.slice(0, -1),
-          }));
-        } else if (e.key.length === 1) {
-          // Add character to command buffer
-          setGameState(prev => ({
-            ...prev,
-            commandBuffer: prev.commandBuffer + e.key,
-          }));
-        }
-        break;
-    }
-  }, [gameState, setGameState]);
-
-  // Focus the editor when component mounts
   useEffect(() => {
-    if (editorRef.current) {
-      editorRef.current.focus();
-    }
-  }, []);
+    const level = levelRef.current;
+    if (!level || !mainMount.current) return;
 
-  // Render the text content with cursor
-  const renderTextContent = () => {
-    if (!currentLevel) return null;
-    
-    return currentLevel.initialText.map((line, lineIndex) => {
-      const isCursorLine = lineIndex === gameState.cursor.y;
-      
-      // Render each character with special handling for cursor position
-      const chars = line.split('');
-      const lineContent = chars.map((char, charIndex) => {
-        const isCursorPos = isCursorLine && charIndex === gameState.cursor.x;
-        
-        return (
-          <span 
-            key={`${lineIndex}-${charIndex}`}
-            className={isCursorPos ? 'bg-white text-black' : ''}
-          >
-            {char === ' ' ? '\u00A0' : char}
-          </span>
-        );
-      });
-      
-      // Add cursor at end of line if applicable
-      if (isCursorLine && gameState.cursor.x >= line.length) {
-        lineContent.push(
-          <span 
-            key={`${lineIndex}-cursor-end`}
-            className="bg-white text-black"
-          >
-            &#9608;
-          </span>
-        );
+    let closed = false;
+    let pendingWindowCommand = false;
+    const keys: string[] = [];
+    const initialFiles = {
+      [level.config.filename]: level.initialText.join('\n'),
+      ...levelFiles[level.id],
+    };
+    const files = new VirtualFiles(initialFiles);
+    filesRef.current = files;
+    const names = new WeakMap<EditorView, string>();
+
+    const sync = (view: EditorView, command?: string) => {
+      const current = levelRef.current;
+      if (closed || !current || names.get(view) === HELP_FILE) return;
+      const snapshot = getEditorSnapshot(view);
+      const tasks = validateTasks(current.tasks, { ...snapshot, keys, command });
+      if (tasks.some((task, index) => task !== current.tasks[index])) {
+        const updated = { ...current, tasks };
+        levelRef.current = updated;
+        setCurrentLevel(updated);
       }
-      
-      return (
-        <div key={lineIndex} className="whitespace-pre">
-          {lineContent}
-        </div>
-      );
+      const cm = getCM(view);
+      const mode = VimMode[getVimModeName(!!cm?.state.dialog, cm?.state.vim)];
+      setGameState(previous => updateGameState(
+        previous,
+        snapshot,
+        mode,
+        command,
+        tasks.every(task => task.completed),
+      ));
+    };
+
+    const report = (message: string) => setGameState(previous => ({ ...previous, message }));
+
+    const handleKey = (event: KeyboardEvent, view: EditorView) => {
+      if (['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) return;
+      const cm = getCM(view);
+      const insert = !!cm?.state.vim.insertMode;
+      const dialog = !!cm?.state.dialog;
+      setGameState(previous => recordKeystroke(previous, level.config.maxKeystrokes));
+
+      if (isWindowCommand(event, insert, dialog)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        pendingWindowCommand = true;
+        return;
+      }
+      if (pendingWindowCommand) {
+        pendingWindowCommand = false;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const target = getWindowTarget(event.key, view, mainView.current, splitView.current);
+        if (target) {
+          target.focus();
+          sync(target, `Ctrl-w ${event.key}`);
+        } else {
+          report('NO WINDOW IN THAT DIRECTION');
+        }
+        return;
+      }
+
+      recordNormalKey(keys, event, insert, dialog);
+      queueMicrotask(() => sync(view));
+    };
+
+    makeView.current = (parent, name, text) => {
+      const view = new EditorView({
+        doc: text,
+        parent,
+        extensions: [
+          vim({ status: true }),
+          basicSetup,
+          editorTheme,
+          EditorState.readOnly.of(name === HELP_FILE),
+          EditorView.editable.of(name !== HELP_FILE),
+          EditorView.contentAttributes.of({
+            'aria-label': `Vim editor: ${name}`,
+            ...(name === HELP_FILE ? { tabindex: '0' } : {}),
+          }),
+          EditorView.updateListener.of(update => {
+            if (update.docChanged || update.selectionSet) sync(update.view);
+          }),
+        ],
+      });
+      names.set(view, name);
+      view.dom.addEventListener('keydown', event => handleKey(event, view), true);
+      return view;
+    };
+
+    const write = (cm: { cm6: EditorView }, command = ':w') => {
+      const view = cm.cm6;
+      const name = names.get(view);
+      if (!name) return false;
+      if (name === HELP_FILE) {
+        report("E45: 'readonly' option is set");
+        return false;
+      }
+      files.write(name, view.state.doc.toString());
+      sync(view, command);
+      return true;
+    };
+
+    const quit = (cm: { cm6: EditorView }, params: { argString?: string } = {}) => {
+      const view = cm.cm6;
+      const name = names.get(view);
+      if (!name) return;
+      const force = params.argString?.trim() === '!';
+      const action = getQuitAction(name === HELP_FILE, view === mainView.current, !!splitView.current);
+      if (action === 'close-help') {
+        setSplitFile(null);
+        mainView.current?.focus();
+        if (mainView.current) sync(mainView.current, force ? ':q!' : ':q');
+        return;
+      }
+      if (action === 'reject-split') return report('CLOSE THE OTHER WINDOW FIRST');
+      const result = files.canQuit(name, view.state.doc.toString(), {
+        force,
+        includeHidden: view === mainView.current,
+      });
+      if (result.ok === false) return report(result.message);
+      if (action === 'close-split') {
+        files.discard(name);
+        setSplitFile(null);
+        mainView.current?.focus();
+      } else {
+        setGameState(previous => ({ ...previous, status: 'LANDING', message: '' }));
+      }
+    };
+
+    Vim.defineEx('write', 'w', cm => { write(cm); });
+    Vim.defineEx('quit', 'q', quit);
+    Vim.defineEx('wq', 'wq', cm => { if (write(cm, ':wq')) quit(cm); });
+    Vim.defineEx('help', 'h', (cm: { cm6: EditorView }, params: { argString?: string }) => {
+      const current = splitView.current;
+      const action = getSplitAction(current ? names.get(current) === HELP_FILE ? 'help' : 'file' : null, 'help');
+      if (action === 'focus') return current?.focus();
+      if (action === 'reject') return report('ONLY TWO WINDOWS ARE AVAILABLE');
+      const topic = String(params.argString ?? '').trim();
+      sync(cm.cm6, `:help${topic ? ` ${topic}` : ''}`);
+      setSplitFile(HELP_FILE);
     });
-  };
+    Vim.defineEx('edit', 'e', (cm: { cm6: EditorView }, params: { argString?: string }) => {
+      const view = cm.cm6;
+      const name = String(params.argString ?? '').trim();
+      const currentName = names.get(view);
+      if (currentName === HELP_FILE) return report('CLOSE HELP WITH :q FIRST');
+      if (!currentName) return;
+      const result = files.open(name, currentName, view.state.doc.toString());
+      if (result.ok === false) return report(result.message);
+      names.set(view, name);
+      if (view === mainView.current) setFileName(name);
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: result.text }, selection: { anchor: 0 } });
+      sync(view, `:e ${name}`);
+    });
+    Vim.defineEx('vsplit', 'vs', (cm: { cm6: EditorView }, params: { argString?: string } = {}) => {
+      const name = String(params.argString ?? '').trim();
+      const result = files.read(name);
+      if (result.ok === false) return report(result.message);
+      const current = splitView.current;
+      const kind = current ? names.get(current) === HELP_FILE ? 'help' : 'file' : null;
+      // shortcut: one secondary split per level; expand if a challenge needs more.
+      if (getSplitAction(kind, 'file') !== 'open') return report('ONLY TWO WINDOWS ARE AVAILABLE');
+      setSplitFile(name);
+      sync(cm.cm6, `:vs ${name}`);
+    });
+
+    setFileName(level.config.filename);
+    const view = makeView.current(mainMount.current, level.config.filename, initialFiles[level.config.filename]);
+    mainView.current = view;
+    view.focus();
+    sync(view);
+
+    return () => {
+      closed = true;
+      mainView.current = null;
+      makeView.current = null;
+      filesRef.current = null;
+      view.destroy();
+    };
+  }, [currentLevel?.id, setCurrentLevel, setGameState]);
+
+  useEffect(() => {
+    if (!splitFile || !splitMount.current || !makeView.current) return;
+    const result = splitFile === HELP_FILE ? null : filesRef.current?.read(splitFile);
+    const text = splitFile === HELP_FILE ? HELP_TEXT : result?.ok ? result.text : undefined;
+    if (text === undefined) return;
+    const view = makeView.current(splitMount.current, splitFile, text);
+    splitView.current = view;
+    view.focus();
+    return () => {
+      splitView.current = null;
+      view.destroy();
+    };
+  }, [splitFile]);
+
+  if (!currentLevel) return null;
 
   return (
-    <div 
-      ref={editorRef}
-      tabIndex={0}
-      className={`bg-black text-green-400 font-mono text-sm p-4 h-full outline-none ${className}`}
-      onKeyDown={handleKeyDown}
-    >
-      <div className="flex justify-between items-center mb-2">
-        <ModeIndicator mode={gameState.mode} />
-        <div className="text-xs text-gray-500">
-          {gameState.cursor.y + 1},{gameState.cursor.x + 1}
-        </div>
+    <div className={`flex h-full min-h-0 flex-col gap-3 p-4 lg:flex-row ${className}`}>
+      <aside className="max-h-48 overflow-auto border border-outline p-3 lg:max-h-none lg:w-80 lg:shrink-0">
+        <h2 className="mb-2 font-headline font-bold text-primary-container">MISSION OBJECTIVES</h2>
+        <ol className="space-y-3 text-sm" aria-label="Mission objectives">
+          {currentLevel.tasks.map((task, index) => (
+            <li key={index}>
+              <span className={task.completed ? 'text-primary-container' : 'text-on-surface'}>
+                {task.completed ? '[x]' : '[ ]'} {task.description}
+              </span>
+              {task.keyHint && <div className="text-on-surface-variant">Hint: {task.keyHint}</div>}
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 text-on-surface-variant">Complete the objectives, then type :w and press Enter.</p>
+        {gameState.timeLeft !== null && <p className="mt-2">TIME LEFT: {gameState.timeLeft}s</p>}
+      </aside>
+      <div className={`flex min-h-0 min-w-0 flex-1 gap-2 ${splitFile === HELP_FILE ? 'flex-col' : ''}`}>
+        <section className="flex min-w-0 flex-1 flex-col border border-outline" aria-label={fileName}>
+          <div className="bg-surface-container-lowest px-2 py-1 text-xs">{fileName}</div>
+          <div ref={mainMount} className="min-h-0 flex-1" />
+        </section>
+        {splitFile && (
+          <section className={`flex min-w-0 flex-1 flex-col border border-outline ${splitFile === HELP_FILE ? 'order-first' : ''}`} aria-label={splitFile}>
+            <div className="bg-surface-container-lowest px-2 py-1 text-xs">{splitFile}</div>
+            <div ref={splitMount} className="min-h-0 flex-1" />
+          </section>
+        )}
       </div>
-      
-      <div className="overflow-auto h-full">
-        {renderTextContent()}
-      </div>
-      
-      {/* Command line display */}
-      {gameState.mode === VimMode.COMMAND && (
-        <div className="fixed bottom-0 left-0 right-0 bg-gray-900 text-white p-2 font-mono text-sm border-t border-gray-700">
-          {gameState.commandPrefix}
-          {gameState.commandBuffer}
-          <span className="ml-1 animate-pulse">█</span>
-        </div>
-      )}
     </div>
   );
 };
-
-export default VimEditor;

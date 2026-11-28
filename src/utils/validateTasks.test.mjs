@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { validateTasks } from './validateTasks.ts';
+import fc from 'fast-check';
+import { STATIC_LEVELS } from '../../constants_static.ts';
+
+const task = (type, value, extra = {}) => ({ description: 'objective', type, value, completed: false, ...extra });
+const snapshot = { text: ['// Agent Echo', 'next'], cursor: { x: 3, y: 0 }, keys: [] };
+
+test('a motion objective requires both the ordered keys and the target position', () => {
+  const objective = task('verify_key_sequence', 'Agent', { expectedKeySequence: ['j', 'l', 'l', 'l'] });
+  assert.equal(validateTasks([objective], { ...snapshot, keys: ['l', 'j', 'l', 'l'] })[0].completed, false);
+  assert.equal(validateTasks([objective], { ...snapshot, cursor: { x: 0, y: 0 }, keys: ['j', 'l', 'l', 'l'] })[0].completed, false);
+  assert.equal(validateTasks([objective], { ...snapshot, keys: ['j', 'l', 'l', 'l'] })[0].completed, true);
+});
+
+test('objectives check the whole buffer and completed actions stay completed', () => {
+  const objectives = [task('contains', 'Echo\nnext'), task('missing', 'absent'), task('run_command', ':w')];
+  const result = validateTasks(objectives, { ...snapshot, command: ':w' });
+  assert.deepEqual(result.map(item => item.completed), [true, true, true]);
+  assert.ok(validateTasks(result, { ...snapshot, text: ['different'] }).every(item => item.completed));
+});
+
+test('an Ex command objective is not satisfied by typing its characters in the buffer', () => {
+  const objective = task('run_command', ':w');
+  assert.equal(validateTasks([objective], { ...snapshot, keys: [':', 'w'] })[0].completed, false);
+  assert.equal(validateTasks([objective], { ...snapshot, command: ':w' })[0].completed, true);
+});
+
+test('cursor objectives accept any occurrence of the target on a line', () => {
+  fc.assert(fc.property(
+    fc.constantFrom('ERROR', 'TRACE', 'WARN'),
+    fc.array(fc.constantFrom('a', 'b', ' '), { maxLength: 12 }),
+    (target, filler) => {
+      const line = `${target} ${filler.join('')} ${target}`;
+      const result = validateTasks([task('cursor_on', target)], {
+        text: [line], cursor: { x: line.lastIndexOf(target), y: 0 }, keys: [],
+      });
+      assert.equal(result[0].completed, true);
+    },
+  ), { seed: 20261127, numRuns: 200 });
+});
+
+test('contains and missing objectives agree with the current file contents', () => {
+  const fragment = fc.array(fc.constantFrom('A', 'B', ' '), { maxLength: 12 }).map(chars => chars.join(''));
+  fc.assert(fc.property(
+    fc.array(fragment, { minLength: 1, maxLength: 6 }),
+    fc.array(fc.constantFrom('A', 'B', ' '), { minLength: 1, maxLength: 5 }).map(chars => chars.join('')),
+    (text, target) => {
+      const result = validateTasks([task('contains', target), task('missing', target)], {
+        text, cursor: { x: 0, y: 0 }, keys: [],
+      });
+      assert.equal(result[0].completed, text.join('\n').includes(target));
+      assert.equal(result[1].completed, !result[0].completed);
+    },
+  ), { seed: 20261127, numRuns: 200 });
+});
+
+test('the first mission distinguishes opening help from closing it', () => {
+  const objectives = STATIC_LEVELS[1].tasks.slice(0, 2).map(item => ({ ...item, completed: false }));
+  const context = { text: STATIC_LEVELS[1].initialText, cursor: { x: 0, y: 0 }, keys: [] };
+  assert.deepEqual(validateTasks(objectives, { ...context, command: ':help nvim' }).map(item => item.completed), [true, false]);
+  assert.deepEqual(validateTasks(objectives, { ...context, command: ':q' }).map(item => item.completed), [false, true]);
+});
+
+test('the editing lesson checks the corrected flag, undo, and redo in order', () => {
+  const objectives = STATIC_LEVELS[3].tasks.slice(0, 3).map(item => ({ ...item, completed: false }));
+  const original = STATIC_LEVELS[3].initialText;
+  const corrected = original.map(line => line === 'critical_flag=11' ? 'critical_flag=1' : line);
+  const cursor = { x: 'critical_flag=1'.length - 1, y: 4 };
+  const initial = validateTasks(objectives, { text: original, cursor, keys: [] });
+  assert.deepEqual(initial.map(item => item.completed), [false, false, false]);
+  const deleted = validateTasks(initial, { text: corrected, cursor, keys: ['x'] });
+  assert.deepEqual(deleted.map(item => item.completed), [true, false, false]);
+  const undone = validateTasks(deleted, { text: original, cursor, keys: ['x', 'u'] });
+  assert.deepEqual(undone.map(item => item.completed), [true, true, false]);
+  const redone = validateTasks(undone, { text: corrected, cursor, keys: ['x', 'u', 'Ctrl-r'] });
+  assert.deepEqual(redone.map(item => item.completed), [true, true, true]);
+});
+
+test('the timestamp and yanks require the intended location', () => {
+  const timestamp = { ...STATIC_LEVELS[2].tasks[2], completed: false };
+  assert.equal(validateTasks([timestamp], { ...snapshot, text: ['// TIMESTAMP', 'elsewhere', 'COMMAND: BYPASS_AUTH'], keys: ['O'] })[0].completed, false);
+  assert.equal(validateTasks([timestamp], { ...snapshot, text: ['// TIMESTAMP', 'COMMAND: BYPASS_AUTH'], keys: ['O'] })[0].completed, true);
+
+  const primaryYank = { ...STATIC_LEVELS[4].tasks[0], completed: false };
+  const context = { text: STATIC_LEVELS[4].initialText, keys: ['y', 'y'] };
+  assert.equal(validateTasks([primaryYank], { ...context, cursor: { x: 0, y: 2 } })[0].completed, false);
+  assert.equal(validateTasks([primaryYank], { ...context, cursor: { x: 0, y: 1 } })[0].completed, true);
+});
+
+test('removing a daemon line requires removing the entire line', () => {
+  const objective = { ...STATIC_LEVELS[3].tasks[4], completed: false };
+  const text = STATIC_LEVELS[3].initialText;
+  const context = { cursor: { x: 0, y: 1 }, keys: ['d', 'd'] };
+  assert.equal(validateTasks([objective], { ...context, text: text.map(line => line.replace('X-DELETE-ME-X', 'X-DELETE-ME')) })[0].completed, false);
+  assert.equal(validateTasks([objective], { ...context, text: text.filter(line => line !== 'X-DELETE-ME-X') })[0].completed, true);
+});
+
+test('repeat and Visual objectives require both the key and its target', () => {
+  const repeat = { ...STATIC_LEVELS[3].tasks[3], completed: false };
+  const original = STATIC_LEVELS[3].initialText;
+  const corrected = original.map(line => line === 'reserve_flag=[11]' ? 'reserve_flag=[1]' : line);
+  const repeatContext = { cursor: { x: 'reserve_flag=[1'.length, y: 5 }, keys: ['.'] };
+  assert.equal(validateTasks([repeat], { ...repeatContext, text: original })[0].completed, false);
+  assert.equal(validateTasks([repeat], { ...repeatContext, text: corrected, keys: [] })[0].completed, false);
+  assert.equal(validateTasks([repeat], { ...repeatContext, text: corrected })[0].completed, true);
+
+  const visual = { ...STATIC_LEVELS[4].tasks[4], completed: false };
+  const context = { text: STATIC_LEVELS[4].initialText, keys: ['v'] };
+  assert.equal(validateTasks([visual], { ...context, cursor: { x: 0, y: 8 } })[0].completed, false);
+  assert.equal(validateTasks([visual], { ...context, cursor: { x: 'signal: '.length, y: 8 } })[0].completed, true);
+});
+
+test('key-sequence objectives match arbitrary exact suffixes only', () => {
+  const keys = fc.array(fc.constantFrom('x', 'u', '.'), { minLength: 1, maxLength: 8 });
+  fc.assert(fc.property(keys, keys, (prefix, expected) => {
+    const objective = task('verify_key_sequence', undefined, { expectedKeySequence: expected });
+    assert.equal(validateTasks([objective], { ...snapshot, keys: [...prefix, ...expected] })[0].completed, true);
+    assert.equal(validateTasks([objective], { ...snapshot, keys: [...prefix, ...expected, 'j'] })[0].completed, false);
+  }), { seed: 20261130, numRuns: 200 });
+});

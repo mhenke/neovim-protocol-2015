@@ -39,13 +39,11 @@ export const NarrativeText: React.FC<NarrativeTextProps> = ({
 
   return (
     <div 
-      className={`text-gray-200 cursor-pointer ${className}`}
+      className={`text-on-surface cursor-pointer ${className}`}
       onClick={handleSkip}
     >
-      <p className="whitespace-pre-line font-mono">{displayedText}</p>
-      <span className="inline-block w-2 h-5 bg-green-400 ml-1 animate-pulse"></span>
+      <p className="whitespace-pre-line font-body">{displayedText}</p>
+      <span className="inline-block w-2 h-5 bg-primary-container ml-1 animate-pulse"></span>
     </div>
   );
 };
-
-export default NarrativeText;

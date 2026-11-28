@@ -2,6 +2,7 @@ import React from 'react';
 import { StoryPanel } from '../ui/StoryPanel';
 import { CharacterPortrait } from '../ui/CharacterPortrait';
 import { NarrativeText } from '../ui/NarrativeText';
+import { Button } from '../shared/Button';
 
 interface StoryScreenProps {
   title?: string;
@@ -22,7 +23,7 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
     <div className="h-screen flex items-center justify-center p-4">
       <StoryPanel className="max-w-2xl w-full">
         {title && (
-          <h2 className="text-green-400 text-xl font-bold mb-6 text-center border-b border-green-500 pb-2">
+          <h2 className="text-primary-container text-xl font-headline font-bold mb-6 text-center pb-2 bg-surface-container-low px-4">
             {title}
           </h2>
         )}
@@ -46,12 +47,12 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
             </div>
             
             <div className="mt-6 flex justify-end">
-              <button
+              <Button
                 onClick={onContinue}
-                className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-gray-900 transition-colors"
+                variant="primary"
               >
                 Continue
-              </button>
+              </Button>
             </div>
           </div>
         </div>

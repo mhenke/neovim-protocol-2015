@@ -1,5 +1,7 @@
 Note (2025-12-24T23:42:28.629Z): This project is a mystery sci-fi thriller with a major twist — Echo is uploaded, not captured. Update documentation and levels to foreground investigative, suspenseful tone and a reveal-driven arc.
 
+Current shipped behavior and the maintained design references are in `docs/LEVEL.md`, `docs/LEARNING_DESIGN.md`, `docs/NARRATIVE_DESIGN.md`, and `docs/STORY_ARC.md`. The historical ideas below are not guarantees that dynamic dialogue, generated content, or sound effects exist.
+
 # Codebase Principle: Smooth Learning Curve for NeoVim
 
 The codebase is designed to provide a smooth, progressive learning curve that focuses on teaching core NeoVim navigation and editing skills. Each level introduces new concepts in a logical sequence, minimizing busywork and maximizing educational value. This approach is critical to player engagement and mastery, ensuring that the experience is both accessible to newcomers and rewarding for returning users.
@@ -8,6 +10,7 @@ The codebase is designed to provide a smooth, progressive learning curve that fo
 - Early levels focus on simple navigation (j/k), then introduce word movement (w/b), line navigation (0/$), and file navigation (G/gg).
 - Tasks are structured to reinforce learning, not just completion.
 - The narrative and mechanics reinforce each other to support player growth and motivation.
+
 ## Player Experience & Motivation
 
 ### Emotional Journey & Learning Curve
@@ -19,7 +22,9 @@ The player, as Ghost, should feel a progression from uncertainty and vulnerabili
 - Hints of deeper mysteries: fragments of mainframe lore, rumors of other hackers, or unexplained glitches.
 
 ### Motivation Beyond the Main Arc
-Ghost’s drive is not just to find Echo, but to prove skill, outsmart the system, and uncover the truth behind Aethelgard’s collapse. The mainframe is a living adversary—every level is a duel of wits. The player’s curiosity, desire for mastery, and the promise of unraveling deeper secrets keep engagement high.
+Ghost's drive is not just to find Echo, but to prove skill, outsmart the system, and uncover the truth behind Aethelgard's collapse. The mainframe is a living adversary—every level is a duel of wits. The player's curiosity, desire for mastery, and the promise of unraveling deeper secrets keep engagement high.
+
+In Episodes 1 and 2, players believe they're rescuing a captured partner. The twist in Episode 3 reveals that Echo was actually uploaded as part of Project Chimera, shifting the mission from "rescue" to "release." This revelation should be reflected in the narrative tone and Echo's log entries throughout the game.
 
 ---
 
@@ -170,8 +175,8 @@ Drop hints about:
 
 ## Context & Guidelines
 
-You are creating mission lore for **NeoVim Protocol 2015**, an educational game that teaches advanced NeoVim usage through a 2015 cyberpunk narrative. The player is **Ghost**, a human hacker operative searching for their lost partner "Echo" inside the hostile Aethelgard mainframe. Echo is a partner/AI hybrid whose consciousness is dissolving into the system. The aesthetic and terminology should evoke early 2010s hacker culture, pre-AI boom but heavily reliant on command-line interfaces and networked systems.
-You are creating mission lore for **NeoVim Protocol 2015**, an educational game that teaches advanced NeoVim usage through a 2015 cyberpunk narrative. The player is **Ghost**, a human hacker operative searching for their lost partner "Echo" inside the hostile Aethelgard mainframe. Echo is a partner/AI hybrid whose consciousness is dissolving into the system. 
+You are creating mission lore for **NeoVim Protocol 2015**, an educational game that teaches advanced NeoVim usage through a 2015 cyberpunk narrative. The player is **Ghost**, a human hacker operative searching for their uploaded partner "Echo" inside the hostile Aethelgard mainframe. Echo is a partner/AI hybrid whose consciousness is dissolving into the system. The aesthetic and terminology should evoke early 2010s hacker culture, pre-AI boom but heavily reliant on command-line interfaces and networked systems.
+You are creating mission lore for **NeoVim Protocol 2015**, an educational game that teaches advanced NeoVim usage through a 2015 cyberpunk narrative. The player is **Ghost**, a human hacker operative searching for their uploaded partner "Echo" inside the hostile Aethelgard mainframe. Echo is a partner/AI hybrid whose consciousness is dissolving into the system. 
 
 **Echo is not a modern LLM or chatbot.** In 2015, Echo is best understood as an emergent, experimental neural net, expert system, or rogue mainframe process. Echo's voice is glitchy, fragmented, and log-like, never chatty or omniscient. The aesthetic and terminology should evoke early 2010s hacker culture, pre-AI boom, heavily reliant on command-line interfaces, neural nets, and networked systems. Avoid any 2020s AI jargon (e.g., 'transformer', 'large language model', 'deep learning' as a buzzword, etc.).
 
@@ -193,7 +198,7 @@ You are creating mission lore for **NeoVim Protocol 2015**, an educational game 
 
 ### 0. **Source of Truth for Level Definitions**
 
-For all active game content, including level briefings, initial text, target text, tasks, hints, and lore fragments, the **codebase (specifically `constants_static.ts`) serves as the primary and definitive source of truth**. While `LEVEL.md` and other documentation files describe the design intent and pedagogical goals, any discrepancies between documentation and code must be resolved by aligning the documentation with the code's current implementation. Developers and auditors should always consult `constants_static.ts` first for the current state of a level.
+For all active game content, `constants_static.ts` is the definitive source of truth. `docs/LEVEL.md` and the other design documents describe intent and must stay aligned with the current implementation.
 
 ---
 
