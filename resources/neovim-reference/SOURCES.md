@@ -2,6 +2,16 @@
 
 Each PDF is a printable copy of the full chapter from Neovim's [official documentation index](https://neovim.io/doc/user/), rendered from the linked HTML page. Print-only wrapping preserves long preformatted lines within page bounds; the HTML remains the upstream authority. Neovim also publishes a [combined manual PDF](https://neovim.io/doc/user/nvim-help.pdf). These copies are offline references; see Neovim's [copyright information](https://neovim.io/doc/user/uganda/#copying) before redistribution.
 
+## Overview & quick reference
+
+| PDF | Official source |
+| --- | --- |
+| [Differences between Nvim and Vim - Neovim docs.pdf](guides/Differences%20between%20Nvim%20and%20Vim%20-%20Neovim%20docs.pdf) | [Differences between Nvim and Vim](https://neovim.io/doc/user/vim_diff/) |
+| [Nvim - nvim-help.pdf](guides/Nvim%20-%20nvim-help.pdf) | [Neovim documentation index](https://neovim.io/doc/user/) |
+| [Quick reference guide - Neovim docs.pdf](guides/Quick%20reference%20guide%20-%20Neovim%20docs.pdf) | [Quick reference guide](https://neovim.io/doc/user/quickref/) |
+| [Starting Nvim - Neovim docs.pdf](guides/Starting%20Nvim%20-%20Neovim%20docs.pdf) | [Starting Neovim](https://neovim.io/doc/user/starting/) |
+| [Tips and ideas for using Vim - Neovim docs.pdf](guides/Tips%20and%20ideas%20for%20using%20Vim%20-%20Neovim%20docs.pdf) | [Tips and ideas for using Vim](https://neovim.io/doc/user/tips/) |
+
 ## Basic editing
 
 | PDF | Official source |
