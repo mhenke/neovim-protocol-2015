@@ -13,23 +13,26 @@ One of three narrative and learning acts containing five **Missions**.
 _Avoid_: Chapter, act
 
 **Mission**:
-A self-contained challenge with fixed **Virtual Files**, **Objectives**, optional limits, and a completion result.
+A self-contained Neovim exercise with starting **Virtual Files**, fixed **Objectives**, and an optional **Mission Limit**.
 _Avoid_: Level, challenge
 
+**Mission Attempt**:
+One try at a **Mission**, with its own **Objective** progress, **Virtual File** changes, and limit usage. A retry starts a fresh **Mission Attempt** at the same **Mission**.
+
 **Objective**:
-A required player action or observable text outcome within a **Mission**. Objectives remain complete once satisfied, even after later edits.
+A required player action or observable text outcome within a **Mission**. An **Objective** stays complete for the current **Mission Attempt**, even after later edits.
 _Avoid_: Task, subtask
 
 **Virtual File**:
-A named document that exists only within the current **Mission** and never on the player's host filesystem.
+A named document that exists only within a **Mission Attempt**, never on the player's host filesystem.
 _Avoid_: Host file, disk file
 
 **Virtual Buffer**:
-The working contents of a **Virtual File**, including unsaved changes retained while editing another file in the same **Mission**.
+The working contents of a **Virtual File**, including unsaved changes retained while editing another file in the same **Mission Attempt**.
 _Avoid_: Clipboard, saved file
 
 **Window**:
-A view onto a **Virtual Buffer** or the **Help Window**. A mission supports a main window and at most one secondary window.
+A view onto a **Virtual Buffer** or the **Help Window**. A **Mission Attempt** has one main window and at most one secondary window.
 _Avoid_: Tab, dialog
 
 **Help Window**:
@@ -37,7 +40,7 @@ A read-only secondary **Window** containing the simulator's concise guide, rathe
 _Avoid_: Help modal, manual
 
 **Mission Limit**:
-An optional time or keystroke budget for a **Mission**. Exceeding it causes mission failure and permits a fresh retry.
+An optional time or keystroke budget set by a **Mission**. Running out of time or exceeding the keystroke budget ends the current **Mission Attempt**.
 _Avoid_: Threat meter, score
 
 **Lore Reveal**:

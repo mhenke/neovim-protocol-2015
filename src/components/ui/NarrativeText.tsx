@@ -1,49 +1,50 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 
 interface NarrativeTextProps {
   text: string;
   speed?: number;
   className?: string;
+  reveal?: boolean;
   onComplete?: () => void;
+}
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function subscribeToMotion(listener: () => void) {
+  const preference = reducedMotion();
+  preference.addEventListener('change', listener);
+  return () => preference.removeEventListener('change', listener);
 }
 
 export const NarrativeText: React.FC<NarrativeTextProps> = ({ 
   text, 
   speed = 30,
   className = '',
+  reveal = false,
   onComplete 
 }) => {
-  const [displayedText, setDisplayedText] = useState('');
   const [index, setIndex] = useState(0);
+  const reduce = useSyncExternalStore(subscribeToMotion, () => reducedMotion().matches);
+  const complete = reveal || reduce || index >= text.length;
 
   useEffect(() => {
-    if (index < text.length) {
-      const timeout = setTimeout(() => {
-        setDisplayedText(prev => prev + text[index]);
-        setIndex(prev => prev + 1);
-      }, speed);
-      
-      return () => clearTimeout(timeout);
-    } else if (onComplete) {
-      onComplete();
+    if (complete) {
+      if (index < text.length) setIndex(text.length);
+      else onComplete?.();
+      return;
     }
-  }, [index, text, speed, onComplete]);
-
-  const handleSkip = () => {
-    setDisplayedText(text);
-    setIndex(text.length);
-    if (onComplete) {
-      onComplete();
-    }
-  };
+    const timeout = setTimeout(() => setIndex(index + 1), speed);
+    return () => clearTimeout(timeout);
+  }, [complete, index, text.length, speed, onComplete]);
 
   return (
-    <div 
-      className={`text-on-surface cursor-pointer ${className}`}
-      onClick={handleSkip}
-    >
-      <p className="whitespace-pre-line font-body">{displayedText}</p>
-      <span className="inline-block w-2 h-5 bg-primary-container ml-1 animate-pulse"></span>
+    <div className={`relative text-on-surface ${className}`}>
+      <p className={`whitespace-pre-line font-body ${complete ? '' : 'opacity-0'}`}>{text}</p>
+      {!complete && (
+        <p aria-hidden="true" className="absolute inset-0 whitespace-pre-line font-body">
+          {text.slice(0, index)}
+        </p>
+      )}
     </div>
   );
 };

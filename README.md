@@ -17,14 +17,14 @@ GitHub Pages serves the built assets from the `gh-pages` branch; changes to the 
 *   **Static Levels**: Fifteen self-contained challenges with fixed objectives and file contents.
 *   **Narrative Progression**: A 3-Episode arc (Foundation, Efficiency, Mastery) with unfolding lore.
 *   **Performance Metrics**: Tracks time and keystrokes; time limits apply to selected levels and keystroke limits to the final episode.
-*   **Retro UI**: CRT scanlines, screen flicker, and glitch text effects powered by TailwindCSS.
+*   **Retro UI**: Static CRT scanlines and a short title effect. Reduced Motion skips decorative animation and shows complete transmissions immediately.
 
 ## 🕹️ Controls & Mechanics
 
 ### The Core Loop
-1.  **Read the Briefing**: Understand your objective (e.g., "Inject override credentials").
-2.  **Navigate & Edit**: Use strictly Vim keys (`h`, `j`, `k`, `l`, `i`, `Esc`, etc.) to manipulate the text.
-3.  **Commit Changes**: Type `:w` to verify your tasks. If all logic checks pass, the level is secured.
+1.  **Read the Briefing**: The first mission starts with `:help nvim`, then Enter. The guide is local to the simulator.
+2.  **Navigate & Edit**: Use Vim keys (`h`, `j`, `k`, `l`, `i`, `Esc`, etc.). The mission objectives show hints beside the tasks.
+3.  **Submit Changes**: Type `:w` and press Enter. The mission advances once all objectives are complete.
    Files and progress are held in memory; reloading the page restarts the campaign.
 
 
@@ -73,12 +73,12 @@ Requires Node.js 22.18 or later.
 ## 🏗️ Tech Stack
 
 *   **Frontend**: React 19, TypeScript
-*   **Styling**: TailwindCSS (Custom animations for CRT effects)
+*   **Styling**: TailwindCSS with a shared CRT shell and responsive mission panes
 *   **Fonts**: Space Grotesk, Inter, and Fira Code (Google Fonts)
 
 ## 👨‍💻 Development
 
-See [AGENTS.md](AGENTS.md) for project guardrails, [PRODUCT.md](PRODUCT.md) for confirmed product intent, and [the project scan](.claude/pipeline/project-doc.md) for architecture and test scope.
+See [AGENTS.md](AGENTS.md) for project guardrails, [PRODUCT.md](PRODUCT.md) for product intent, [DESIGN.md](DESIGN.md) for interface conventions, and [the project scan](.claude/pipeline/project-doc.md) for architecture and test scope.
 
 ### Analysis and tests
 
@@ -114,7 +114,7 @@ Graphify requires `uv tool install graphifyy==0.9.103`. Its generated `graphify-
 - Scripted episode briefings and recovered level-completion logs
 - Task validation system that checks for specific text changes or cursor positions
 - Performance tracking with time limits and keystroke counts
-- Retro UI with scanlines, screen flicker, and glitch effects
+- Static CRT texture and keyboard-revealable story transmissions
 
 ### Educational Approach
 - Levels introduce related Vim skills through progressively harder challenges.

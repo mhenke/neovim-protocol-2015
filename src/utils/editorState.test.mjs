@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fc from 'fast-check';
+import { EditorState } from '@codemirror/state';
+import { STATIC_LEVELS } from '../../constants_static.ts';
+import { validateTasks } from './validateTasks.ts';
 import {
+  getEditorSnapshot,
   getVimModeName,
   isWindowCommand,
   recordKeystroke,
@@ -23,6 +27,17 @@ test('normal-mode recording keeps command keys but ignores text entry and modifi
   assert.deepEqual(keys, ['d', 'Ctrl-d']);
   assert.equal(isWindowCommand(event('w', { ctrlKey: true }), false, false), true);
   assert.equal(isWindowCommand(event('w', { ctrlKey: true }), true, false), false);
+});
+
+test('starting Visual on the last character of ECHO credits the selection', () => {
+  const level = STATIC_LEVELS[4];
+  const doc = level.initialText.join('\n');
+  const end = doc.indexOf('ECHO') + 'ECHO'.length;
+  const state = EditorState.create({ doc, selection: { anchor: end - 1, head: end } });
+  const snapshot = getEditorSnapshot({ state }, { line: 8, ch: 11 });
+  const objective = { ...level.tasks[4], completed: false };
+
+  assert.equal(validateTasks([objective], { ...snapshot, keys: ['v'] })[0].completed, true);
 });
 
 test('mode reporting prioritizes the command line and distinguishes Visual Line', () => {

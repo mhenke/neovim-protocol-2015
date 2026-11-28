@@ -12,6 +12,8 @@ References: [Neovim first steps](https://neovim.io/doc/user/usr_02/), [movement]
 
 Objective types require their matching data: a text or command value, both an executed command and cursor target, or an exact key suffix with an optional cursor or whole-line target. Undo, redo, and repeat check exact flag lines so a correct edit counts even when CodeMirror leaves the caret just past the last character. Cursor objectives still require the caret to be inside the target.
 
+Visual objectives use the inclusive Vim cursor, not CodeMirror’s exclusive selection endpoint. Transient notifications such as a yank count do not enter Command mode or suppress key history.
+
 The seeded fast-check tests in `src/utils/` cover eligible Normal-mode key history (at most 100 keys), modifier normalization, write-to-submit transitions, keystroke limits, directional focus, and all eight quit-routing combinations. The virtual-file model generates edit, open, write, quit-check, and discard sequences over distinct Unicode filenames and contents, and checks public reads after every operation. Unknown opens and quit checks do not mutate files; reopening the active file preserves its live edits.
 
 ## 15. Recent Issue & Fix Log (Continued)

@@ -19,19 +19,19 @@ export const CharacterPortrait: React.FC<CharacterPortraitProps> = ({
         <img 
           src={src} 
           alt={alt} 
-          className="w-24 h-24 rounded-none object-cover"
+          className="size-12 rounded-none object-cover md:size-24"
         />
       ) : (
-        <div className="w-24 h-24 rounded-none bg-surface-container flex items-center justify-center">
+        <div aria-hidden="true" className="flex size-12 items-center justify-center bg-surface-container md:size-24">
           <span className="text-2xl font-bold text-primary-container font-headline">
             {characterName.charAt(0)}
           </span>
         </div>
       )}
       <div className="mt-2 text-center">
-        <h3 className="text-primary-container font-headline font-bold text-sm tracking-widest uppercase">
+        <p className="text-primary-container font-headline font-bold text-sm tracking-widest uppercase">
           {characterName}
-        </h3>
+        </p>
       </div>
     </div>
   );

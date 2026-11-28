@@ -1,4 +1,5 @@
 import type { EditorView } from 'codemirror';
+import type { Pos } from '@replit/codemirror-vim';
 import type { GameState, VimMode } from '../types';
 
 interface EditorSnapshot {
@@ -24,12 +25,14 @@ export function recordNormalKey(keys: string[], event: KeyEvent, insert: boolean
   if (keys.length > 100) keys.shift();
 }
 
-export function getEditorSnapshot(view: EditorView): EditorSnapshot {
-  const doc = view.state.doc;
-  const position = view.state.selection.main.head;
+export function getEditorSnapshot(view: Pick<EditorView, 'state'>, visualHead?: Pos): EditorSnapshot {
+  const { doc, selection } = view.state;
+  const text = doc.toString().split('\n');
+  if (visualHead) return { text, cursor: { x: visualHead.ch, y: visualHead.line } };
+  const position = selection.main.head;
   const line = doc.lineAt(position);
   return {
-    text: doc.toString().split('\n'),
+    text,
     cursor: { x: position - line.from, y: line.number - 1 },
   };
 }

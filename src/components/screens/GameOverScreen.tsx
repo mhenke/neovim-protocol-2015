@@ -8,13 +8,13 @@ export const GameOverScreen: React.FC = () => {
   const { gameState, loadLevel } = useGame();
 
   return (
-    <TerminalLayout showHeader={false}>
-      <main className="flex flex-1 flex-col items-center justify-center gap-6 p-8 text-center">
-        <GlitchText text={gameState.message || 'MISSION FAILED'} color="red" className="text-2xl" />
+    <TerminalLayout>
+      <div className="my-auto flex w-full max-w-2xl shrink-0 flex-col items-center gap-6 text-center">
+        <GlitchText as="h1" text={gameState.message || 'MISSION FAILED'} color="red" className="text-2xl" />
         <Button autoFocus onClick={() => { loadLevel(gameState.currentLevelIndex); }}>
           RETRY LEVEL
         </Button>
-      </main>
+      </div>
     </TerminalLayout>
   );
 };

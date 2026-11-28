@@ -9,41 +9,29 @@ export const PlayingScreen: React.FC = () => {
   const { gameState, currentLevel } = useGame();
 
   return (
-    <TerminalLayout showHeader={false}>
-      <div className="w-full h-full flex flex-col">
-        {/* Title Bar */}
-        <div className="border-b-0 py-2 px-4 flex items-center justify-between bg-surface/80 backdrop-blur">
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary-container">terminal</span>
-            <GlitchText
-              text="NEOVIM PROTOCOL: 2015"
-              className="text-xl font-headline font-black"
-              color="green"
-            />
-          </div>
-          <div className="text-sm text-on-surface font-body">
-            LEVEL {currentLevel?.config.id || 0} - {currentLevel?.config.episodeTitle || 'INITIALIZING'}
-          </div>
+    <TerminalLayout variant="editor">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 px-3 py-1 sm:py-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-5 shrink-0 text-primary-container">
+            <path d="m4 6 5 5-5 5m7 0h8" />
+          </svg>
+          <GlitchText as="h1" text="NEOVIM PROTOCOL: 2015" className="text-sm sm:text-xl" color="green" />
         </div>
+        <p className="text-xs text-on-surface sm:text-sm">
+          LEVEL {currentLevel?.config.id || 0} - {currentLevel?.config.episodeTitle || 'INITIALIZING'}
+        </p>
+      </header>
 
-        {/* Main Content Area */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Briefing/Message Area */}
-          {gameState.message && (
-            <div className="border-b-0 p-4 bg-surface-container-high/60 backdrop-blur">
-              <GlitchText text={gameState.message} color="red" />
-            </div>
-          )}
-
-          {/* Vim Editor */}
-          <div className="flex-1 overflow-hidden">
-            <VimEditor className="w-full h-full" />
-          </div>
-        </div>
-
-        {/* Status Bar */}
-        <StatusBar />
+      <div
+        role="status"
+        aria-atomic="true"
+        tabIndex={gameState.message ? 0 : undefined}
+        className="max-h-[max(2.25rem,14dvh)] shrink-0 overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--tertiary-container)]"
+      >
+        {gameState.message && <p className="mission-message break-words bg-surface-container-low px-3 py-1 text-sm text-error">{gameState.message}</p>}
       </div>
+      <VimEditor className="flex-1" />
+      <StatusBar />
     </TerminalLayout>
   );
 };

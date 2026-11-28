@@ -22,45 +22,40 @@ interface EpisodeIntroProps {
 
 const EPISODE_COLORS = {
   blue: {
-    border: 'border-secondary-container',
-    text: 'text-secondary',
-    bg: 'bg-surface-container-high/60',
-    button: 'border-secondary-container hover:bg-secondary-container hover:text-on-secondary',
+    border: 'border-[color:var(--secondary-container)]',
+    rule: 'bg-secondary-container',
     glitch: 'blue'
   },
   purple: {
-    border: 'border-tertiary-container',
-    text: 'text-tertiary',
-    bg: 'bg-surface-container-high/60',
-    button: 'border-tertiary-container hover:bg-tertiary-container hover:text-on-tertiary',
+    border: 'border-[color:var(--tertiary-container)]',
+    rule: 'bg-tertiary-container',
     glitch: 'blue'
   },
   yellow: {
-    border: 'border-primary-container',
-    text: 'text-primary',
-    bg: 'bg-surface-container-high/60',
-    button: 'border-primary-container hover:bg-primary-container hover:text-on-primary',
+    border: 'border-[color:var(--primary-container)]',
+    rule: 'bg-primary-container',
     glitch: 'red'
   }
 } as const;
 
 export const EpisodeIntro: React.FC<EpisodeIntroProps> = ({ episode, character, onStart }) => {
   const colors = EPISODE_COLORS[episode.color];
+  const [revealed, setRevealed] = React.useState(false);
 
   return (
-    <TerminalLayout showHeader={false}>
-      <div className="flex flex-col items-center justify-center h-full p-4">
-        <StoryPanel className="max-w-3xl w-full">
+    <TerminalLayout>
+        <StoryPanel className="my-auto w-full max-w-3xl shrink-0">
           <div className="text-center mb-6">
             <GlitchText 
+              as="h1"
               text={`EPISODE ${episode.number}: ${episode.title}`} 
               className="text-2xl md:text-3xl mb-2 font-headline font-black" 
               color={colors.glitch} 
             />
-            <div className={`h-1 w-24 mx-auto my-4 ${colors.border}`}></div>
+            <div className={`mx-auto my-4 h-1 w-24 ${colors.rule}`} />
           </div>
           
-          <div className="flex flex-col md:flex-row gap-6 mb-8">
+          <div className="flex flex-col gap-4 md:flex-row md:gap-6">
             {character && (
               <div className="flex-shrink-0 flex justify-center md:justify-start">
                 <CharacterPortrait 
@@ -70,29 +65,38 @@ export const EpisodeIntro: React.FC<EpisodeIntroProps> = ({ episode, character, 
               </div>
             )}
             
-            <div className="flex-1">
-              <div className={`p-4 rounded-none ${colors.bg} border ${colors.border} mb-6 backdrop-blur`}>
+            <div className="min-w-0 flex-1">
+              <div className={`mb-4 border bg-surface-container-low p-4 ${colors.border}`}>
                 <NarrativeText 
                   text={episode.description}
+                  reveal={revealed}
                   className="text-lg font-body text-on-surface-variant"
                 />
               </div>
               
               {character && (
-                <div className="bg-surface-container-high/60 border border-primary-container rounded-none p-4 mb-6 backdrop-blur">
+                <div className="mb-4 border border-outline bg-surface-container-low p-4">
                   <div className="text-primary-container font-headline font-bold mb-2">{character.name}:</div>
                   <NarrativeText 
                     text={character.message}
+                    reveal={revealed}
                     className="text-on-surface font-body"
                   />
                 </div>
               )}
               
-              <div className="text-center">
+              <div className="flex flex-wrap justify-center gap-3">
+                <Button
+                  variant="secondary"
+                  aria-disabled={revealed}
+                  onClick={() => setRevealed(true)}
+                  className="motion-reduce:hidden"
+                >
+                  Reveal transmission
+                </Button>
                 <Button 
                   autoFocus
                   onClick={onStart}
-                  className={`px-6 py-2 border rounded-none ${colors.border} ${colors.button} font-headline font-bold`}
                 >
                   INITIATE MISSION
                 </Button>
@@ -100,7 +104,6 @@ export const EpisodeIntro: React.FC<EpisodeIntroProps> = ({ episode, character, 
             </div>
           </div>
         </StoryPanel>
-      </div>
     </TerminalLayout>
   );
 };

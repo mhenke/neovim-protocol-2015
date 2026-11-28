@@ -4,12 +4,14 @@ interface GlitchTextProps {
   text: string;
   className?: string;
   color?: 'red' | 'blue' | 'green' | 'white';
+  as?: 'div' | 'h1';
 }
 
 export const GlitchText: React.FC<GlitchTextProps> = ({ 
   text, 
   className = '',
-  color = 'white' 
+  color = 'white',
+  as: Tag = 'div',
 }) => {
   const colorClasses = {
     red: 'text-error',
@@ -19,30 +21,10 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
   };
 
   return (
-    <div className={`relative inline-block ${className}`}>
-      <div className={`${colorClasses[color]} font-headline font-bold tracking-widest`}>
-        {text}
-      </div>
-      <div 
-        aria-hidden="true"
-        className={`absolute top-0 left-0 ${colorClasses[color]} font-headline font-bold tracking-widest opacity-70`}
-        style={{
-          clipPath: 'polygon(0 0, 100% 0, 100% 45%, 0 45%)',
-          animation: 'glitch 2.5s infinite',
-        }}
-      >
-        {text}
-      </div>
-      <div 
-        aria-hidden="true"
-        className={`absolute top-0 left-0 ${colorClasses[color]} font-headline font-bold tracking-widest opacity-70`}
-        style={{
-          clipPath: 'polygon(0 55%, 100% 55%, 100% 100%, 0 100%)',
-          animation: 'glitch-2 2.5s infinite',
-        }}
-      >
-        {text}
-      </div>
-    </div>
+    <Tag tabIndex={Tag === 'h1' ? -1 : undefined} className={`relative inline-block max-w-full [overflow-wrap:anywhere] font-headline font-bold tracking-widest ${colorClasses[color]} ${className}`}>
+      {text}
+      <span aria-hidden="true" className="glitch-slice glitch-slice-top">{text}</span>
+      <span aria-hidden="true" className="glitch-slice glitch-slice-bottom">{text}</span>
+    </Tag>
   );
 };

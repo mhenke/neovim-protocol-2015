@@ -37,7 +37,7 @@ export const narrativeService: NarrativeContent = {
     title: "NEOVIM PROTOCOL: 2015",
     subtitle: "CYBERPUNK TERMINAL ADVENTURE",
     description: "YEAR: 2015 — AETHLGARD BIOTECH CORP.\nSTATUS: MAINFRAME BREACH DETECTED\nIDENTITY: GHOST // ROLE: INTRUSION SPECIALIST\nOBJECTIVE: LOCATE AND EXTRACT ECHO // MISSING PARTNER\nTHREAT LEVEL: CRITICAL // DAEMON ACTIVITY INCREASING",
-    instructions: "A terminal-based adventure to master Neovim through a cyberpunk narrative.\nUse Vim keys to navigate. Press SPACE to begin."
+    instructions: "A terminal-based adventure to master Neovim through a cyberpunk narrative.\nUse Vim keys to play. Press Space on the start button."
   },
 
   episodeIntro: (episode: number) => {

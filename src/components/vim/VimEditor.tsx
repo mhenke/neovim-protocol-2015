@@ -33,9 +33,14 @@ const HELP_TEXT = [
   'Full Neovim documentation: https://neovim.io/doc/user/',
 ].join('\n');
 
-function getMode(view: EditorView): VimMode {
-  const cm = getCM(view);
-  return getVimModeName(!!cm?.state.dialog, cm?.state.vim);
+type VimAdapter = NonNullable<ReturnType<typeof getCM>>;
+
+function getPrompt(cm: VimAdapter | null) {
+  return cm?.state.dialog?.querySelector('input');
+}
+
+function getMode(cm: VimAdapter | null): VimMode {
+  return getVimModeName(!!getPrompt(cm), cm?.state.vim);
 }
 
 type MissionEx = (view: EditorView, file: string, argument: string) => void;
@@ -46,6 +51,8 @@ const editorTheme = EditorView.theme({
   '.cm-content': { caretColor: 'var(--primary-container)' },
   '.cm-gutters': { backgroundColor: 'var(--surface-container-lowest)', color: 'var(--outline)', border: 'none' },
   '.cm-panels': { backgroundColor: 'var(--surface-container-lowest)', color: 'var(--on-surface)' },
+  '.cm-vim-panel input': { minWidth: '0', width: '0' },
+  '.cm-vim-message': { whiteSpace: 'normal', overflowWrap: 'anywhere' },
   '&.cm-focused': { outline: '1px solid var(--primary-container)' },
 });
 
@@ -58,6 +65,8 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
   const splitView = useRef<EditorView | null>(null);
   const [fileName, setFileName] = useState(currentLevel?.config.filename ?? '');
   const [splitFile, setSplitFile] = useState<string | null>(null);
+  const [completion, setCompletion] = useState('');
+  const [notification, setNotification] = useState<{ id: number; text: string } | null>(null);
 
   useEffect(() => {
     const level = levelRef.current;
@@ -77,7 +86,7 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
 
     const publishMode = (view: EditorView) => {
       if (!names.has(view)) return;
-      const mode = getMode(view);
+      const mode = getMode(getCM(view));
       setGameState(previous => previous.mode === mode ? previous : { ...previous, mode });
     };
 
@@ -85,10 +94,15 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
       const name = names.get(view);
       if (name === undefined) return;
       if (name === HELP_FILE) return publishMode(view);
-      const mode = getMode(view);
-      const snapshot = getEditorSnapshot(view);
+      const cm = getCM(view);
+      const vimState = cm?.state.vim;
+      const mode = getMode(cm);
+      // CodeMirror's selection head is exclusive; Vim's Visual cursor is inclusive.
+      const snapshot = getEditorSnapshot(view, vimState?.visualMode ? vimState.sel.head : undefined);
       const tasks = validateTasks(objectives, { ...snapshot, keys, command });
       if (tasks.some((task, index) => task !== objectives[index])) {
+        const completed = tasks.filter((task, index) => task.completed && !objectives[index].completed);
+        setCompletion(`Objective complete: ${completed.map(task => task.description).join(' ')}`);
         objectives = tasks;
         setCurrentLevel({ ...level, tasks });
       }
@@ -114,7 +128,7 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
       if (['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) return;
       const cm = getCM(view);
       const insert = !!cm?.state.vim.insertMode;
-      const dialog = !!cm?.state.dialog;
+      const dialog = !!getPrompt(cm);
       setGameState(previous => recordKeystroke(previous, level.config.maxKeystrokes));
 
       if (isWindowCommand(event, insert, dialog)) {
@@ -146,6 +160,7 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
           editorTheme,
           EditorState.readOnly.of(readOnly),
           EditorView.editable.of(!readOnly),
+          ...(readOnly ? [EditorView.lineWrapping] : []),
           EditorView.contentAttributes.of({
             'aria-label': readOnly ? 'Neovim help' : 'Vim editor',
             ...(readOnly ? { tabindex: '0' } : {}),
@@ -157,7 +172,17 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
       });
       names.set(view, name);
       const cm = getCM(view);
-      cm?.on('dialog', () => publishMode(view));
+      cm?.on('dialog', () => {
+        const prompt = getPrompt(cm);
+        if (prompt) {
+          const prefix = prompt.previousSibling?.textContent;
+          prompt.setAttribute('aria-label', prefix === ':' ? 'Vim command' : prefix === '/' || prefix === '?' ? 'Vim search' : 'Vim prompt');
+        } else {
+          const text = cm.state.dialog?.querySelector('.cm-vim-message')?.textContent;
+          if (text) setNotification(previous => ({ id: (previous?.id ?? 0) + 1, text }));
+        }
+        publishMode(view);
+      });
       cm?.on('vim-mode-change', () => sync(view));
       view.dom.addEventListener('keydown', event => handleKey(event, view), true);
       return view;
@@ -290,7 +315,11 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
   if (!currentLevel) return null;
 
   return (
-    <div className={`flex h-full min-h-0 flex-col gap-3 p-4 lg:flex-row ${className}`}>
+    <div className={`mission-workspace flex min-h-0 flex-col gap-2 p-2 sm:gap-3 sm:p-4 lg:flex-row ${className}`}>
+      <div role="status" className="sr-only">{completion}</div>
+      <div role="status" className="sr-only">
+        {notification && <span key={notification.id}>{notification.text}</span>}
+      </div>
       <MissionObjectives tasks={currentLevel.tasks} timeLeft={gameState.timeLeft} />
       <EditorWindows
         fileName={fileName}

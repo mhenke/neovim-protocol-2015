@@ -6,7 +6,7 @@ Neovim Protocol teaches editing through short, keyboard-driven missions. The act
 
 - **Explain modes before relying on them.** Normal-mode keys issue commands; `i` enters Insert mode and `Esc` returns to Normal mode. The first lesson introduces help and the command line as well as movement.
 - **Teach a useful operation in context.** A log correction or key transfer gives the learner a reason to navigate, edit, undo, or put text.
-- **Show the target and a hint.** The objective describes the outcome; hints name a useful command. Position and text checks accept alternative ways to reach the same result where the precise key is not the skill being assessed.
+- **Show the target and a hint.** The first briefing points players to `:help nvim`. The editor keeps each task’s hint alongside the objective, so players do not have to memorize the briefing. Position and text checks accept alternative ways to reach the same result where the precise key is not the skill being assessed.
 - **Make recovery normal.** Episode 1 practices `u` and `Ctrl-r` immediately after a deletion. A failed mission can be replayed.
 - **Fade guidance deliberately.** Early missions name commands; later missions combine techniques. The current final level still includes per-objective hints, so it is not an unassisted examination.
 
@@ -26,7 +26,7 @@ Selected Episode 2 missions (6–9) have time limits. Episode 3 missions have ke
 
 ## Assessment and feedback
 
-Objectives are checked against the current cursor, text, key sequence, or executed command. Completed objectives remain checked, even if a later undo changes the buffer. `:w` both writes the current virtual file and submits a mission when all objectives are checked; otherwise the player must finish them and write again. This submission rule is specific to the game, not Neovim.
+Objectives are checked against the current cursor, text, key sequence, or executed command. Completed objectives remain checked, even if a later undo changes the buffer. A live status announces new completions and command feedback, not cursor movement or time ticks. `:w` both writes the current virtual file and submits a mission when all objectives are checked; otherwise the player must finish them and write again. This submission rule is specific to the game, not Neovim.
 
 ## Fidelity boundaries
 

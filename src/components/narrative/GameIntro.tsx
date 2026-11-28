@@ -13,11 +13,11 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
   const [premise, controls] = content.instructions.split('\n');
   
   return (
-    <TerminalLayout showHeader={false}>
-      <div className="flex h-full min-w-0 flex-col items-center overflow-y-auto p-4 text-center sm:p-8">
-        <div className="my-auto w-full max-w-3xl">
+    <TerminalLayout>
+        <div className="my-auto w-full max-w-3xl shrink-0 text-center">
           <div className="mb-4 sm:mb-8">
             <GlitchText 
+              as="h1"
               text={content.title} 
               className="text-3xl sm:text-4xl md:text-5xl mb-4 font-headline font-black text-glow-primary"
               color="green" 
@@ -30,7 +30,7 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
             />
           </div>
           
-          <div className="border border-outline rounded-none p-4 sm:p-6 mb-4 sm:mb-8 bg-surface-container-high/60 backdrop-blur">
+          <div className="mb-4 border border-outline bg-surface-container-low p-4 sm:mb-8 sm:p-6">
             <div className="text-left space-y-2 sm:space-y-4 font-body text-on-surface-variant">
               {content.description.split('\n').map((line, index) => (
                 <p key={index} className="text-base sm:text-lg">
@@ -59,7 +59,6 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
             </Button>
           </div>
         </div>
-      </div>
     </TerminalLayout>
   );
 };

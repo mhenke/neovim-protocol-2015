@@ -20,48 +20,43 @@ export const LevelIntro: React.FC<LevelIntroProps> = ({
 }) => {
 
   return (
-    <TerminalLayout showHeader={false}>
-      <div className="flex flex-col items-center justify-center h-full p-4">
-        <StoryPanel className="max-w-2xl w-full">
-          <div className="text-center mb-6">
-            <GlitchText 
-              text={`LEVEL ${level.number}: ${level.title}`}
-              className="text-2xl md:text-3xl mb-2 font-headline font-black" 
-              color="green" 
-            />
-            <div className="h-1 w-24 bg-primary-container mx-auto my-4"></div>
-          </div>
-          
-          <div className="mb-8">
-            <h3 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">MISSION OBJECTIVE</h3>
-            <div className="bg-surface-container-high/60 border border-primary-container rounded-none p-4 mb-6 backdrop-blur">
-              <p className="text-on-surface text-lg font-body">{level.objective}</p>
-            </div>
-            
-            <h3 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">SKILLS TO MASTER</h3>
-            <div className="flex flex-wrap justify-center gap-2 mb-8">
-              {level.skills.map((skill, index) => (
-                <span 
-                  key={index} 
-                  className="px-3 py-1 bg-primary-container/20 border border-primary-container rounded-none text-primary-container text-sm font-label"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
-          
-          <div className="text-center">
-            <Button 
-              autoFocus
-              onClick={onStart}
-              className="px-6 py-2 font-headline font-bold"
-            >
-              ENGAGE PROTOCOL
-            </Button>
-          </div>
-        </StoryPanel>
-      </div>
+    <TerminalLayout>
+      <StoryPanel className="my-auto w-full max-w-2xl shrink-0">
+        <div className="mb-4 text-center sm:mb-6">
+          <GlitchText
+            as="h1"
+            text={`LEVEL ${level.number}: ${level.title}`}
+            className="text-2xl md:text-3xl"
+            color="green"
+          />
+          <div className="mx-auto mt-3 h-1 w-24 bg-primary-container" />
+        </div>
+
+        <div className="mb-4 border border-outline bg-surface-container-low p-3 sm:p-4">
+          <h2 className="mb-2 font-headline font-bold text-primary-container">MISSION OBJECTIVE</h2>
+          <p>{level.objective}</p>
+        </div>
+
+        <div className="mb-4 space-y-2">
+          {level.number === 1 && (
+            <p>In the editor, type <kbd className="whitespace-nowrap font-mono text-primary-container">:help nvim</kbd>, then press <kbd className="font-mono">Enter</kbd>.</p>
+          )}
+          <p className="text-on-surface-variant">Every objective shows a key hint. No memorization needed.</p>
+        </div>
+
+        <div className="mb-4 text-center">
+          <Button autoFocus onClick={onStart}>ENGAGE PROTOCOL</Button>
+        </div>
+
+        {level.skills.length > 0 && (
+          <details className="border-t border-outline pt-3 text-sm">
+            <summary className="cursor-pointer font-label font-semibold text-secondary">Command reference</summary>
+            <ul className="mt-3 list-disc space-y-2 pl-5">
+              {level.skills.map(skill => <li key={skill}>{skill}</li>)}
+            </ul>
+          </details>
+        )}
+      </StoryPanel>
     </TerminalLayout>
   );
 };

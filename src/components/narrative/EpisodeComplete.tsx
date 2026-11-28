@@ -24,12 +24,13 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
   character,
   onNext 
 }) => {
+  const [revealed, setRevealed] = React.useState(false);
   return (
-    <TerminalLayout showHeader={false}>
-      <div className="flex flex-col items-center justify-center h-full p-4">
-        <StoryPanel className="max-w-3xl w-full">
+    <TerminalLayout>
+        <StoryPanel className="my-auto w-full max-w-3xl shrink-0">
           <div className="text-center mb-6">
             <GlitchText 
+              as="h1"
               text={`EPISODE ${episode.number} COMPLETE`} 
               className="text-2xl md:text-3xl mb-2 font-headline font-black" 
               color="green" 
@@ -38,8 +39,8 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
           </div>
           
           <div className="mb-8">
-            <h3 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">MISSION SUMMARY</h3>
-            <div className="bg-surface-container-high/60 rounded-none p-4 mb-6 backdrop-blur">
+            <h2 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">MISSION SUMMARY</h2>
+            <div className="mb-6 bg-surface-container-low p-4">
               <p className="text-on-surface text-lg font-body text-center">
                 {episode.summary}
               </p>
@@ -54,11 +55,12 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
                   />
                 </div>
                 
-                <div className="flex-1">
-                  <div className="bg-surface-container-high/60 rounded-none p-4 backdrop-blur">
+                <div className="min-w-0 flex-1">
+                  <div className="bg-surface-container-low p-4">
                     <div className="text-primary-container font-headline font-bold mb-2">{character.name}:</div>
                     <NarrativeText 
                       text={character.message}
+                      reveal={revealed}
                       className="text-on-surface font-body"
                     />
                   </div>
@@ -78,7 +80,17 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
             </div>
           </div>
           
-          <div className="text-center">
+          <div className="flex flex-wrap justify-center gap-3">
+            {character && (
+              <Button
+                variant="secondary"
+                aria-disabled={revealed}
+                onClick={() => setRevealed(true)}
+                className="motion-reduce:hidden"
+              >
+                Reveal transmission
+              </Button>
+            )}
             <Button 
               autoFocus
               onClick={onNext}
@@ -88,7 +100,6 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
             </Button>
           </div>
         </StoryPanel>
-      </div>
     </TerminalLayout>
   );
 };

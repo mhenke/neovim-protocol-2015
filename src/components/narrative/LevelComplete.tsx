@@ -28,11 +28,11 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
 }) => {
 
   return (
-    <TerminalLayout showHeader={false}>
-      <div className="flex flex-col items-center justify-center h-full p-4">
-        <StoryPanel className="max-w-2xl w-full">
+    <TerminalLayout>
+        <StoryPanel className="my-auto w-full max-w-2xl shrink-0">
           <div className="text-center mb-6">
             <GlitchText 
+              as="h1"
               text={`LEVEL ${level.number} COMPLETE`} 
               className="text-2xl md:text-3xl mb-2 font-headline font-black" 
               color="green" 
@@ -41,18 +41,18 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
           </div>
           
           <div className="mb-8">
-            <h3 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">MISSION STATUS</h3>
-            <div className="bg-surface-container-high/60 rounded-none p-4 mb-6 backdrop-blur">
+            <h2 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">MISSION STATUS</h2>
+            <div className="mb-6 bg-surface-container-low p-4">
               <p className="text-on-surface text-lg font-body text-center">
                 "{level.title}" successfully completed
               </p>
             </div>
             
-            <div className="bg-surface-container-high/60 p-4 mb-6 text-on-surface" aria-label="Recovered transmission">
+            <div className="mb-6 bg-surface-container-low p-4 text-on-surface" aria-label="Recovered transmission">
               {loreReveal}
             </div>
 
-            <h3 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">PERFORMANCE METRICS</h3>
+            <h2 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">PERFORMANCE METRICS</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
               <div className="bg-surface-container-high/60 rounded-none p-4 text-center backdrop-blur">
                 <div className="text-2xl font-bold text-primary-container">{stats.time}s</div>
@@ -64,7 +64,7 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
               </div>
             </div>
             
-            <h3 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">SKILLS MASTERED</h3>
+            <h2 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">SKILLS MASTERED</h2>
             <div className="flex flex-wrap justify-center gap-2 mb-8">
               {level.skills.map((skill, index) => (
                 <span 
@@ -95,7 +95,6 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
             )}
           </div>
         </StoryPanel>
-      </div>
     </TerminalLayout>
   );
 };

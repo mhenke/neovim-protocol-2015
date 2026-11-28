@@ -30,8 +30,8 @@ export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
 
 
   return (
-    <div className={`border-t-0 py-1 px-4 flex items-center justify-between text-[10px] font-mono bg-surface-container-lowest ${className}`}>
-      <div className="flex items-center space-x-4">
+    <div className={`flex shrink-0 flex-wrap items-center justify-between gap-x-3 bg-surface-container-lowest px-3 py-1 font-mono text-[10px] ${className}`}>
+      <div className="flex flex-wrap items-center gap-x-3">
         <div className="text-primary-container font-mono">
           {modeLabels[gameState.mode] ?? gameState.mode}
         </div>
@@ -39,7 +39,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
           LINE: {gameState.cursor.y + 1} COL: {gameState.cursor.x + 1}
         </div>
       </div>
-      <div className="flex items-center space-x-4">
+      <div className="hidden flex-wrap items-center gap-x-3 sm:flex">
         <div className="text-on-surface">
           STATUS: {statusLabels[gameState.status] ?? gameState.status}
         </div>
