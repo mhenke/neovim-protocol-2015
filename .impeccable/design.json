@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T17:35:40.000Z",
+  "generatedAt": "2026-11-28T18:40:30.000Z",
   "title": "Design System: Neovim Protocol: 2015",
   "extensions": {
     "colorMeta": {
@@ -268,6 +268,11 @@
         "name": "transmission-character",
         "value": "30ms",
         "purpose": "Character cadence. Reveal keyboard control and reduced motion both bypass the typing."
+      },
+      {
+        "name": "intercept-flash",
+        "value": "260ms ease-out",
+        "purpose": "One-shot background pulse on the signal intercept strip when an objective completes (disabled under reduced motion)."
       }
     ],
     "breakpoints": [
@@ -326,9 +331,17 @@
       "name": "Mission objectives",
       "kind": "custom",
       "refersTo": "mission-objectives",
-      "description": "Scrollable progress list with contextual key hints.",
-      "html": "<aside class=\"ds-objectives\" tabindex=\"0\" aria-label=\"Mission objectives\"><h2 class=\"ds-objectives-title\">MISSION OBJECTIVES</h2><ol class=\"ds-objectives-list\" aria-label=\"Mission objectives\"><li aria-label=\"Complete: Open the beginner guide with :help nvim and Enter.\"><span class=\"ds-objective-complete\"><span aria-hidden=\"true\">[x]</span> Open the beginner guide with <code>:help nvim</code> and Enter.</span><div class=\"ds-objective-hint\">Hint: :help nvim</div></li></ol></aside>",
-      "css": ".ds-objectives{overflow:auto;max-height:192px;padding:12px;border:1px solid var(--outline,#84967e);background:var(--surface,#1f0e18);color:var(--on-surface,#fadae9);font:14px/20px Inter,sans-serif;} .ds-objectives:focus-visible{outline:2px solid var(--tertiary-container,#46f1ff);} .ds-objectives-title{margin:0 0 8px;color:var(--primary-container,#00ff41);font:700 1rem/1.5 'Space Grotesk',sans-serif;} .ds-objectives-list{list-style:none;margin:0;padding:0;} .ds-objective-complete{color:var(--primary-container,#00ff41);} .ds-objective-hint{color:var(--on-surface-variant,#b9ccb2);}"
+      "description": "Scrollable progress list highlighting the active objective with contextual key hints.",
+      "html": "<aside class=\"ds-objectives\" tabindex=\"0\" aria-label=\"Mission objectives\"><h2 class=\"ds-objectives-title\">MISSION OBJECTIVES</h2><ol class=\"ds-objectives-list\" aria-label=\"Mission objectives\"><li class=\"ds-objective-done\"><span class=\"ds-objective-complete\"><span aria-hidden=\"true\">[x]</span> Pull Echo's dead-drop note from the local manual with <code>:help nvim</code> and Enter.</span><div class=\"ds-objective-hint\">Hint: :help nvim</div></li><li class=\"ds-objective-active\" aria-current=\"step\"><div class=\"ds-objective-badge\">ACTIVE OBJECTIVE</div><span class=\"ds-objective-current\"><span aria-hidden=\"true\">[ ]</span> Clear the manual split with <code>:q</code> and Enter.</span><div class=\"ds-objective-active-hint\">Hint: :q</div></li></ol></aside>",
+      "css": ".ds-objectives{overflow:auto;max-height:192px;padding:12px;border:1px solid var(--outline,#84967e);background:var(--surface,#1f0e18);color:var(--on-surface,#fadae9);font:14px/20px Inter,sans-serif;} .ds-objectives:focus-visible{outline:2px solid var(--tertiary-container,#46f1ff);} .ds-objectives-title{margin:0 0 8px;color:var(--primary-container,#00ff41);font:700 1rem/1.5 'Space Grotesk',sans-serif;} .ds-objectives-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;} .ds-objective-done{padding:4px 8px;} .ds-objective-complete{color:var(--primary-container,#00ff41);} .ds-objective-hint{color:var(--on-surface-variant,#b9ccb2);} .ds-objective-active{padding:8px;border:1px solid var(--secondary-container,#fdaf00);background:var(--surface-container-high,#37242f);} .ds-objective-badge{margin-bottom:4px;color:var(--secondary,#ffd393);font:700 .75rem/1rem 'Space Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase;} .ds-objective-current{font-weight:500;color:var(--on-surface,#fadae9);} .ds-objective-active-hint{margin-top:4px;color:var(--secondary,#ffd393);font:12px/16px 'Fira Code',monospace;}"
+    },
+    {
+      "name": "Signal intercept",
+      "kind": "custom",
+      "refersTo": "signal-intercept",
+      "description": "Non-blocking strip below the editor displaying decoded task loreFragments as objectives complete.",
+      "html": "<div role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" aria-label=\"Signal intercept\" class=\"ds-intercept\"><span class=\"ds-intercept-tag\">INTERCEPT</span><span class=\"ds-intercept-text\">LOG_00: 'Backdoor found. Echo hid the handshake in the local manual.'</span></div>",
+      "css": ".ds-intercept{display:flex;align-items:baseline;gap:8px;padding:6px 12px;border:1px solid var(--primary-container,#00ff41);background:var(--surface-container-high,#37242f);color:var(--on-surface,#fadae9);font:12px/16px 'Fira Code',monospace;} .ds-intercept-tag{flex-shrink:0;color:var(--primary-container,#00ff41);font:700 .75rem/1rem 'Space Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase;}"
     }
   ],
   "narrative": {

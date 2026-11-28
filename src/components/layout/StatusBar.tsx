@@ -30,7 +30,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
 
 
   return (
-    <div className={`flex shrink-0 flex-wrap items-center justify-between gap-x-3 bg-surface-container-lowest px-3 py-1 font-mono text-[10px] ${className}`}>
+    <div className={`flex shrink-0 flex-wrap items-center justify-between gap-x-3 bg-surface-container-lowest px-3 py-1 font-mono text-xs ${className}`}>
       <div className="flex flex-wrap items-center gap-x-3">
         <div className="text-primary-container font-mono">
           {modeLabels[gameState.mode] ?? gameState.mode}

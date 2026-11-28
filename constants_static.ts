@@ -1,9 +1,23 @@
 import type { StaticLevelContent } from './src/types';
 
+const CARRIER_NOISE_EVENTS: Record<number, string> = {
+  11: '[2015-12-23 18:00:19] WARN: Carrier drift detected // packet dropped',
+  23: '[2015-12-23 18:00:34] --- SIGNAL STATIC // FRAME SYNC LOST ---',
+  37: '[2015-12-23 18:00:51] ECHO_BEACON: ...re-routing through perimeter relay...',
+};
+
+const PERIMETER_CARRIER_NOISE = Array.from({ length: 48 }, (_, index) => {
+  const event = CARRIER_NOISE_EVENTS[index];
+  if (event) return event;
+  const seq = String(index + 1).padStart(2, '0');
+  const hex = ((index * 37 + 0x4a) & 0xff).toString(16).padStart(2, '0').toUpperCase();
+  return `[CARRIER_NOISE:${seq}] 0x${hex} :: ...fragmented telemetry...`;
+});
+
 export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
   // --- EPISODE 1: FOUNDATION ---
   1: {
-    briefing: "AGENT 'Echo' IS DARK. Open the guide, establish your presence, and navigate the fragmented signal log.",
+    briefing: "AGENT 'Echo' IS DARK. Pull Echo's dead drop from the local manual, inject the uplink handshake, and trace the perimeter log.",
     initialText: [
       "",
       "// Agent Echo - Last Transmission",
@@ -15,13 +29,13 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
       "[2015-12-23 18:00:05] Fallback to last known NODE: ALPHA.",
       "",
       "// END OF TRANSMISSION",
-      ...Array(50).fill("..."), // Add some lines for scrolling
-      "// PAYLOAD_FOUND_HERE" // Target for scrolling task
+      ...PERIMETER_CARRIER_NOISE,
+      "// RD_SECTOR_TRACE: NODE-04 // SIGNAL LOCKED"
     ],
     targetText: [],
     loreReveal: "LOG_01 DECRYPTED: '...hiding a consciousness... deeper...' [FRAGMENTED, ORIGIN UNCERTAIN] - Echo",
     hints: [
-      "Commands start in Normal mode. `:help nvim` opens the game guide; `:q` closes it. Press Enter after either command.",
+      "Commands start in Normal mode. `:help nvim` opens Echo's dead-drop note in the local manual; `:q` closes it. Press Enter after either command.",
       "`i` enters Insert mode; `Esc` returns to Normal mode.",
       "In Normal mode, `h` moves left, `j` down, `k` up, and `l` right. `w` moves forward by a word.",
       "`Ctrl-d` scrolls down half a page; `Ctrl-u` scrolls up.",
@@ -29,28 +43,28 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
     ],
     tasks: [
       {
-        description: "Open the beginner guide with `:help nvim` and Enter.",
-        type: "run_command", value: ":help nvim", loreFragment: "LOG_00: 'Backdoor found. Reviewing the protocol.'", keyHint: ":help nvim"
+        description: "Pull Echo's dead-drop note from the local manual with `:help nvim` and Enter.",
+        type: "run_command", value: ":help nvim", loreFragment: "LOG_00: 'Backdoor found. Echo hid the handshake in the local manual.'", keyHint: ":help nvim"
       },
       {
-        description: "Close the help window with `:q` and Enter.",
-        type: "run_command", value: ":q", loreFragment: "LOG_01A: 'Guide closed. Returning to the trace.'", keyHint: ":q"
+        description: "Clear the manual split with `:q` and Enter.",
+        type: "run_command", value: ":q", loreFragment: "LOG_01A: 'Manual cleared. Returning to the perimeter log.'", keyHint: ":q"
       },
       {
-        description: "On the empty first line, enter Insert mode and type `// GHOST ONLINE`, then press Esc.",
-        type: "contains", value: "// GHOST ONLINE", loreFragment: "LOG_01B: 'Connection established.'", keyHint: "i Esc"
+        description: "On the empty first line, enter Insert mode and inject Echo's handshake `// GHOST ONLINE`, then press Esc.",
+        type: "contains", value: "// GHOST ONLINE", loreFragment: "LOG_01B: 'Handshake accepted. Perimeter uplink active.'", keyHint: "i Esc"
       },
       {
-        description: "Move the cursor onto `Agent` on the next line.",
-        type: "cursor_on", value: "Agent", loreFragment: "LOG_01C: 'Echo left a trace.'", keyHint: "j 0 l"
+        description: "Move the cursor onto `Agent` on the next line to inspect the header.",
+        type: "cursor_on", value: "Agent", loreFragment: "LOG_01C: 'Echo left a trace in the perimeter header.'", keyHint: "j 0 l"
       },
       {
-        description: "Find `STATUS` in the log. Try `w` to move by words.",
-        type: "cursor_on", value: "STATUS", loreFragment: "LOG_01D: 'The main server is offline.'", keyHint: "j w"
+        description: "Move onto `STATUS` in the perimeter log to verify the uplink drop.",
+        type: "cursor_on", value: "STATUS", loreFragment: "LOG_01D: 'Main server cut off 72 hours ago. Checking deeper telemetry.'", keyHint: "j w"
       },
       {
-        description: "Find `PAYLOAD_FOUND_HERE` near the end of the log. Try scrolling with `Ctrl-d`.",
-        type: "cursor_on", value: "PAYLOAD_FOUND_HERE", loreFragment: "LOG_01E: 'The payload is hidden below the static.'", keyHint: "Ctrl-d"
+        description: "Scroll past the carrier noise with `Ctrl-d` and place the cursor on `RD_SECTOR_TRACE`.",
+        type: "cursor_on", value: "RD_SECTOR_TRACE", loreFragment: "LOG_01E: 'Signal locked on NODE-04. R&D sector coordinates acquired.'", keyHint: "Ctrl-d"
       }
     ]
   },

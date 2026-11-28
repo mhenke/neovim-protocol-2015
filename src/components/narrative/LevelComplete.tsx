@@ -54,11 +54,11 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
 
             <h2 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">PERFORMANCE METRICS</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-              <div className="bg-surface-container-high/60 rounded-none p-4 text-center backdrop-blur">
+              <div className="bg-surface-container-low p-4 text-center">
                 <div className="text-2xl font-bold text-primary-container">{stats.time}s</div>
                 <div className="text-on-surface-variant">TIME</div>
               </div>
-              <div className="bg-surface-container-high/60 rounded-none p-4 text-center backdrop-blur">
+              <div className="bg-surface-container-low p-4 text-center">
                 <div className="text-2xl font-bold text-primary-container">{stats.keystrokes}</div>
                 <div className="text-on-surface-variant">KEYSTROKES</div>
               </div>
@@ -69,7 +69,7 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
               {level.skills.map((skill, index) => (
                 <span 
                   key={index} 
-                  className="px-3 py-1 bg-primary-container/20 rounded-none text-primary-container text-sm font-label"
+                  className="px-3 py-1 border border-outline bg-surface-container-low text-primary-container text-sm font-label"
                 >
                   {skill}
                 </span>
@@ -87,8 +87,9 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
             </Button>
             {onReplay && (
               <Button 
+                variant="secondary"
                 onClick={onReplay}
-                className="px-6 py-2 border border-secondary text-secondary hover:bg-secondary-container hover:text-on-secondary font-headline font-bold"
+                className="px-6 py-2 font-headline font-bold"
               >
                 REPLAY LEVEL
               </Button>

@@ -11,8 +11,8 @@ In Episodes 1 and 2, players believe they're rescuing a captured partner. The tw
 
 ### LEVEL 1: FIRST STEPS
 **Core Skill:** `:help nvim`, `:q`, `i`, `Esc`, `h/j/k/l`, `w`, `Ctrl-d`, `:w`
-**Objectives:** Open and close the simulator's beginner help, insert a connection marker, navigate to Agent and STATUS, find the payload, then submit with `:w`.
-**Narrative:** Ghost establishes a foothold and follows the first trace left by Echo.
+**Objectives:** Pull Echo's dead-drop handshake from the local manual (`:help nvim`), close the split (`:q`), inject `// GHOST ONLINE`, navigate to `Agent` and `STATUS`, scroll past the carrier noise to `RD_SECTOR_TRACE`, then submit with `:w`.
+**Narrative:** Ghost pulls Echo's hidden handshake from the local manual and follows the perimeter signal trace toward the R&D sector.
 
 ---
 

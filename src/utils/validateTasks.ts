@@ -67,7 +67,14 @@ export function validateTasks(tasks: Task[], snapshot: TaskSnapshot): Task[] {
     buffer: snapshot.text.join('\n'),
     line: snapshot.text[snapshot.cursor.y] ?? '',
   };
-  return tasks.map(task => !task.completed && matchesObjective(task, context)
-    ? { ...task, completed: true }
-    : task);
+  let changed = false;
+  const next = tasks.slice();
+  for (let index = 0; index < next.length; index++) {
+    const task = next[index];
+    if (task.completed) continue;
+    if (!matchesObjective(task, context)) break;
+    next[index] = { ...task, completed: true };
+    changed = true;
+  }
+  return changed ? next : tasks;
 }

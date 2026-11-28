@@ -1,9 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { basicSetup, EditorView } from 'codemirror';
+import {
+  EditorView,
+  drawSelection,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  highlightSpecialChars,
+  keymap,
+  lineNumbers,
+} from '@codemirror/view';
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { EditorState } from '@codemirror/state';
 import { getCM, Vim, vim } from '@replit/codemirror-vim';
 import { useGame } from '../../contexts/GameContext';
-import type { VimMode } from '../../types';
+import type { Task, VimMode } from '../../types';
 import { validateTasks } from '../../utils/validateTasks';
 import {
   getEditorSnapshot,
@@ -15,20 +24,24 @@ import {
 } from '../../utils/editorState';
 import { VirtualFiles } from '../../utils/virtualFiles';
 import { getQuitAction, getSplitAction, getSplitKind, getWindowTarget, HELP_FILE } from '../../utils/windowCommands';
-import { EditorWindows, MissionObjectives } from './EditorPanels';
+import { EditorWindows, MissionObjectives, SignalIntercept } from './EditorPanels';
 
 interface VimEditorProps {
   className?: string;
 }
 
 const HELP_TEXT = [
-  'NEOVIM PROTOCOL: BEGINNER HELP',
+  'NVIM(1) — GHOST FIELD PROTOCOL // LOCAL MANUAL (READ-ONLY)',
   '',
-  'This is the simulator’s short guide, not the full Neovim help.',
-  'Normal mode: h left, j down, k up, l right; w moves by words.',
-  'Insert mode: i inserts text; Esc returns to Normal mode.',
-  ':w writes the in-memory file. :e filename opens a mission file.',
-  ':q closes this help window. Press Enter after a colon command.',
+  '[DEAD DROP // ECHO -72H]',
+  '  Uplink handshake: // GHOST ONLINE',
+  '  If the perimeter log cuts to carrier noise, scroll past it with Ctrl-d.',
+  '  Close this manual with :q before editing.',
+  '',
+  'QUICK REFERENCE (SIMULATOR SUBSET)',
+  '  Normal mode   h j k l move  |  w next word  |  Ctrl-d / Ctrl-u scroll',
+  '  Insert mode   i insert before cursor  |  Esc return to Normal mode',
+  '  Commands      :w write & submit  |  :q close window  |  :e <file> open file',
   '',
   'Full Neovim documentation: https://neovim.io/doc/user/',
 ].join('\n');
@@ -41,6 +54,29 @@ function getPrompt(cm: VimAdapter | null) {
 
 function getMode(cm: VimAdapter | null): VimMode {
   return getVimModeName(!!getPrompt(cm), cm?.state.vim);
+}
+
+function getPromptLabel(prefix?: string | null): string {
+  if (prefix === ':') return 'Vim command';
+  if (prefix === '/' || prefix === '?') return 'Vim search';
+  return 'Vim prompt';
+}
+
+function handleDialogEvent(cm: VimAdapter, onNotify: (text: string) => void) {
+  const prompt = getPrompt(cm);
+  if (prompt) {
+    prompt.setAttribute('aria-label', getPromptLabel(prompt.previousSibling?.textContent));
+    return;
+  }
+  const text = cm.state.dialog?.querySelector('.cm-vim-message')?.textContent;
+  if (text) onNotify(text);
+}
+
+function getLatestLoreFragment(tasks: Task[]): string | undefined {
+  for (let i = tasks.length - 1; i >= 0; i--) {
+    if (tasks[i].loreFragment) return tasks[i].loreFragment;
+  }
+  return undefined;
 }
 
 type MissionEx = (view: EditorView, file: string, argument: string) => void;
@@ -65,7 +101,7 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
   const splitView = useRef<EditorView | null>(null);
   const [fileName, setFileName] = useState(currentLevel?.config.filename ?? '');
   const [splitFile, setSplitFile] = useState<string | null>(null);
-  const [completion, setCompletion] = useState('');
+  const [intercept, setIntercept] = useState<{ id: number; text: string; announcement: string } | null>(null);
   const [notification, setNotification] = useState<{ id: number; text: string } | null>(null);
 
   useEffect(() => {
@@ -100,12 +136,6 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
       // CodeMirror's selection head is exclusive; Vim's Visual cursor is inclusive.
       const snapshot = getEditorSnapshot(view, vimState?.visualMode ? vimState.sel.head : undefined);
       const tasks = validateTasks(objectives, { ...snapshot, keys, command });
-      if (tasks.some((task, index) => task !== objectives[index])) {
-        const completed = tasks.filter((task, index) => task.completed && !objectives[index].completed);
-        setCompletion(`Objective complete: ${completed.map(task => task.description).join(' ')}`);
-        objectives = tasks;
-        setCurrentLevel({ ...level, tasks });
-      }
       setGameState(previous => updateGameState(
         previous,
         snapshot.cursor,
@@ -113,6 +143,18 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
         command,
         tasks.every(task => task.completed),
       ));
+      if (!tasks.some((task, index) => task !== objectives[index])) return;
+      const completed = tasks.filter((task, index) => task.completed && !objectives[index].completed);
+      objectives = tasks;
+      setCurrentLevel({ ...level, tasks });
+      if (completed.length === 0) return;
+      const summary = `Objective complete: ${completed.map(task => task.description).join(' ')}`;
+      const latestFragment = getLatestLoreFragment(completed);
+      setIntercept(previous => ({
+        id: (previous?.id ?? 0) + 1,
+        text: latestFragment ?? summary,
+        announcement: latestFragment ? `${summary} — ${latestFragment}` : summary,
+      }));
     };
 
     const report = (message: string) => setGameState(previous => ({ ...previous, message }));
@@ -156,7 +198,13 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
         parent,
         extensions: [
           vim({ status: true }),
-          basicSetup,
+          lineNumbers(),
+          highlightActiveLineGutter(),
+          highlightSpecialChars(),
+          history(),
+          drawSelection(),
+          highlightActiveLine(),
+          keymap.of([...defaultKeymap, ...historyKeymap]),
           editorTheme,
           EditorState.readOnly.of(readOnly),
           EditorView.editable.of(!readOnly),
@@ -173,14 +221,9 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
       names.set(view, name);
       const cm = getCM(view);
       cm?.on('dialog', () => {
-        const prompt = getPrompt(cm);
-        if (prompt) {
-          const prefix = prompt.previousSibling?.textContent;
-          prompt.setAttribute('aria-label', prefix === ':' ? 'Vim command' : prefix === '/' || prefix === '?' ? 'Vim search' : 'Vim prompt');
-        } else {
-          const text = cm.state.dialog?.querySelector('.cm-vim-message')?.textContent;
-          if (text) setNotification(previous => ({ id: (previous?.id ?? 0) + 1, text }));
-        }
+        handleDialogEvent(cm, text =>
+          setNotification(previous => ({ id: (previous?.id ?? 0) + 1, text })),
+        );
         publishMode(view);
       });
       cm?.on('vim-mode-change', () => sync(view));
@@ -298,6 +341,7 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
 
     setFileName(level.config.filename);
     setSplitFile(null);
+    setIntercept(null);
     main.focus();
     sync(main);
 
@@ -316,18 +360,20 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
 
   return (
     <div className={`mission-workspace flex min-h-0 flex-col gap-2 p-2 sm:gap-3 sm:p-4 lg:flex-row ${className}`}>
-      <div role="status" className="sr-only">{completion}</div>
       <div role="status" className="sr-only">
         {notification && <span key={notification.id}>{notification.text}</span>}
       </div>
       <MissionObjectives tasks={currentLevel.tasks} timeLeft={gameState.timeLeft} />
-      <EditorWindows
-        fileName={fileName}
-        splitFile={splitFile}
-        helpFile={HELP_FILE}
-        mainMount={mainMount}
-        splitMount={splitMount}
-      />
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+        <EditorWindows
+          fileName={fileName}
+          splitFile={splitFile}
+          helpFile={HELP_FILE}
+          mainMount={mainMount}
+          splitMount={splitMount}
+        />
+        <SignalIntercept intercept={intercept} />
+      </div>
     </div>
   );
 };

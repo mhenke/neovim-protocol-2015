@@ -1,5 +1,5 @@
 # Project Documentation
-> Generated: 2026-11-28T02:20:04Z | Latest scan: DELTA (native fallback)
+> Generated: 2026-11-28T18:41:50Z | Latest scan: DELTA (native fallback)
 
 ## Tech Stack
 
@@ -41,19 +41,19 @@ Components are PascalCase `.tsx` files. Utilities are camelCase `.ts` files, gen
 
 `App.tsx` maps campaign status to screens. It starts loading `PlayingScreen` and CodeMirror after the player leaves the landing screen; the playing route shows a loading state or a reload action if the editor chunk fails to load.
 
-`GameContext.tsx` applies mission transitions and ticks the timer. `utils/levels.ts` resolves static mission data and resets attempt state. `VimEditor.tsx` owns the CodeMirror lifecycle and connects editor events to `validateTasks.ts`, `virtualFiles.ts`, `editorState.ts`, and `windowCommands.ts`. `EditorPanels.tsx` renders contextual objective hints and separately scrollable editor and help windows.
+`GameContext.tsx` applies mission transitions and ticks the timer. `utils/levels.ts` resolves static mission data and resets attempt state. `VimEditor.tsx` owns the CodeMirror lifecycle and connects editor events to `validateTasks.ts`, `virtualFiles.ts`, `editorState.ts`, and `windowCommands.ts`. `EditorPanels.tsx` highlights the active objective, renders contextual hints, displays decoded task `loreFragment`s in a non-blocking `SignalIntercept` strip below the editor panes, and separates scrollable editor and help windows. `EpisodeIntro.tsx` renders static episode briefings above Echo's single animated transmission.
 
 ## Data Architecture
 
-`constants.ts` orders 15 missions across three episodes and sets their file names and limits. `constants_static.ts` supplies initial content and objective definitions by mission ID. A [mission attempt](../../GLOSSARY.md#language) owns objective progress, virtual file changes, and usage of its time or keystroke budget.
+`constants.ts` orders 15 missions across three episodes and sets their file names and limits. `constants_static.ts` supplies initial content (including deterministic Level 1 perimeter carrier-noise telemetry ending at `RD_SECTOR_TRACE`) and objective definitions by mission ID. A [mission attempt](../../GLOSSARY.md#language) owns objective progress, virtual file changes, and usage of its time or keystroke budget.
 
-An objective remains complete within the attempt once met. `:w` writes the current virtual file even if objectives are incomplete; it advances the mission only when all are complete. Retry starts the same mission with its original files, unchecked objectives, and reset counters. Browser reload returns to the start of the campaign.
+Objectives validate sequentially from the first incomplete objective (with already-satisfied buffer edits cascading once reached) and remain complete within the attempt once met. Completing an objective surfaces its `loreFragment` in `SignalIntercept`. `:w` writes the current virtual file even if objectives are incomplete; it advances the mission only when all are complete. Retry starts the same mission with its original files, unchecked objectives, and reset counters. Browser reload returns to the start of the campaign.
 
 ## Cross-Cutting Concerns
 
-No accounts, auth, secrets, telemetry layer, or runtime content generation. Mission file errors and limit failures appear in the UI. The simulator exposes read-only local help and a sandboxed subset of file and window commands; see [the behavior audit](../../NEOVIM_BEHAVIOR_AUDIT.md).
+No accounts, auth, secrets, telemetry layer, or runtime content generation. Mission file errors and limit failures appear in the UI. The simulator exposes a read-only local help window (`:help nvim`, carrying Echo's dead-drop handshake alongside the simulator reference) and a sandboxed subset of file and window commands; see [the behavior audit](../../NEOVIM_BEHAVIOR_AUDIT.md).
 
-The terminal shell preserves keyboard focus through screen transitions. The first briefing points to the local help window; objective completions and command feedback use live regions. [DESIGN.md](../../DESIGN.md) records the visual tokens, responsive workspace, and reduced-motion behavior.
+The terminal shell preserves keyboard focus through screen transitions. The first briefing points to the local help window; objective completions, signal intercepts, and command feedback use polite live regions. [DESIGN.md](../../DESIGN.md) holds the compacted visual design map pointing to [`.impeccable/design-full.md`](../../.impeccable/design-full.md) and [`.impeccable/design.json`](../../.impeccable/design.json) for full tokens, snippets, and reduced-motion behavior.
 
 ## Service Communication
 
@@ -62,7 +62,7 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 ## Test Coverage
 
 - Overall line coverage: not measured.
-- Example and seeded fast-check tests cover objectives, campaign transitions, input and mission limits, window routing, and virtual-file operation sequences against an independent `Map` model.
+- 38 `node:test` example and seeded fast-check tests cover sequential objective validation (`STATUS` and `RD_SECTOR_TRACE` ordering, cascading buffer edits), campaign transitions, input and mission limits, window routing, and virtual-file operation sequences against an independent `Map` model.
 - `npm test` has no browser suite. Editor chunk loading, keyboard focus, and rendered layout require browser verification.
 
 ## Entry Points
@@ -73,16 +73,14 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 ## Changed Files
 
-46 scan inputs from `HEAD~1` through the working tree at `625b3d7`: 44 tracked paths and 2 untracked design files. This excludes the generated scan and checkpoint.
+16 delta inputs in the working tree on top of `b9d86c5`: 14 modified tracked files and 2 untracked `.impeccable/` design files (excluding this scan document).
 
-- **Documentation and guidance:** `.github/copilot-instructions.md`, `.impeccable/design.json`, `AGENTS.md`, `DESIGN.md`, `NEOVIM_BEHAVIOR_AUDIT.md`, `PRODUCT.md`, `README.md`, `TASK_VALIDATION.md`, `docs/LEARNING_DESIGN.md`, `docs/LEVEL.md`
-- **Entry point and terminal shell:** `index.html`, `src/App.tsx`, `src/components/layout/StatusBar.tsx`, `src/components/layout/TerminalLayout.tsx`, `src/index.css`
-- **Narrative:** `src/components/narrative/EpisodeComplete.tsx`, `src/components/narrative/EpisodeIntro.tsx`, `src/components/narrative/GameComplete.tsx`, `src/components/narrative/GameIntro.tsx`, `src/components/narrative/LevelComplete.tsx`, `src/components/narrative/LevelIntro.tsx`, `src/services/narrativeService.ts`
-- **Screen adapters:** `src/components/screens/EpisodeCompleteScreen.tsx`, `src/components/screens/EpisodeIntroScreen.tsx`, `src/components/screens/GameOverScreen.tsx`, `src/components/screens/PlayingScreen.tsx`
-- **Shared UI:** `src/components/shared/Button.tsx`, `src/components/shared/GlitchText.tsx`, `src/components/ui/CharacterPortrait.tsx`, `src/components/ui/NarrativeText.tsx`, `src/components/ui/StoryPanel.tsx`
-- **Mission state and editor:** `constants_static.ts`, `src/components/vim/EditorPanels.tsx`, `src/components/vim/VimEditor.tsx`, `src/contexts/GameContext.tsx`, `src/types/index.ts`
-- **Utilities and tests:** `src/utils/editorState.test.mjs`, `src/utils/editorState.ts`, `src/utils/levels.test.mjs`, `src/utils/levels.ts`, `src/utils/validateTasks.test.mjs`, `src/utils/validateTasks.ts`, `src/utils/virtualFiles.test.mjs`, `src/utils/virtualFiles.ts`, `src/utils/windowCommands.test.mjs`, `src/utils/windowCommands.ts`
+- **Domain, validation, and narrative docs:** `GLOSSARY.md`, `TASK_VALIDATION.md`, `docs/LEVEL.md`, `docs/NARRATIVE_DESIGN.md`
+- **Design system and styling:** `DESIGN.md`, `.impeccable/design.json`, `.impeccable/design-full.md`, `.impeccable/config.json`, `src/index.css`
+- **Narrative screens:** `src/components/narrative/EpisodeComplete.tsx`, `src/components/narrative/EpisodeIntro.tsx`
+- **Mission curriculum and editor:** `constants_static.ts`, `src/components/vim/EditorPanels.tsx`, `src/components/vim/VimEditor.tsx`
+- **Validation and tests:** `src/utils/validateTasks.ts`, `src/utils/validateTasks.test.mjs`
 
 ## Last Scanned
 
-2026-11-28T17:47:28Z
+2026-11-28T18:41:50Z

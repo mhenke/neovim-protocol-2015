@@ -1,4 +1,4 @@
-import type { EditorView } from 'codemirror';
+import type { EditorView } from '@codemirror/view';
 import type { Pos } from '@replit/codemirror-vim';
 import type { GameState, VimMode } from '../types';
 

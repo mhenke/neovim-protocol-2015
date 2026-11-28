@@ -4,13 +4,13 @@ The 15 challenges use the local CodeMirror Vim editor and `src/utils/validateTas
 
 ## Episode 1 beginner audit
 
-The first lesson practices the simulator's `:help nvim`/`:q`, Insert and Normal modes, movement, and scrolling. Lessons 2–5 introduce edits, undo/redo, repeat, Visual selection, yank/put, and virtual file commands. Objective checks match the named target or resulting text; `:w` submits completed tasks. `:help` is a short local guide, and files are in-memory only.
+The first lesson practices pulling Echo's dead-drop handshake from the simulator's local manual (`:help nvim`/`:q`), Insert and Normal modes, movement, and scrolling past carrier noise to `RD_SECTOR_TRACE`. Lessons 2–5 introduce edits, undo/redo, repeat, Visual selection, yank/put, and virtual file commands. Objective checks match the named target or resulting text; `:w` submits completed tasks. `:help` is a short local guide, and files are in-memory only.
 
 References: [Neovim first steps](https://neovim.io/doc/user/usr_02/), [movement](https://neovim.io/doc/user/usr_03/), and [startup](https://neovim.io/doc/user/starting/).
 
 ## Current validation coverage
 
-Objective types require their matching data: a text or command value, both an executed command and cursor target, or an exact key suffix with an optional cursor or whole-line target. Undo, redo, and repeat check exact flag lines so a correct edit counts even when CodeMirror leaves the caret just past the last character. Cursor objectives still require the caret to be inside the target.
+Objective types require their matching data: a text or command value, both an executed command and cursor target, or an exact key suffix with an optional cursor or whole-line target. Objectives validate sequentially from the active (first incomplete) objective so later cursor or command tasks do not complete prematurely while already-satisfied buffer edits cascade once reached. Undo, redo, and repeat check exact flag lines so a correct edit counts even when CodeMirror leaves the caret just past the last character. Cursor objectives still require the caret to be inside the target.
 
 Visual objectives use the inclusive Vim cursor, not CodeMirror’s exclusive selection endpoint. Transient notifications such as a yank count do not enter Command mode or suppress key history.
 

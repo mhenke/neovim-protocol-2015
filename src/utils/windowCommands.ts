@@ -1,4 +1,4 @@
-import type { EditorView } from 'codemirror';
+import type { EditorView } from '@codemirror/view';
 
 type SplitKind = 'help' | 'file';
 type SplitAction = 'open' | 'focus' | 'reject';

@@ -20,7 +20,7 @@ _Avoid_: Level, challenge
 One try at a **Mission**, with its own **Objective** progress, **Virtual File** changes, and limit usage. A retry starts a fresh **Mission Attempt** at the same **Mission**.
 
 **Objective**:
-A required player action or observable text outcome within a **Mission**. An **Objective** stays complete for the current **Mission Attempt**, even after later edits.
+A required player action or observable text outcome within a **Mission**. **Objectives** complete in order during a **Mission Attempt**, starting from the first incomplete **Objective**, and stay complete even after later edits.
 _Avoid_: Task, subtask
 
 **Virtual File**:
@@ -45,7 +45,11 @@ _Avoid_: Threat meter, score
 
 **Lore Reveal**:
 A fixed recovered transmission shown after completing a **Mission** to advance the investigation.
-_Avoid_: Lore fragment, generated dialogue
+_Avoid_: Signal intercept, generated dialogue
+
+**Signal Intercept**:
+A brief recovered log entry shown during a **Mission Attempt** when an **Objective** completes.
+_Avoid_: Lore fragment, toast, dialog
 
 **Ghost**:
 The player-controlled operative searching the Aethelgard mainframe for **Echo**.

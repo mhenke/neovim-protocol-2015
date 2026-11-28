@@ -33,7 +33,7 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
           <div className="mb-4 border border-outline bg-surface-container-low p-4 sm:mb-8 sm:p-6">
             <div className="text-left space-y-2 sm:space-y-4 font-body text-on-surface-variant">
               {content.description.split('\n').map((line, index) => (
-                <p key={index} className="text-base sm:text-lg">
+                <p key={index} className="text-base sm:text-lg text-pretty">
                   {line}
                 </p>
               ))}

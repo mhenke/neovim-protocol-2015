@@ -24,7 +24,8 @@ Echo is a fictional character associated with an experimental uploaded conscious
 - **Episode screens:** fixed briefings establish the situation and transition between acts.
 - **Mission buffers:** filenames and editable text communicate the immediate threat and provide the actual learning exercise.
 - **Objectives and hints:** use ordinary Neovim terms for required actions; the story should not obscure what to type or where to act.
-- **Level completion:** a fixed recovered log advances the investigation. Task `loreFragment` data is not currently presented as a separate dialogue system.
+- **In-mission signal intercept:** completing an objective displays that task's `loreFragment` in a non-blocking strip below the editor so each edit visibly advances the trace without interrupting keyboard flow.
+- **Level completion:** a fixed recovered log advances the investigation.
 - **Failure:** existing time and keystroke limits can end a mission; retry returns the player to its starting state. Do not imply an implemented threat meter, live antagonist, branching conversation, or audio cue.
 
 ## Consistency rules

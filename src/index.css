@@ -6,6 +6,11 @@ body {
   background: var(--surface);
 }
 
+::selection {
+  background-color: var(--primary-container);
+  color: var(--on-primary);
+}
+
 .crt-texture {
   position: absolute;
   inset: 0;
@@ -90,6 +95,12 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .glitch-slice-top { animation: title-glitch 650ms ease-out; }
   .glitch-slice-bottom { animation: title-glitch 650ms ease-out reverse; }
+  .signal-intercept-flash { animation: intercept-flash 260ms ease-out; }
+}
+
+@keyframes intercept-flash {
+  0% { background-color: var(--surface-bright); }
+  100% { background-color: var(--surface-container-high); }
 }
 
 @keyframes title-glitch {
@@ -114,6 +125,7 @@ body {
     line-height: 1rem;
   }
   .mission-message { padding-block: 2px; }
+  .signal-intercept { padding-block: 2px; font-size: 0.75rem; line-height: 1rem; }
   .mission-objectives {
     max-height: none;
     width: min(18rem, 33%);
@@ -381,27 +393,6 @@ body {
   border-radius: 0px;
 }
 
-/* Backdrop Blur Effects */
-.backdrop-blur-none {
-  backdrop-filter: blur(0px);
-}
-
-.backdrop-blur-sm {
-  backdrop-filter: blur(4px);
-}
-
-.backdrop-blur {
-  backdrop-filter: blur(8px);
-}
-
-.backdrop-blur-md {
-  backdrop-filter: blur(12px);
-}
-
-.backdrop-blur-lg {
-  backdrop-filter: blur(16px);
-}
-
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -419,115 +410,4 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--primary-fixed-dim);
-}
-
-/* Cyberpunk Terminal Styles */
-.cyberpunk-bg {
-  background-color: var(--surface);
-  color: var(--on-background);
-  font-family: 'Fira Code', 'Courier New', monospace;
-}
-
-.cyberpunk-border {
-  border-color: var(--outline);
-}
-
-.cyberpunk-text-primary {
-  color: var(--primary-container);
-}
-
-.cyberpunk-text-secondary {
-  color: var(--secondary);
-}
-
-.cyberpunk-text-tertiary {
-  color: var(--tertiary-container);
-}
-
-.cyberpunk-bg-primary {
-  background-color: var(--primary-container);
-  color: var(--on-primary);
-}
-
-.cyberpunk-bg-secondary {
-  background-color: var(--secondary-container);
-  color: var(--on-secondary);
-}
-
-.cyberpunk-bg-tertiary {
-  background-color: var(--tertiary-container);
-  color: var(--on-tertiary);
-}
-
-.cyberpunk-bg-container-lowest {
-  background-color: var(--surface-container-lowest);
-}
-
-.cyberpunk-bg-container-low {
-  background-color: var(--surface-container-low);
-}
-
-.cyberpunk-bg-container {
-  background-color: var(--surface-container);
-}
-
-.cyberpunk-bg-container-high {
-  background-color: var(--surface-container-high);
-}
-
-.cyberpunk-bg-container-highest {
-  background-color: var(--surface-container-highest);
-}
-
-/* Status Bar Styles */
-.status-bar {
-  background-color: rgba(31, 14, 24, 0.8);
-  border-top: 1px solid var(--outline);
-  padding: 4px 8px;
-  font-size: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-/* Button Styles */
-.btn-primary {
-  background-color: var(--primary-container);
-  color: var(--on-primary);
-  border: none;
-  padding: 8px 16px;
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  transition: all 0.2s ease;
-}
-
-.btn-primary:hover {
-  transform: translateX(2px);
-  box-shadow: 2px 2px 0px var(--primary-container);
-}
-
-.btn-secondary {
-  background-color: transparent;
-  color: var(--secondary);
-  border: 1px solid var(--secondary);
-  padding: 8px 16px;
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-/* Input Styles */
-.input-field {
-  background-color: var(--surface-container-highest);
-  border: 1px solid var(--outline);
-  padding: 8px 12px;
-  color: var(--on-background);
-  font-family: 'Fira Code', monospace;
-}
-
-.input-field:focus {
-  outline: none;
-  border-color: var(--primary-container);
-  box-shadow: 0 0 0 2px rgba(0, 255, 65, 0.2);
 }

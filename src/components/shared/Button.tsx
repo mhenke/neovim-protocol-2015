@@ -8,6 +8,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 export const Button: React.FC<ButtonProps> = ({ 
   variant = 'primary', 
+  type = 'button',
   children, 
   className = '', 
   ...props 
@@ -21,6 +22,7 @@ export const Button: React.FC<ButtonProps> = ({
   
   return (
     <button
+      type={type}
       className={`${baseClasses} ${variantClasses[variant]} ${className}`}
       {...props}
     >

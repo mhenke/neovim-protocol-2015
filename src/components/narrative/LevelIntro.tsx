@@ -50,7 +50,7 @@ export const LevelIntro: React.FC<LevelIntroProps> = ({
 
         {level.skills.length > 0 && (
           <details className="border-t border-outline pt-3 text-sm">
-            <summary className="cursor-pointer font-label font-semibold text-secondary">Command reference</summary>
+            <summary className="inline-flex min-h-11 cursor-pointer items-center py-2 font-label font-semibold text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--tertiary-container)]">Command reference</summary>
             <ul className="mt-3 list-disc space-y-2 pl-5">
               {level.skills.map(skill => <li key={skill}>{skill}</li>)}
             </ul>
