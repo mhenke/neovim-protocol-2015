@@ -63,7 +63,7 @@ No application API or backend. Gameplay does not depend on a service response. S
 
 - `index.html` → `src/main.tsx` → `src/App.tsx`.
 - `package.json` defines `npm run dev`, `npm test`, `npm run build`, and the analysis scripts. `vite.config.ts` uses relative asset URLs for static hosting. No environment setup is required.
-- GitHub Pages serves the `gh-pages` artifact branch; pushing source does not publish a new build.
+- `.github/workflows/ci.yml` tests, type-checks, and builds changes targeting `main`. Passing `main` builds deploy to GitHub Pages and retain the existing `/preview/` snapshot from `gh-pages`.
 
 ## Last Scanned
 
