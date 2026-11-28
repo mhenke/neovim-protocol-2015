@@ -4,12 +4,12 @@ Adopt the role of a critical collaborator, not a supportive assistant. Your job 
 
 ## Project Overview
 - **Neovim Protocol: 2015** is a keyboard-driven terminal game teaching Neovim through a cyberpunk narrative and 15 static challenges.
-- The browser editor uses CodeMirror's Vim mode; level data lives in `constants_static.ts`.
+- The browser editor uses CodeMirror's Vim mode; level data lives in `src/data/constants_static.ts`.
 - The game has no AI service or API-key requirement.
 
 ## Key Architecture & Files
 - **src/main.tsx** and **src/App.tsx**: React entry point and screen transitions.
-- **constants.ts** and **constants_static.ts**: Curriculum metadata and static challenge data.
+- **src/data/constants.ts** and **src/data/constants_static.ts**: Curriculum metadata and static challenge data.
 - **src/components/vim/VimEditor.tsx**: CodeMirror integration; **src/utils/virtualFiles.ts** owns mission files and unsaved buffers.
 - **src/utils/validateTasks.ts**: Task completion logic.
 - **docs/NARRATIVE_DESIGN.md** and **docs/STORY_ARC.md**: Current narrative design.
@@ -18,13 +18,13 @@ Adopt the role of a critical collaborator, not a supportive assistant. Your job 
 ## Developer Workflows
 - **Install**: `npm install`
 - **Run**: `npm run dev` (serves at http://localhost:3000)
-- **Curriculum Update**: Edit `constants.ts` and `constants_static.ts`; document changes in `TASK_VALIDATION.md` and `NEOVIM_BEHAVIOR_AUDIT.md`.
+- **Curriculum Update**: Edit `src/data/constants.ts` and `src/data/constants_static.ts`; document changes in `docs/TASK_VALIDATION.md` and `docs/NEOVIM_BEHAVIOR_AUDIT.md`.
 - **Testing**: Run the relevant `node:test` files (or `npm test` for curriculum-wide changes), then play changed missions in the browser.
 
 ## Project-Specific Conventions
-- **Vim Behavior**: Teach real Neovim editing actions. Document simulator differences in `NEOVIM_BEHAVIOR_AUDIT.md`.
+- **Vim Behavior**: Teach real Neovim editing actions. Document simulator differences in `docs/NEOVIM_BEHAVIOR_AUDIT.md`.
 - **Task Validation**: Each level/task has explicit validation logic; update both the logic and documentation when making changes.
-- **Documentation**: All curriculum or logic changes must be logged in `TASK_VALIDATION.md` and/or `NEOVIM_BEHAVIOR_AUDIT.md`.
+- **Documentation**: All curriculum or logic changes must be logged in `docs/TASK_VALIDATION.md` and/or `docs/NEOVIM_BEHAVIOR_AUDIT.md`.
 - **Keyboard Play**: Preserve keyboard focus and progression without a pointer.
 
 ## Integration & Data Flow
@@ -32,7 +32,7 @@ Adopt the role of a critical collaborator, not a supportive assistant. Your job 
 - **Content**: Static files and objectives ship with the app; no runtime content generation.
 
 ## Examples
-- To add a level: Update `constants.ts` and `constants_static.ts`, then document the validation in `TASK_VALIDATION.md`.
+- To add a level: Update `src/data/constants.ts` and `src/data/constants_static.ts`, then document the validation in `docs/TASK_VALIDATION.md`.
 - To change navigation or validation: update its behavior, regression tests, and audit documentation.
 
 ---

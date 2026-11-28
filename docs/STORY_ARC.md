@@ -18,7 +18,7 @@ Ghost enters the Aethelgard Biologics mainframe in 2015 after partner Echo disap
 
 The Episode 3 introduction makes the upload explicit. The mission shifts from finding a missing partner to releasing a consciousness embedded in the mainframe. The final gate combines prior skills; its completion log reports that Echo is free, and the ending marks the breach as complete.
 
-Earlier direction in [THEATRE.md](../THEATRE.md) calls the research Project Chimera and sketches a broader mainframe history. Those details are background design, not all established by the current playable text. The shipped story is linear and scripted: there are no generated branches or runtime AI calls.
+The shipped story is linear and scripted: there are no generated branches or runtime AI calls.
 
 ## Delivery constraints
 

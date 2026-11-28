@@ -34,4 +34,4 @@ Echo is a fictional character associated with an experimental uploaded conscious
 2. Let evidence accumulate in Episodes 1 and 2; disclose the upload in the Episode 3 introduction.
 3. Use period-appropriate system language. Avoid modern chatbot or model terminology.
 4. Keep all destructive actions inside the virtual mission files. Story stakes must not imply that the player's real files were changed.
-5. Update this document and the story arc when changing shipped narrative, rather than treating historical design ideas in [THEATRE.md](../THEATRE.md) as implemented features.
+5. Update this document and the story arc when changing shipped narrative rather than treating earlier speculative design ideas as implemented features.

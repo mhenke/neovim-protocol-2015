@@ -1,6 +1,6 @@
 # Level Overview — Neovim Protocol: 2015
 
-The active level definitions are in [`constants.ts`](../constants.ts) and [`constants_static.ts`](../constants_static.ts); this document maps their objectives to the story and the skills actually practiced. Files and progress exist only in the current browser session.
+The active level definitions are in [`constants.ts`](../src/data/constants.ts) and [`constants_static.ts`](../src/data/constants_static.ts); this document maps their objectives to the story and the skills actually practiced. Files and progress exist only in the current browser session.
 
 ## Episode 1: Foundation (Levels 1-5)
 **Goal:** Achieve functional productivity in a single file. The player learns to navigate, edit, and save.

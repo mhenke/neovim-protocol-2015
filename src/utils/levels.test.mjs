@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CURRICULUM } from '../../constants.ts';
+import { CURRICULUM } from '../data/constants.ts';
 import { resolveLevelLoad } from './levels.ts';
 
 test('campaign progression loads each mission and introduces the later episodes', () => {

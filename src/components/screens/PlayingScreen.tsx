@@ -2,7 +2,7 @@ import React from 'react';
 import { useGame } from '../../contexts/GameContext';
 import { TerminalLayout } from '../layout/TerminalLayout';
 import { StatusBar } from '../layout/StatusBar';
-import { GlitchText } from '../shared/GlitchText';
+import { GlitchText } from '../ui/GlitchText';
 import { VimEditor } from '../vim/VimEditor';
 
 export const PlayingScreen: React.FC = () => {

@@ -1,6 +1,6 @@
 import React from 'react';
-import { GlitchText } from '../shared/GlitchText';
-import { Button } from '../shared/Button';
+import { GlitchText } from '../ui/GlitchText';
+import { Button } from '../ui/Button';
 import { CharacterPortrait } from '../ui/CharacterPortrait';
 import { NarrativeText } from '../ui/NarrativeText';
 import { EpisodeFrame } from './EpisodeFrame';

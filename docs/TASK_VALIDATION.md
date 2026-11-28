@@ -66,8 +66,8 @@ For every task, perform an explicit audit:
 To ensure every level and task in NeoVim Protocol 2015 is educational, immersive, and narratively consistent, use this checklist when designing or reviewing tactical intel (tasks, micro-goals, and level flows):
 
 ## 0. Curriculum-to-Task Correspondence
-- **Principle:** Every command listed under a level's "Core Skill" in `docs/LEVEL.md` should have a corresponding practical task in `constants_static.ts`.
-- **Validation:** Audit `constants_static.ts` against `docs/LEVEL.md`; do not present unexercised commands as required practice.
+- **Principle:** Every command listed under a level's "Core Skill" in `docs/LEVEL.md` should have a corresponding practical task in `src/data/constants_static.ts`.
+- **Validation:** Audit `src/data/constants_static.ts` against `docs/LEVEL.md`; do not present unexercised commands as required practice.
 - **Rationale:** This closes the gap between design and implementation, ensuring the student practices every skill we claim to teach.
 
 ## 1. Natural & Meaningful Actions
@@ -116,7 +116,7 @@ If a task fails any of these criteria, revise it for clarity, authenticity, and 
 
 Ensure tests cover these updated behaviors (history clearing, dialog dismissal, and `/` key handling) when validating tasks.
 
-- Recent Policy Update (2025-12-24T20:36:13.362Z): Removed the 'Ghost Par' / idealKeystrokes metric from the codebase and docs; keystroke targets remain advisory for Episodes 1–2, while hard maximum keystroke limits are enforced only in Episode 3 levels. THEATRE.md was updated to allow introducing related skill clusters per teaching level instead of a strict single-new-skill rule.
+- Recent Policy Update (2025-12-24T20:36:13.362Z): Removed the 'Ghost Par' / idealKeystrokes metric from the codebase and docs; keystroke targets remain advisory for Episodes 1–2, while hard maximum keystroke limits are enforced only in Episode 3 levels. Curriculum policy allows introducing related skill clusters per teaching level instead of a strict single-new-skill rule.
 
 ---
 

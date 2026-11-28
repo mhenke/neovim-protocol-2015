@@ -8,7 +8,7 @@ import { EpisodeCompleteScreen } from './components/screens/EpisodeCompleteScree
 import { GameOverScreen } from './components/screens/GameOverScreen';
 import type { PlayingScreen } from './components/screens/PlayingScreen';
 import { TerminalLayout } from './components/layout/TerminalLayout';
-import { Button } from './components/shared/Button';
+import { Button } from './components/ui/Button';
 
 type EditorLoad =
   | { kind: 'loading' }

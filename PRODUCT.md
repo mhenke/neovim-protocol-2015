@@ -35,7 +35,7 @@ Neovim Protocol: 2015 uses a fixed cyberpunk investigation. Ghost searches for t
 ## Evidence on Hand
 
 - [Runnable campaign](README.md), [learning design](docs/LEARNING_DESIGN.md), and [official reference sources](resources/neovim-reference/SOURCES.md).
-- [Objective validation](TASK_VALIDATION.md) and [simulator behavior audit](NEOVIM_BEHAVIOR_AUDIT.md).
+- [Objective validation](docs/TASK_VALIDATION.md) and [simulator behavior audit](docs/NEOVIM_BEHAVIOR_AUDIT.md).
 
 ## Product Principles
 

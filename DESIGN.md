@@ -120,7 +120,7 @@ Do:
 - Do pair color with text or a state marker for progress and errors.
 Map: src/index.css
 Map: GLOSSARY.md
-Map: src/components/shared/Button.tsx
+Map: src/components/ui/Button.tsx
 Map: src/components/ui/StoryPanel.tsx
 Map: src/components/ui/CharacterPortrait.tsx
 Map: src/components/narrative/LevelIntro.tsx

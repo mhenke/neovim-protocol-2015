@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fc from 'fast-check';
 import { EditorState } from '@codemirror/state';
-import { STATIC_LEVELS } from '../../constants_static.ts';
+import { STATIC_LEVELS } from '../data/constants_static.ts';
 import { validateTasks } from './validateTasks.ts';
 import {
   getEditorSnapshot,

@@ -1,5 +1,5 @@
-import { CURRICULUM } from '../../constants.ts';
-import { STATIC_LEVELS } from '../../constants_static.ts';
+import { CURRICULUM } from '../data/constants.ts';
+import { STATIC_LEVELS } from '../data/constants_static.ts';
 import { VimMode, type GameState, type Level } from '../types/index.ts';
 
 type LevelLoadResult =

@@ -1,5 +1,5 @@
 
-import type { LevelConfig } from './src/types';
+import type { LevelConfig } from '../types';
 
 
 export const CURRICULUM: LevelConfig[] = [

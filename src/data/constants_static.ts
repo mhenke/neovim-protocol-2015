@@ -1,4 +1,4 @@
-import type { StaticLevelContent } from './src/types';
+import type { StaticLevelContent } from '../types';
 
 const CARRIER_NOISE_EVENTS: Record<number, string> = {
   11: '[2015-12-23 18:00:19] WARN: Carrier drift detected // packet dropped',

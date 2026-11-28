@@ -1,6 +1,6 @@
 # Learning Design
 
-Neovim Protocol teaches editing through short, keyboard-driven missions. The active curriculum and checks live in [`constants.ts`](../constants.ts), [`constants_static.ts`](../constants_static.ts), and [`validateTasks.ts`](../src/utils/validateTasks.ts); [LEVEL.md](LEVEL.md) maps the current missions. The game is a simulator, not a complete Neovim distribution.
+Neovim Protocol teaches editing through short, keyboard-driven missions. The active curriculum and checks live in [`constants.ts`](../src/data/constants.ts), [`constants_static.ts`](../src/data/constants_static.ts), and [`validateTasks.ts`](../src/utils/validateTasks.ts); [LEVEL.md](LEVEL.md) maps the current missions. The game is a simulator, not a complete Neovim distribution.
 
 ## Teaching principles
 

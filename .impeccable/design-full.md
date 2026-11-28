@@ -158,7 +158,7 @@ Use **mission**, **objective**, and **help window** as defined in `GLOSSARY.md`.
 
 ## Components
 
-- **Buttons** (`src/components/shared/Button.tsx`): Use one green action to move forward and an amber outline for a supporting action. Shared buttons use 12 px vertical and 24 px horizontal padding and work with Enter and Space once focused.
+- **Buttons** (`src/components/ui/Button.tsx`): Use one green action to move forward and an amber outline for a supporting action. Shared buttons use 12 px vertical and 24 px horizontal padding and work with Enter and Space once focused.
 - **Story panel** (`src/components/ui/StoryPanel.tsx`): Use a single screen heading and a readable paragraph measure. In `src/components/ui/CharacterPortrait.tsx`, use a square crop for an image or a green initial when there is no image.
 - **Briefing** (`src/components/narrative/LevelIntro.tsx`): Lead with the objective and a first action. The first mission starts with `:help nvim`, then Enter. Keep the longer command reference optional and the relevant key hint next to each objective in the editor.
 - **Objectives, intercept, and feedback** (`src/components/vim/EditorPanels.tsx`, `src/components/screens/PlayingScreen.tsx`): Display `[ ]` or `[x]` and expose the corresponding incomplete or complete state; highlight the active objective with a full-perimeter amber outline and `ACTIVE OBJECTIVE` label. Below the editor panes, show decoded task `loreFragment`s in the non-blocking signal intercept strip. Announce new completions and command feedback in polite live regions. Do not announce each cursor move or timer tick.

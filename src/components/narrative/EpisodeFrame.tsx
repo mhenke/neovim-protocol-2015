@@ -1,6 +1,6 @@
 import React from 'react';
 import { TerminalLayout } from '../layout/TerminalLayout';
-import { GlitchText } from '../shared/GlitchText';
+import { GlitchText } from '../ui/GlitchText';
 import { StoryPanel } from '../ui/StoryPanel';
 
 interface EpisodeFrameProps {

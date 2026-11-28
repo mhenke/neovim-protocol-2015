@@ -26,8 +26,9 @@ Client-only single-page game. React selects the campaign screen and manages timi
 | --- | --- |
 | `src/components/screens/` | Campaign screens and their actions. |
 | `src/components/vim/` | CodeMirror integration and mission panels. |
-| `src/components/{layout,narrative,shared,ui}/` | Terminal layout, story views, and shared widgets. |
+| `src/components/{layout,narrative,ui}/` | Terminal layout, story views, and shared UI primitives. |
 | `src/contexts/`, `src/types/` | Campaign state and domain contracts. |
+| `src/data/` | Mission sequence (`constants.ts`) and static level content (`constants_static.ts`). |
 | `src/utils/` | Mission loading, objective validation, virtual file and window policy, and colocated tests. |
 | `src/services/` | Static narrative lookup. |
 | `docs/`, `resources/` | Curriculum and narrative design, official Neovim reference copies, and provenance. |
@@ -45,13 +46,13 @@ Components are PascalCase `.tsx` files. Utilities are camelCase `.ts` files, gen
 
 ## Data Architecture
 
-`constants.ts` orders 15 missions across three episodes and sets their file names and limits. `constants_static.ts` supplies initial content (including deterministic Level 1 perimeter carrier-noise telemetry ending at `RD_SECTOR_TRACE`) and objective definitions by mission ID. A [mission attempt](../../GLOSSARY.md#language) owns objective progress, virtual file changes, and usage of its time or keystroke budget.
+`src/data/constants.ts` orders 15 missions across three episodes and sets their file names and limits. `src/data/constants_static.ts` supplies initial content (including deterministic Level 1 perimeter carrier-noise telemetry ending at `RD_SECTOR_TRACE`) and objective definitions by mission ID. A [mission attempt](../../GLOSSARY.md#language) owns objective progress, virtual file changes, and usage of its time or keystroke budget.
 
 Objectives validate sequentially from the first incomplete objective (with already-satisfied buffer edits cascading once reached) and remain complete within the attempt once met. Completing an objective surfaces its `loreFragment` in `SignalIntercept`. `:w` writes the current virtual file even if objectives are incomplete; it advances the mission only when all are complete. Retry starts the same mission with its original files, unchecked objectives, and reset counters. Browser reload returns to the start of the campaign.
 
 ## Cross-Cutting Concerns
 
-No accounts, auth, secrets, telemetry layer, or runtime content generation. Mission file errors and limit failures appear in the UI. The simulator exposes a read-only local help window (`:help nvim`, carrying Echo's dead-drop handshake alongside the simulator reference) and a sandboxed subset of file and window commands; see [the behavior audit](../../NEOVIM_BEHAVIOR_AUDIT.md).
+No accounts, auth, secrets, telemetry layer, or runtime content generation. Mission file errors and limit failures appear in the UI. The simulator exposes a read-only local help window (`:help nvim`, carrying Echo's dead-drop handshake alongside the simulator reference) and a sandboxed subset of file and window commands; see [the behavior audit](../../docs/NEOVIM_BEHAVIOR_AUDIT.md).
 
 The terminal shell preserves keyboard focus through screen transitions. The first briefing points to the local help window; objective completions, signal intercepts, and command feedback use polite live regions. [DESIGN.md](../../DESIGN.md) holds the compacted visual design map pointing to [`.impeccable/design-full.md`](../../.impeccable/design-full.md) and [`.impeccable/design.json`](../../.impeccable/design.json) for full tokens, snippets, and reduced-motion behavior.
 
@@ -75,10 +76,10 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 16 delta inputs in the working tree on top of `b9d86c5`: 14 modified tracked files and 2 untracked `.impeccable/` design files (excluding this scan document).
 
-- **Domain, validation, and narrative docs:** `GLOSSARY.md`, `TASK_VALIDATION.md`, `docs/LEVEL.md`, `docs/NARRATIVE_DESIGN.md`
+- **Domain, validation, and narrative docs:** `GLOSSARY.md`, `docs/TASK_VALIDATION.md`, `docs/LEVEL.md`, `docs/NARRATIVE_DESIGN.md`
 - **Design system and styling:** `DESIGN.md`, `.impeccable/design.json`, `.impeccable/design-full.md`, `.impeccable/config.json`, `src/index.css`
 - **Narrative screens:** `src/components/narrative/EpisodeComplete.tsx`, `src/components/narrative/EpisodeIntro.tsx`
-- **Mission curriculum and editor:** `constants_static.ts`, `src/components/vim/EditorPanels.tsx`, `src/components/vim/VimEditor.tsx`
+- **Mission curriculum and editor:** `src/data/constants_static.ts`, `src/components/vim/EditorPanels.tsx`, `src/components/vim/VimEditor.tsx`
 - **Validation and tests:** `src/utils/validateTasks.ts`, `src/utils/validateTasks.test.mjs`
 
 ## Last Scanned

@@ -48,6 +48,8 @@ The game uses 15 static, hand-authored challenges. No AI service or API key is r
 - [Learning design](docs/LEARNING_DESIGN.md)
 - [Narrative design](docs/NARRATIVE_DESIGN.md)
 - [Story arc](docs/STORY_ARC.md) — contains spoilers
+- [Task validation](docs/TASK_VALIDATION.md)
+- [Neovim behavior audit](docs/NEOVIM_BEHAVIOR_AUDIT.md)
 
 ## 🛠️ Installation & Setup
 
@@ -125,7 +127,7 @@ Graphify requires `uv tool install graphifyy==0.9.103`. Its generated `graphify-
 ### Development Guidelines
 - Strict adherence to authentic Vim behavior for all operations
 - TypeScript for type safety with explicit interfaces
-- Level content in `constants_static.ts` and objective validation in `src/utils/validateTasks.ts`, with corresponding documentation
+- Level content in `src/data/constants_static.ts` and objective validation in `src/utils/validateTasks.ts`, with corresponding documentation
 - No mouse/GUI interactions - pure keyboard-driven gameplay
 - Performance optimized with React.memo, useMemo, and proper state management
 

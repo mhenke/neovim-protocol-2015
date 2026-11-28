@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { validateTasks } from './validateTasks.ts';
 import fc from 'fast-check';
-import { STATIC_LEVELS } from '../../constants_static.ts';
+import { STATIC_LEVELS } from '../data/constants_static.ts';
 
 const task = (type, value, extra = {}) => ({
   description: 'objective', type, completed: false, ...(value === undefined ? {} : { value }), ...extra,
