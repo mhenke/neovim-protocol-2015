@@ -24,4 +24,4 @@ Keep the 15-mission campaign deterministic, client-only, and playable by keyboar
 - **Editor or screen changes:** Play the changed flow with real keyboard input. Check relevant cases: `:w` before and after objective completion, read-only help and focus, dirty quit, split routing, retries, and episode boundaries. Unit tests do not establish that CodeMirror emits the expected command or moves focus correctly.
 - **Source changes:** Refresh the local graph with `npm run graphify:update`.
 - **Structural changes:** Run Knip and Fallow. Report retained findings without suppressing them.
-- **Deployment:** Follow [README.md](README.md) for the Pages setup. Pushing source does not publish a new `gh-pages` build.
+- **Deployment:** Read [README.md](README.md) for the Pages workflow and preview snapshot.

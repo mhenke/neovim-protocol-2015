@@ -69,7 +69,7 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 - `index.html` → `src/main.tsx` → `src/App.tsx`.
 - `package.json` defines `npm run dev`, `npm test`, `npm run build`, and the analysis scripts. `vite.config.ts` uses relative asset URLs for static hosting. No environment setup is required.
-- [README.md](../../README.md) documents GitHub Pages serving the `gh-pages` artifact branch. No GitHub Actions workflow is checked into this source tree; pushing source does not publish a new build.
+- [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) checks pull requests and pushes to `main`. Passing `main` builds deploy to GitHub Pages and retain the `/preview/` snapshot from `gh-pages`.
 
 ## Changed Files
 

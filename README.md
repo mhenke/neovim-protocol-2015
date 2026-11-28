@@ -9,7 +9,7 @@ The game uses 15 static, hand-authored challenges. No AI service or API key is r
 
 **Play:** https://mhenke.github.io/neovim-protocol-2015/
 
-GitHub Pages serves the built assets from the `gh-pages` branch; changes to the source branch are not deployed automatically.
+[GitHub Actions](.github/workflows/ci.yml) tests, type-checks, and builds pull requests to `main` and pushes to `main`. Passing builds from `main` deploy automatically to GitHub Pages. The existing `/preview/` snapshot is copied from `gh-pages`; it is not rebuilt by CI.
 
 ## ⚡ Features
 
