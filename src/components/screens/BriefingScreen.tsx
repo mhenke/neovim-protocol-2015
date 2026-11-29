@@ -13,6 +13,7 @@ export const BriefingScreen: React.FC<BriefingScreenProps> = ({ level }) => {
   const levelData = {
     number: level.config.id,
     title: level.config.filename,
+    chapter: level.config.episodeTitle,
     objective: level.briefing,
     skills: level.hints
   };

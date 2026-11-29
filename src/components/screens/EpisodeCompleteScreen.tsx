@@ -13,7 +13,7 @@ export const EpisodeCompleteScreen: React.FC = () => {
     return (
       <GameComplete
         onReplay={() => {
-          loadLevel(0);
+          loadLevel(0, true);
         }}
         onMainMenu={() => {
           setGameState(prev => ({ ...prev, status: 'LANDING' }));

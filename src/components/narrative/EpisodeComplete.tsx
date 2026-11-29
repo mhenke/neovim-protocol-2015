@@ -27,7 +27,7 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
   const handleTransmissionComplete = React.useCallback(() => setRevealed(true), []);
   return (
     <EpisodeFrame
-      title={`EPISODE ${episode.number} COMPLETE`}
+      title={`CHAPTER ${episode.number} COMPLETE`}
       glitchColor="green"
       ruleClassName="bg-primary-container"
     >
@@ -51,7 +51,7 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
             <div className="min-w-0 flex-1">
               <div className="bg-surface-container-low p-4">
                 <div className="mb-2 text-xs font-headline font-bold tracking-widest uppercase text-primary-container">
-                  INCOMING TRANSMISSION
+                  RECOVERED SHIFT NOTE
                 </div>
                 <NarrativeText 
                   text={character.message}
@@ -70,9 +70,6 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
             className="text-xl mb-4 font-headline font-black" 
             color="blue" 
           />
-          <p className="text-on-surface-variant font-body">
-            Prepare for the next phase of your mission...
-          </p>
         </div>
       </div>
       
@@ -92,7 +89,7 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
           onClick={onNext}
           className="px-6 py-2 font-headline font-bold"
         >
-          CONTINUE MISSION
+          {episode.number === 1 ? 'Enter the R&D stairwell' : 'Take the freight lift'}
         </Button>
       </div>
     </EpisodeFrame>

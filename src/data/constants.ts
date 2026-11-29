@@ -7,21 +7,21 @@ export const CURRICULUM: LevelConfig[] = [
   {
     id: 1, episode: 1, episodeTitle: "THE BREACH",
     filename: "signal_trace.log",
-    objective: "Establish a foothold and navigate Echo's signal trace.",
+    objective: "Find the relay that answered Echo. Enter its address after ASK:.",
     newKeys: [':help', ':q', 'i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'Ctrl-d', ':w'],
     mechanics: ['help', 'insert_mode', 'nav_basic', 'nav_word', 'file_operations']
   },
   {
     id: 2, episode: 1, episodeTitle: "THE BREACH",
     filename: "session.log",
-    objective: "Correct the session log and inject an authentication bypass.",
+    objective: "Claim ticket 41 using the accepted handoff. Leave the source tape intact.",
     newKeys: ['r', 'i', 'a', 'o', 'O', 'A', 'Esc'],
     mechanics: ['insert_mode', 'editing']
   },
   {
     id: 3, episode: 1, episodeTitle: "THE BREACH",
     filename: "watchdog_daemon.ini",
-    objective: "Sanitize the watchdog configuration and hide the intrusion.",
+    objective: "Hold ticket 41 on both spools. Keep ordinary mail moving.",
     newKeys: ['x', 'dd', 'u', 'Ctrl-r', '.', 'cw'],
     mechanics: ['line_manipulation', 'undo_redo', 'editing']
   },

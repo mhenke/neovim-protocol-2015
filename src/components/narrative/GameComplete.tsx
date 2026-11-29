@@ -60,21 +60,6 @@ export const GameComplete: React.FC<GameCompleteProps> = ({
                 </div>
               </div>
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-              <div className="bg-surface-container-low p-4 text-center">
-                <div className="text-2xl font-bold text-secondary-container">{content.stats.levels}</div>
-                <div className="text-on-surface-variant">LEVELS MASTERED</div>
-              </div>
-              <div className="bg-surface-container-low p-4 text-center">
-                <div className="text-2xl font-bold text-tertiary-container">{content.stats.skills}</div>
-                <div className="text-on-surface-variant">VIM SKILLS LEARNED</div>
-              </div>
-              <div className="bg-surface-container-low p-4 text-center">
-                <div className="text-2xl font-bold text-primary-container">{content.stats.success}</div>
-                <div className="text-on-surface-variant">MISSION SUCCESS</div>
-              </div>
-            </div>
           </div>
           
           <div className="flex flex-wrap justify-center gap-3">

@@ -1,22 +1,20 @@
 # Learning Design
 
-Neovim Protocol teaches editing through short, keyboard-driven missions. The active curriculum and checks live in [`constants.ts`](../src/data/constants.ts), [`constants_static.ts`](../src/data/constants_static.ts), and [`validateTasks.ts`](../src/utils/validateTasks.ts); [LEVEL.md](LEVEL.md) maps the current missions. The game is a simulator, not a complete Neovim distribution.
+Use this map after defining the encounter in [mission design](LEVEL.md). A skill can be introduced, offered for practice, or assessed. List it as assessed only when the attempt provides direct evidence.
 
 ## Teaching principles
 
-- **Explain modes before relying on them.** Normal-mode keys issue commands; `i` enters Insert mode and `Esc` returns to Normal mode. The first lesson introduces help and the command line as well as movement.
-- **Teach a useful operation in context.** A log correction or key transfer gives the learner a reason to navigate, edit, undo, or put text.
-- **Show the target and a hint.** The first briefing points players to `:help`. The editor keeps each task’s hint alongside the objective, so players do not have to memorize the briefing. Position and text checks accept alternative ways to reach the same result where the precise key is not the skill being assessed.
-- **Make recovery normal.** Episode 1 practices `u` and `Ctrl-r` immediately after a deletion. A failed mission can be replayed.
-- **Fade guidance deliberately.** Early missions name commands; later missions combine techniques. The current final level still includes per-objective hints, so it is not an unassisted examination.
+- Teach one safe operation, then leave the next decision to the player. Explain what Normal and Insert modes do before asking a beginner to move or type.
+- Keep editing help available inside the mission. A hint can name a command without making it a condition of success.
+- Treat undo and redo as tools for testing ideas. Reversing a correct edit is useful practice, not a compulsory ritual.
 
 ## Curriculum sequence
 
 | Levels | Focus | Practice |
 | --- | --- | --- |
-| 1 | Getting started | Local help, quit help, Normal/Insert modes, cursor movement, scrolling, writing |
-| 2 | Insertion and replacement | `r`, append, open a line, return to Normal mode |
-| 3 | Editing and recovery | `x`, undo, redo, `.`, `dd`, change a word |
+| 1 | Address the relay | Guide append/Insert, `Esc`, and `:w`; leave the relay choice independent. Offer `:help` / `:q` and navigation (`h/j/k/l`, `w`, scrolling) for reading the tape. |
+| 2 | Repair the claim | Demonstrate `r` on the smudged name. Choose how to append a desk and open a timestamp line (`A`, `O` or `o`) without changing the carbon copies. |
+| 3 | Test a sorting rule | Offer `x` on the first doubled digit; apply or repeat the repair independently. Compare `u` / `Ctrl-r` results. `dd` and `cw` can remove an exception or change its disposition. |
 | 4 | Yank, put, and Visual mode | Copy lines and selected characters using the unnamed register |
 | 5 | Virtual files | Write a file and open the next manifest |
 | 6–10 | Efficiency | Text objects, search, visual selection, precise motion, counts |
@@ -26,14 +24,7 @@ Selected Episode 2 missions (6–9) default to a timer; **Play without a timer**
 
 ## Assessment and feedback
 
-Objectives are checked against the current cursor, text, key sequence, or executed command. Completed objectives remain checked, even if a later undo changes the buffer. A live status announces new completions and command feedback, not cursor movement or time ticks. `:w` both writes the current virtual file and submits a mission when all objectives are checked; otherwise the player must finish them and write again. This submission rule is specific to the game, not Neovim.
-
-## Fidelity boundaries
-
-- The local `:help` window is a concise simulator guide, not the complete Neovim help system. `:q` closes it.
-- Files are held in memory for the current mission; neither writing nor completing a mission saves to the host filesystem. Reloading restarts the campaign.
-- `:e` opens only supplied mission files and retains modified virtual buffers. At most two windows are available; close the secondary one before quitting the main one.
-- The game does not implement Neovim's startup CLI, plugins, configuration, or every command. Do not teach an unsupported command as available.
+In the opening missions, completing the investigation and practicing a particular technique are separate outcomes. The preview describes the current draft; the debrief distinguishes observed actions from commands to review. Later action lessons retain ordered checks. See [technical validation](TASK_VALIDATION.md) for submission evidence and the [behavior audit](NEOVIM_BEHAVIOR_AUDIT.md) for simulator differences.
 
 ## Neovim reference coverage
 

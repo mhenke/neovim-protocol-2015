@@ -12,7 +12,7 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { EditorState } from '@codemirror/state';
 import { getCM, Vim, vim } from '@replit/codemirror-vim';
 import { useGame } from '../../contexts/GameContext';
-import type { Task, VimMode } from '../../types';
+import type { DraftOutcome, Task, VimMode } from '../../types';
 import { validateTasks } from '../../utils/validateTasks';
 import {
   getEditorSnapshot,
@@ -28,13 +28,13 @@ import { Button } from '../ui/Button';
 import { EditorWindows, MissionObjectives, SignalIntercept } from './EditorPanels';
 
 const HELP_TEXT = [
-  'Uplink handshake: // GHOST ONLINE',
+  'ECHO’S POCKET NOTEBOOK',
   '',
   'NVIM(1) — GHOST FIELD PROTOCOL // LOCAL MANUAL (READ-ONLY)',
   '',
-  '[DEAD DROP // ECHO -72H]',
-  '  If the perimeter log cuts to carrier noise, scroll past it with Ctrl-d.',
-  '  Close this manual with :q before editing.',
+  '  OUT is a call leaving the board. BACK is a reply.',
+  '  “If the porter answers, keep the ticket. He never gives out two.” — Echo',
+  '  Type :q and press Enter to return to the file.',
   '',
   'QUICK REFERENCE (SIMULATOR SUBSET)',
   '  Normal mode   h j k l move  |  w next word  |  Ctrl-d / Ctrl-u scroll',
@@ -104,6 +104,7 @@ export const VimEditor: React.FC = () => {
   const [splitFile, setSplitFile] = useState<string | null>(null);
   const [intercept, setIntercept] = useState<{ id: number; text: string; announcement: string } | null>(null);
   const [notification, setNotification] = useState<{ id: number; text: string } | null>(null);
+  const [draft, setDraft] = useState<DraftOutcome | null>(null);
 
   useEffect(() => {
     const level = levelRef.current;
@@ -114,6 +115,9 @@ export const VimEditor: React.FC = () => {
     let pendingWindowCommand = false;
     let objectives = level.tasks;
     const keys: string[] = [];
+    const observed = new Set<string>();
+    let lastDocument: EditorState['doc'] | undefined;
+    let outcome: DraftOutcome | undefined;
     const initialFiles = {
       [level.config.filename]: level.initialText.join('\n'),
       ...level.files,
@@ -137,7 +141,20 @@ export const VimEditor: React.FC = () => {
       // CodeMirror's selection head is exclusive; Vim's Visual cursor is inclusive.
       const snapshot = getEditorSnapshot(view, vimState?.visualMode ? vimState.sel.head : undefined);
       const tasks = validateTasks(objectives, { ...snapshot, mode, keys, command });
-      const nextObjective = command === ':w' ? tasks.find(task => !task.completed)?.description : undefined;
+      const draftChanged = !!level.inspectDraft && snapshot.doc !== lastDocument;
+      if (level.inspectDraft) {
+        if (draftChanged) {
+          lastDocument = snapshot.doc;
+          outcome = level.inspectDraft(snapshot.doc.toString());
+          setDraft(outcome);
+        }
+        if (mode === 'INSERT') observed.add('Insert mode');
+        if (command) observed.add(command);
+        if (command === ':w' && outcome?.ready) setCurrentLevel({ ...level, observed: [...observed] });
+      }
+      const nextObjective = command !== ':w' ? undefined : outcome
+        ? (outcome.ready ? undefined : outcome.feedback)
+        : tasks.find(task => !task.completed)?.description;
       const objectiveAdvanced = tasks !== objectives;
       setGameState(previous => updateGameState(
         previous,
@@ -145,7 +162,7 @@ export const VimEditor: React.FC = () => {
         mode,
         command,
         nextObjective,
-        objectiveAdvanced,
+        objectiveAdvanced || draftChanged,
       ));
       if (!objectiveAdvanced) return;
       const completed = tasks.filter((task, index) => task.completed && !objectives[index].completed);
@@ -233,6 +250,12 @@ export const VimEditor: React.FC = () => {
             ...(readOnly ? { tabindex: '0' } : {}),
           }),
           EditorView.updateListener.of(update => {
+            if (level.inspectDraft && update.docChanged) {
+              for (const tx of update.transactions) {
+                if (tx.isUserEvent('undo')) observed.add('Undo');
+                if (tx.isUserEvent('redo')) observed.add('Redo');
+              }
+            }
             if (update.docChanged || update.selectionSet) scheduleSync(update.view);
           }),
         ],
@@ -392,7 +415,15 @@ export const VimEditor: React.FC = () => {
       <div role="status" className="sr-only">
         {notification && <span key={notification.id}>{notification.text}</span>}
       </div>
-      <MissionObjectives tasks={currentLevel.tasks} />
+      {currentLevel.inspectDraft ? (
+        <aside aria-label="Field notes" tabIndex={0} className="mission-objectives max-h-[28dvh] shrink-0 overflow-auto border border-outline p-2 text-sm sm:p-3 lg:w-80">
+          <h2 className="font-headline font-bold text-primary-container">{currentLevel.config.objective}</h2>
+          <p className="mt-2">{currentLevel.hints[0]}</p>
+          <details className="mt-1"><summary className="cursor-pointer py-2 text-secondary">Editing help</summary>
+            {currentLevel.hints.slice(1).map(hint => <p className="mb-2" key={hint}>{hint}</p>)}
+          </details>
+        </aside>
+      ) : <MissionObjectives tasks={currentLevel.tasks} />}
       <div className="mission-buffer-stack flex min-w-0 flex-col gap-2">
         <EditorWindows
           fileName={fileName}
@@ -409,7 +440,9 @@ export const VimEditor: React.FC = () => {
         >
           {gameState.message && <p className="mission-message break-words border border-outline bg-surface-container-low px-2 py-1 text-sm text-on-surface">{gameState.message}</p>}
         </div>
-        <SignalIntercept intercept={intercept} />
+        {currentLevel.inspectDraft
+          ? <p role="status" className="shrink-0 border-l-2 border-secondary px-2 text-sm text-secondary">{draft?.feedback}</p>
+          : <SignalIntercept intercept={intercept} />}
       </div>
       <dialog
         ref={exitDialog}

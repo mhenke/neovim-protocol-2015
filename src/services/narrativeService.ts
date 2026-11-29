@@ -17,40 +17,35 @@ interface NarrativeContent {
     title: string;
     message: string;
     characterMessage: string;
-    stats: {
-      levels: string;
-      skills: string;
-      success: string;
-    };
   };
 }
 
 export const narrativeService: NarrativeContent = {
   gameIntro: {
     title: "NEOVIM PROTOCOL: 2015",
-    subtitle: "CYBERPUNK TERMINAL ADVENTURE",
-    description: "YEAR: 2015 — AETHLGARD BIOTECH CORP.\nSTATUS: MAINFRAME BREACH DETECTED\nIDENTITY: GHOST // ROLE: INTRUSION SPECIALIST\nOBJECTIVE: LOCATE AND EXTRACT ECHO // MISSING PARTNER\nTHREAT LEVEL: CRITICAL // DAEMON ACTIVITY INCREASING",
-    instructions: "A terminal-based adventure to master Neovim through a cyberpunk narrative.\nUse Vim keys to play. Press Space on the start button."
+    subtitle: "CHAPTER 1 · THE BREACH",
+    description: "Aethelgard switchboard / 18:06 / 2015\nOne line lit. The label is in your partner’s handwriting.",
+    instructions: "You’re Ghost. Echo has been missing for three days. The line hasn’t rung once. Tonight it does."
   },
 
   episodeComplete: (episode: number) => {
     const episodeMessages: Record<number, EpisodeCompleteContent> = {
       "1": {
         title: "THE BREACH COMPLETE",
-        summary: "Perimeter logs decrypted. R&D sector coordinates acquired.",
+        summary: "The manifest opens the R&D stairwell. Someone has taped a shift note over the light switch.",
         nextEpisodeTitle: "THE TRACE",
         character: {
-          name: "ECHO",
-          message: "Well done, Ghost. The perimeter was just the beginning. R&D holds deeper secrets. Watcher awaits."
+          name: "NIGHT PORTER",
+          message: "If the hall light comes on, stand still. If it stays off, the Watcher is already looking."
         }
       },
       "2": {
         title: "THE TRACE COMPLETE",
-        summary: "Watcher protocols bypassed. Core access granted.",
+        summary: "Watcher loses the trail. The freight lift accepts the Core address and plays the last note on its recorder.",
         nextEpisodeTitle: "THE CORE",
         character: {
-          name: "ECHO",
-          message: "You've outmaneuvered Watcher. But the Core is where I truly reside. Prepare for the final challenge."
+          name: "NIGHT PORTER",
+          message: "I carried blankets up to that floor for twenty years. That night all they asked me for was a cable."
         }
       },
       "3": {
@@ -69,12 +64,7 @@ export const narrativeService: NarrativeContent = {
 
   gameComplete: {
     title: "MISSION COMPLETE",
-    message: "CONGRATULATIONS, GHOST.\n\nYOU HAVE SUCCESSFULLY BREACHED THE AETHLGARD MAINFRAME AND \nEXTRACTED ECHO FROM THE SYSTEM.\n\nYOUR MASTERY OF NEOVIM HAS SAVED THE DAY.\n\nTHE PROTOCOL IS NOW COMPLETE.",
-    characterMessage: "Thank you, Ghost. I'm finally free from the mainframe. Your skills have saved us both. Until we meet again in the digital realm...",
-    stats: {
-      levels: "15",
-      skills: "∞",
-      success: "100%"
-    }
+    message: "The final gate opens. Back at the switchboard, the return light comes on.",
+    characterMessage: "Ghost? You kept the carbon. I knew you would."
   }
 };

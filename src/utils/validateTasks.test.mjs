@@ -55,26 +55,6 @@ test('contains and missing objectives agree with the current file contents', () 
   ), { seed: 20261127, numRuns: 200 });
 });
 
-test('the first mission distinguishes opening help from closing it', () => {
-  const objectives = STATIC_LEVELS[1].tasks.slice(0, 2).map(item => ({ ...item, completed: false }));
-  const context = { ...snapshot, doc: Text.of(STATIC_LEVELS[1].initialText), cursor: { x: 0, y: 0 } };
-  assert.deepEqual(validateTasks(objectives, { ...context, command: ':q' }).map(item => item.completed), [false, false]);
-  for (const command of [':help', ':help nvim']) {
-    const opened = validateTasks(objectives, { ...context, command });
-    assert.deepEqual(opened.map(item => item.completed), [true, false]);
-    assert.deepEqual(validateTasks(opened, { ...context, command: ':q' }).map(item => item.completed), [true, true]);
-  }
-});
-
-test('the handshake credits the edit only after returning to Normal mode', () => {
-  const objective = { ...STATIC_LEVELS[1].tasks[2], completed: false };
-  const typed = { ...snapshot, doc: Text.of(['// GHOST ONLINE']), cursor: { x: 14, y: 0 }, mode: 'INSERT' };
-
-  assert.equal(validateTasks([objective], typed)[0].completed, false);
-  assert.equal(validateTasks([objective], { ...typed, mode: 'NORMAL' })[0].completed, true);
-  assert.equal(validateTasks([objective], snapshot)[0].completed, false);
-});
-
 test('the split lesson accepts the browser-safe Ex command only after opening the split', () => {
   const mission = STATIC_LEVELS[11];
   const objectives = mission.tasks.map(item => ({ ...item, completed: false }));
@@ -84,40 +64,6 @@ test('the split lesson accepts the browser-safe Ex command only after opening th
   const opened = validateTasks(objectives, { ...context, command: ':vs credentials.cfg' });
   assert.equal(validateTasks(opened, { ...context, command: ':wincmd l' })[1].completed, false);
   assert.equal(validateTasks(opened, { ...context, command: ':wincmd h' })[1].completed, true);
-});
-
-test('level 1 cursor on STATUS does not complete early before prior objectives finish', () => {
-  const objectives = STATIC_LEVELS[1].tasks.map(item => ({ ...item, completed: false }));
-  const doc = Text.of(STATIC_LEVELS[1].initialText);
-  const statusLineIndex = STATIC_LEVELS[1].initialText.findIndex(line => line.includes('STATUS'));
-  const statusCol = STATIC_LEVELS[1].initialText[statusLineIndex].indexOf('STATUS');
-  const statusContext = {
-    doc,
-    cursor: { x: statusCol, y: statusLineIndex },
-    mode: 'NORMAL',
-    keys: [],
-  };
-
-  const whileEarlierIncomplete = validateTasks(objectives, statusContext);
-  assert.equal(whileEarlierIncomplete[4].completed, false);
-  assert.equal(whileEarlierIncomplete, objectives);
-
-  const afterPriorComplete = objectives.map((item, index) => (index < 4 ? { ...item, completed: true } : item));
-  const completed = validateTasks(afterPriorComplete, statusContext);
-  assert.equal(completed[4].completed, true);
-  assert.equal(completed[5].completed, false);
-
-  const traceLineIndex = STATIC_LEVELS[1].initialText.findIndex(line => line.includes('RD_SECTOR_TRACE'));
-  const traceCol = STATIC_LEVELS[1].initialText[traceLineIndex].indexOf('RD_SECTOR_TRACE');
-  const traceContext = {
-    doc,
-    cursor: { x: traceCol, y: traceLineIndex },
-    mode: 'NORMAL',
-    keys: [],
-  };
-  assert.equal(validateTasks(objectives, traceContext)[5].completed, false);
-  const afterFiveComplete = objectives.map((item, index) => (index < 5 ? { ...item, completed: true } : item));
-  assert.equal(validateTasks(afterFiveComplete, traceContext)[5].completed, true);
 });
 
 test('already-satisfied buffer edits cascade once earlier objectives finish', () => {
@@ -134,53 +80,14 @@ test('already-satisfied buffer edits cascade once earlier objectives finish', ()
   );
 });
 
-test('the editing lesson checks the corrected flag, undo, and redo in order', () => {
-  const objectives = STATIC_LEVELS[3].tasks.slice(0, 3).map(item => ({ ...item, completed: false }));
-  const text = STATIC_LEVELS[3].initialText;
-  const original = Text.of(text);
-  const corrected = Text.of(text.map(line => line === 'critical_flag=11' ? 'critical_flag=1' : line));
-  const cursor = { x: 'critical_flag=1'.length - 1, y: 4 };
-  const initial = validateTasks(objectives, { ...snapshot, doc: original, cursor });
-  assert.deepEqual(initial.map(item => item.completed), [false, false, false]);
-  const deleted = validateTasks(initial, { ...snapshot, doc: corrected, cursor, keys: ['x'] });
-  assert.deepEqual(deleted.map(item => item.completed), [true, false, false]);
-  const undone = validateTasks(deleted, { ...snapshot, doc: original, cursor, keys: ['x', 'u'] });
-  assert.deepEqual(undone.map(item => item.completed), [true, true, false]);
-  const afterRedo = { cursor: { x: 'critical_flag=1'.length, y: 4 }, mode: 'NORMAL', keys: ['x', 'u', 'Ctrl-r'] };
-  assert.equal(validateTasks(undone, { doc: original, ...afterRedo })[2].completed, false);
-  const redone = validateTasks(undone, { doc: corrected, ...afterRedo });
-  assert.deepEqual(redone.map(item => item.completed), [true, true, true]);
-});
-
-test('the timestamp and yanks require the intended location', () => {
-  const timestamp = { ...STATIC_LEVELS[2].tasks[2], completed: false };
-  assert.equal(validateTasks([timestamp], { ...snapshot, doc: Text.of(['// TIMESTAMP', 'elsewhere', 'COMMAND: BYPASS_AUTH']), keys: ['O'] })[0].completed, false);
-  assert.equal(validateTasks([timestamp], { ...snapshot, doc: Text.of(['// TIMESTAMP', 'COMMAND: BYPASS_AUTH']), keys: ['O'] })[0].completed, true);
-
+test('line yanks require the intended location', () => {
   const primaryYank = { ...STATIC_LEVELS[4].tasks[0], completed: false };
   const context = { ...snapshot, doc: Text.of(STATIC_LEVELS[4].initialText), keys: ['y', 'y'] };
   assert.equal(validateTasks([primaryYank], { ...context, cursor: { x: 0, y: 2 } })[0].completed, false);
   assert.equal(validateTasks([primaryYank], { ...context, cursor: { x: 0, y: 1 } })[0].completed, true);
 });
 
-test('removing a daemon line requires removing the entire line', () => {
-  const objective = { ...STATIC_LEVELS[3].tasks[4], completed: false };
-  const text = STATIC_LEVELS[3].initialText;
-  const context = { ...snapshot, cursor: { x: 0, y: 1 }, keys: ['d', 'd'] };
-  assert.equal(validateTasks([objective], { ...context, doc: Text.of(text.map(line => line.replace('X-DELETE-ME-X', 'X-DELETE-ME'))) })[0].completed, false);
-  assert.equal(validateTasks([objective], { ...context, doc: Text.of(text.filter(line => line !== 'X-DELETE-ME-X')) })[0].completed, true);
-});
-
-test('repeat and Visual objectives require both the key and its target', () => {
-  const repeat = { ...STATIC_LEVELS[3].tasks[3], completed: false };
-  const text = STATIC_LEVELS[3].initialText;
-  const original = Text.of(text);
-  const corrected = Text.of(text.map(line => line === 'reserve_flag=[11]' ? 'reserve_flag=[1]' : line));
-  const repeatContext = { ...snapshot, cursor: { x: 'reserve_flag=[1'.length, y: 5 }, keys: ['.'] };
-  assert.equal(validateTasks([repeat], { ...repeatContext, doc: original })[0].completed, false);
-  assert.equal(validateTasks([repeat], { ...repeatContext, doc: corrected, keys: [] })[0].completed, false);
-  assert.equal(validateTasks([repeat], { ...repeatContext, doc: corrected })[0].completed, true);
-
+test('Visual objectives require the key and target', () => {
   const visual = { ...STATIC_LEVELS[4].tasks[4], completed: false };
   const context = { ...snapshot, doc: Text.of(STATIC_LEVELS[4].initialText), mode: 'VISUAL', keys: ['v'] };
   assert.equal(validateTasks([visual], { ...context, cursor: { x: 0, y: 8 } })[0].completed, false);

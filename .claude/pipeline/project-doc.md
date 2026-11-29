@@ -1,5 +1,5 @@
 # Project Documentation
-> Generated: 2026-11-29T01:13:57Z | Latest scan: DELTA (native fallback; existing Graphify index used for orientation)
+> Updated: 2026-11-29T03:01:59Z | Mode: DELTA (native tools)
 
 ## Tech Stack
 
@@ -42,13 +42,13 @@ Components are PascalCase `.tsx` files. Utilities are camelCase `.ts` files, gen
 
 `App.tsx` maps campaign status to screens. It starts loading `PlayingScreen` and CodeMirror after the player leaves the landing screen; the playing route shows a loading state or a reload action if the editor chunk fails to load.
 
-`GameContext.tsx` applies mission transitions and ticks the countdown only during a timed attempt. `utils/levels.ts` resolves static mission data and resets attempt state; every mission opens its objective briefing directly, without an extra episode-intro screen. `VimEditor.tsx` owns the CodeMirror lifecycle and connects editor events to `validateTasks.ts`, `virtualFiles.ts`, `editorState.ts`, and `windowCommands.ts`. Objective checks use CodeMirror's document snapshot and only convert the whole buffer to a string for text-content checks. `EditorPanels.tsx` presents the active objective and its hint, the optional full checklist, the signal intercept, and the editor and help windows. `StatusBar.tsx` shows the active countdown or remaining keystroke budget.
+`GameContext.tsx` applies transitions and ticks the countdown during timed play. `utils/levels.ts` resets each attempt. The first call enters the editor directly; subsequent missions open their briefing without a separate Chapter title screen. `VimEditor.tsx` connects editor events to validation, virtual files, and window policy. The opening trio shows field notes and draft feedback; `EditorPanels.tsx` supplies windows and the later lessons' checklist and intercept. `StatusBar.tsx` shows the active limit.
 
 ## Data Architecture
 
-`src/data/constants.ts` orders 15 missions across three episodes and sets their file names and limits. `src/data/constants_static.ts` supplies initial content (including deterministic Level 1 perimeter carrier-noise telemetry ending at `RD_SECTOR_TRACE`) and objective definitions by mission ID. A [mission attempt](../../GLOSSARY.md#language) owns objective progress, virtual file changes, and usage of its time or keystroke budget.
+`src/data/constants.ts` orders 15 missions in three Chapters and sets filenames and limits. `constants_static.ts` supplies content, hints and the completion evidence for each mission. Attempts own their edits, counters and progress.
 
-Objectives validate sequentially from the first incomplete objective (with already-satisfied buffer edits cascading once reached) and remain complete once met. Completing an objective can reveal a signal intercept. `:w` writes the current virtual file; an early write names the next objective without submitting the mission. A successful submission opens the mission debrief, which shows the recovered transmission, attempt statistics, and curriculum commands to review, not a record of commands mastered.
+Missions 1–3 evaluate the current document with `openingOutcomes.ts` as it changes. A preview becomes a submission only on a valid `:w`; an early write still saves the virtual file. Their debrief separates observed actions from commands to review. Missions 4–15 retain the sequential, sticky task model in `validateTasks.ts`.
 
 Missions 6–9 offer untimed play in the briefing and after a timeout. Either retry option starts with the same mission's original files, unchecked objectives, and reset counters; the untimed recovery opens the editor directly. Untimed play keeps the same objectives and progression. Missions 11–15 cap keystrokes; Tab and Shift+Tab do not spend that budget. Reloading the browser returns to the start of the campaign.
 
@@ -65,7 +65,7 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 ## Test Coverage
 
 - Overall line coverage: not measured.
-- 42 `node:test` cases (examples and seeded fast-check properties) cover ordered and cascading objective validation, split command validation, campaign transitions including untimed recovery, early writes and submission, input and mission limits, window routing, and virtual file operations against an independent `Map` model. The count is from source declarations, not a test run.
+- `node:test` examples and fast-check properties cover the relay, claim and sorting outcomes, ordered tasks, split commands, attempt transitions, early writes, mission limits, window routing, and virtual-file operations.
 - `npm test` has no browser suite. Editor chunk loading, keyboard focus, and rendered layout require browser verification.
 
 ## Entry Points
@@ -76,18 +76,14 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 ## Changed Files
 
-44 changed files in the live tree compared with `d931891` (`HEAD~1`), including the working tree on top of `c23c640` and counting each rename once. This excludes the scan document itself.
+Delta against `6ad1d3d`, including the working tree and new source files:
 
-- **Project guidance:** root and Copilot agent instructions, `README.md`.
-- **Product and presentation:** `PRODUCT.md`, `DESIGN.md`, `.impeccable/{design-full.md,design.json}`, `src/index.css`.
-- **Curriculum and narrative docs:** `docs/{LEARNING_DESIGN,LEVEL,NARRATIVE_DESIGN,NEOVIM_BEHAVIOR_AUDIT,STORY_ARC,TASK_VALIDATION}.md`.
-- **Shell and campaign state:** `src/{App.tsx,contexts/GameContext.tsx,types/index.ts}`, `src/components/layout/{StatusBar,TerminalLayout}.tsx`.
-- **Story and screens:** `src/components/narrative/{EpisodeComplete,EpisodeFrame,GameComplete,GameIntro,LevelComplete,LevelIntro}.tsx`, `src/components/screens/{BriefingScreen,GameOverScreen,LevelCompleteScreen,PlayingScreen}.tsx`, and `Button.tsx` and `GlitchText.tsx` moved from `shared/` to `ui/`.
-- **Editor, curriculum, and validation:** `src/components/vim/{EditorPanels,VimEditor}.tsx`, the two curriculum modules moved into `src/data/`, and `src/utils/{editorState,levels,validateTasks}.ts` with their three colocated tests.
-- **Build settings:** `tsconfig.json`, `vite.config.ts`.
+- Guidance: `AGENTS.md`, `GLOSSARY.md`, `PRODUCT.md`, `README.md`, and the seven mission, learning, story, gameplay and validation references in `docs/`.
+- Presentation: `src/components/narrative/{EpisodeComplete,GameComplete,GameIntro,LevelComplete,LevelIntro}.tsx`, `src/components/screens/{BriefingScreen,EpisodeCompleteScreen,LandingScreen,LevelCompleteScreen,PlayingScreen}.tsx`, and `src/components/vim/VimEditor.tsx`.
+- Content and evidence: `src/data/{constants,constants_static}.ts`, `src/types/index.ts`, `src/services/narrativeService.ts`, `src/utils/openingOutcomes.ts`, and `src/utils/{openingOutcomes,validateTasks}.test.mjs`.
 
-The UI and curriculum moves are already reflected in the previous scan. No new framework, dependency swap, service layer, or authentication model was detected.
+No new framework, architectural directory, dependency swap, or authentication pattern. Local review screenshots are not application inputs.
 
 ## Last Scanned
 
-2026-11-29T01:13:57Z
+2026-11-29T03:01:59Z

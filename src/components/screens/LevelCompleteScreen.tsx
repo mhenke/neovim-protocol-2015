@@ -16,6 +16,7 @@ export const LevelCompleteScreen: React.FC<LevelCompleteScreenProps> = ({ level,
       level={{
         number: level.config.id,
         title: level.config.filename,
+        observed: level.observed,
         reviewKeys: level.config.newKeys
       }}
       loreReveal={level.loreReveal}

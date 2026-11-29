@@ -60,11 +60,18 @@ export interface Level extends Omit<StaticLevelContent, 'tasks'> {
   id: number;
   config: LevelConfig;
   tasks: Task[];
+  observed?: string[];
+}
+
+export interface DraftOutcome {
+  ready: boolean;
+  feedback: string;
 }
 
 export interface StaticLevelContent {
   briefing: string;
   initialText: string[];
+  inspectDraft?: (text: string) => DraftOutcome;
   files?: Record<string, string>;
   targetText: string[];
   loreReveal: string;

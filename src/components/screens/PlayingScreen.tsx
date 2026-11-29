@@ -18,7 +18,7 @@ export const PlayingScreen: React.FC = () => {
           <GlitchText as="h1" text="NEOVIM PROTOCOL: 2015" className="text-sm sm:text-xl" color="green" />
         </div>
         <p className="text-xs text-on-surface sm:text-sm">
-          LEVEL {currentLevel?.config.id || 0} - {currentLevel?.config.episodeTitle || 'INITIALIZING'}
+          {currentLevel?.config.episodeTitle} · Mission {currentLevel?.config.id}
         </p>
       </header>
 

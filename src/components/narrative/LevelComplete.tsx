@@ -9,6 +9,7 @@ interface LevelCompleteProps {
     number: number;
     title: string;
     reviewKeys: string[];
+    observed?: string[];
   };
   loreReveal: string;
   stats: {
@@ -33,11 +34,11 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
         <div className="mb-5 space-y-2">
           <GlitchText
             as="h1"
-            text={`LEVEL ${level.number} COMPLETE`}
+            text={`MISSION ${level.number} COMPLETE`}
             className="text-2xl md:text-3xl font-headline font-black"
             color="green"
           />
-          <p className="text-on-surface">Objectives verified for <code className="font-mono [overflow-wrap:anywhere]">{level.title}</code>. Mission submitted.</p>
+          <p className="text-on-surface">Filed: <code className="font-mono [overflow-wrap:anywhere]">{level.title}</code></p>
         </div>
 
         <section aria-label="Recovered transmission" className="mb-5 border border-outline bg-surface-container-low p-3 text-on-surface">
@@ -46,10 +47,11 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
 
         <div className="mb-5 flex flex-col gap-3 sm:flex-row">
           <Button autoFocus onClick={onNext}>Next mission</Button>
-          {onReplay && <Button variant="secondary" onClick={onReplay}>Replay level</Button>}
+          {onReplay && <Button variant="secondary" onClick={onReplay}>Replay mission</Button>}
         </div>
 
         <div className="space-y-2 border-t border-outline pt-4">
+          {level.observed && <p className="text-sm text-secondary">Observed this attempt: {level.observed.join(' · ')}</p>}
           <h2 className="font-headline font-bold text-on-surface">Commands to review</h2>
           <ul className="flex flex-wrap gap-2" aria-label="Commands to review">
             {level.reviewKeys.map(key => (

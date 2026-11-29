@@ -1,167 +1,47 @@
 import type { StaticLevelContent } from '../types';
 
-const CARRIER_NOISE_EVENTS: Record<number, string> = {
-  11: '[2015-12-23 18:00:19] WARN: Carrier drift detected // packet dropped',
-  23: '[2015-12-23 18:00:34] --- SIGNAL STATIC // FRAME SYNC LOST ---',
-  37: '[2015-12-23 18:00:51] ECHO_BEACON: ...re-routing through perimeter relay...',
-};
-
-const PERIMETER_CARRIER_NOISE = Array.from({ length: 48 }, (_, index) => {
-  const event = CARRIER_NOISE_EVENTS[index];
-  if (event) return event;
-  const seq = String(index + 1).padStart(2, '0');
-  const hex = ((index * 37 + 0x4a) & 0xff).toString(16).padStart(2, '0').toUpperCase();
-  return `[CARRIER_NOISE:${seq}] 0x${hex} :: ...fragmented telemetry...`;
-});
+import { fileReceipt, intakeTape, previewArchive, queryRelay, relayTape } from '../utils/openingOutcomes.ts';
 
 export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
   // --- EPISODE 1: FOUNDATION ---
   1: {
-    briefing: "AGENT 'Echo' IS DARK. Pull Echo's dead drop from the local manual, inject the uplink handshake, and trace the perimeter log.",
-    initialText: [
-      "",
-      "// Agent Echo - Last Transmission",
-      "",
-      "[2015-12-23 18:00:01] BOOT: System nominal.",
-      "[2015-12-23 18:00:02] STATUS: Connection to main server... OFFLINE.",
-      "[2015-12-23 18:00:03] Attempting to TRACE route... [MISALIGNED].",
-      "[2015-12-23 18:00:04] Packet stream... CONNECTION LOST.",
-      "[2015-12-23 18:00:05] Fallback to last known NODE: ALPHA.",
-      "",
-      "// END OF TRANSMISSION",
-      ...PERIMETER_CARRIER_NOISE,
-      "// RD_SECTOR_TRACE: NODE-04 // SIGNAL LOCKED"
-    ],
-    targetText: [],
-    loreReveal: "LOG_01 DECRYPTED: '...hiding a consciousness... deeper...' [FRAGMENTED, ORIGIN UNCERTAIN] - Echo",
+    briefing: "You called Echo. Three seconds later the spool played your own words back, signed ECHO. Someone else used this line before you. Which relay actually answered?",
+    initialText: ['ASK: ', '', 'GHOST  > Are you there?', 'ECHO   > Are you there?', '[playback ends; earlier traffic follows]', '', ...relayTape],
+    targetText: [], tasks: [], inspectDraft: queryRelay,
+    loreReveal: 'NODE-04 returns ticket 41. On the back, in Echo’s handwriting: “One parcel. Keep the carbon.” Someone at intake signed for it.',
     hints: [
-      "Commands start in Normal mode. `:help` opens Echo's dead-drop note in the local manual; `:q` closes it. Press Enter after either command.",
-      "`i` enters Insert mode; `Esc` returns to Normal mode.",
-      "In Normal mode, `h` moves left, `j` down, `k` up, and `l` right. `w` moves forward by a word.",
-      "`Ctrl-d` scrolls down half a page; `Ctrl-u` scrolls up.",
-      "`:w` writes the in-memory file and submits completed objectives."
+      'Normal mode moves the cursor. On ASK:, press A to type an address, Esc to stop typing, then :w and Enter to send.',
+      'In Normal mode h/j/k/l move, w moves by a word, and Ctrl-d / Ctrl-u scroll. gg returns to the first line.',
+      'Type :help and press Enter for Echo’s field note about the board. Close it with :q and Enter.',
     ],
-    tasks: [
-      {
-        description: "Pull Echo's dead-drop note from the local manual with `:help` and Enter.",
-        type: "run_command", value: [":help", ":help nvim"], loreFragment: "LOG_00: 'Backdoor found. Echo hid the handshake in the local manual.'", keyHint: ":help"
-      },
-      {
-        description: "Read Echo's handshake in the manual, then close it with `:q` and Enter.",
-        type: "run_command", value: ":q", loreFragment: "LOG_01A: 'Manual cleared. Returning to the perimeter log.'", keyHint: ":q"
-      },
-      {
-        description: "On the empty first line, enter Insert mode and inject Echo's handshake `// GHOST ONLINE`, then press Esc.",
-        type: "contains", value: "// GHOST ONLINE", requiresNormalMode: true, loreFragment: "LOG_01B: 'Handshake accepted. Perimeter uplink active.'", keyHint: "i Esc"
-      },
-      {
-        description: "Move the cursor onto `Agent` on the next line to inspect the header.",
-        type: "cursor_on", value: "Agent", loreFragment: "LOG_01C: 'Echo left a trace in the perimeter header.'", keyHint: "j 0 w"
-      },
-      {
-        description: "Move onto `STATUS` in the perimeter log to verify the uplink drop.",
-        type: "cursor_on", value: "STATUS", loreFragment: "LOG_01D: 'Main server cut off 72 hours ago. Checking deeper telemetry.'", keyHint: "3j 0 fS"
-      },
-      {
-        description: "Repeat `Ctrl-d` until the cursor reaches the `RD_SECTOR_TRACE` line. Then press `0` and `w` to land on the marker.",
-        type: "cursor_on", value: "RD_SECTOR_TRACE", loreFragment: "LOG_01E: 'Signal locked on NODE-04. R&D sector coordinates acquired.'", keyHint: "Ctrl-d, then 0 w"
-      }
-    ]
   },
 
   2: {
-    briefing: "Inject data into a volatile log, correcting typos on the fly without breaking the connection by switching modes.",
-    initialText: [
-      "// session.log",
-      "USER: ghozt",
-      "AUTH: PENDING",
-      "COMMAND: ",
-      ""
-    ],
-    targetText: [
-      "// session.log",
-      "USER: ghost",
-      "AUTH: PENDING",
-      "// TIMESTAMP",
-      "COMMAND: BYPASS_AUTH",
-    ],
-    loreReveal: "LOG_02: 'My signature is in the log. A ghost in the machine.' - Echo",
+    briefing: 'Ticket 41 brings up two carbon copies. The night porter stamped one and crossed out the other. Fix the claim slip for the parcel Echo actually handed over. Leave the tape intact.',
+    initialText: [...intakeTape, '--- CLAIM SLIP ---', 'OPERATOR: ECH0', 'DESK: '],
+    targetText: [], tasks: [], inspectDraft: fileReceipt,
+    loreReveal: 'PORTER / CLAIM 41: “They took the parcel upstairs. Left me the lid.” Inside the lid is an archive tag. Its disposal box is already ticked.',
     hints: [
-      "`i` inserts at the cursor; `a` appends after it and `A` appends at the end of the line.",
-      "`o` opens a line below; `O` opens one above. Type the new text and press `Esc`.",
-      "`r` replaces the character under the cursor."
+      'Start with the smudged operator: move onto the zero in ECH0 and type rO. Use the stamped ticket to finish the slip.',
+      'r replaces one character. A appends to a line. O opens a line above; use it to add AT: and the recorded time anywhere on the slip.',
+      'Press Esc after typing. Write with :w and Enter to claim the receipt.',
     ],
-    tasks: [
-      {
-        description: "Correct the username from 'ghozt' to 'ghost' using 'r'.",
-        type: "contains", value: "USER: ghost", loreFragment: "LOG_02A: 'My handle. They misspelled it.'", keyHint: "r"
-      },
-      {
-        description: "Append `BYPASS_AUTH` to the COMMAND line, then press Esc.",
-        type: "contains", value: "COMMAND: BYPASS_AUTH", loreFragment: "LOG_02B: 'A clean authentication bypass.'", keyHint: "A Esc"
-      },
-      {
-        description: "Open a line above COMMAND and enter `// TIMESTAMP`.",
-        type: "contains", value: "// TIMESTAMP\nCOMMAND: BYPASS_AUTH", loreFragment: "LOG_02C: 'Adding a timestamp.'", keyHint: "O Esc"
-      }
-    ]
   },
 
   3: {
-    briefing: "The system is hostile. Sanitize corrupted data and alter malicious commands to survive and clear a path forward.",
-    initialText: [
-      "// watchdog_daemon.ini",
-      "X-DELETE-ME-X",
-      "protocol=HTTP_UNSECURE",
-      "action=purge_all_unauth",
-      "critical_flag=11",
-      "reserve_flag=[11]",
-      ""
-    ],
-    targetText: [
-      "// watchdog_daemon.ini",
-      "protocol=HTTP_UNSECURE",
-      "action=log_all_unauth",
-      "critical_flag=1",
-      "reserve_flag=[1]"
-    ],
-    loreReveal: "LOG_03: 'The watchdog is blind, for now. Every edit hides my tracks.' - Echo",
+    briefing: 'The night shift sorts its tickets twice: once here, once on the spare spool. Keep ticket 41 out of both disposal trays. Leave everyone else’s mail on schedule.',
+    initialText: ['# NIGHT SORT / ticket 41', '# Both spools need the ticket number. An exception overrides its hold.', 'primary=441', 'fallback=441', 'exception=discard:41', 'receipt=discard', 'ordinary=discard'],
+    targetText: [], tasks: [], inspectDraft: previewArchive,
+    loreReveal: 'Tray one passes the receipt to tray two. This time it stays. Under the tag: a sealed attachment with two key slots, one marked ECHO and one left for you.',
     hints: [
-      "`x` deletes the character under the cursor; `dd` deletes a line.",
-      "`u` undoes the last edit; `Ctrl-r` redoes it.",
-      "`cw` changes a word. An underscore is part of a word; type the whole replacement and press `Esc`.",
-      "`.` repeats the last change in Normal mode."
+      'Try x on a doubled digit. Watch the preview; u undoes a change and Ctrl-r restores it. You need not undo a correct repair.',
+      'Move to the same defect on the spare spool; . repeats the last change. dd removes an obsolete exception line.',
+      'On a disposition, cw changes the word. Type hold or discard and press Esc. Write with :w when both trays keep the receipt.',
     ],
-    tasks: [
-      {
-        description: "Delete one extra `1` from `critical_flag=11` with `x`.",
-        type: "contains", value: "critical_flag=1\n", loreFragment: "LOG_03A: 'Correcting the duplicated flag.'", keyHint: "x"
-      },
-      {
-        description: "Immediately undo that deletion with `u`.",
-        type: "verify_key_sequence", expectedKeySequence: ["x", "u"], target: { kind: "line", text: "critical_flag=11" }, loreFragment: "LOG_03B: 'The original flag is restored.'", keyHint: "u"
-      },
-      {
-        description: "Immediately redo the deletion with `Ctrl-r`.",
-        type: "verify_key_sequence", expectedKeySequence: ["x", "u", "Ctrl-r"], target: { kind: "line", text: "critical_flag=1" }, loreFragment: "LOG_03C: 'Correction restored.'", keyHint: "Ctrl-r"
-      },
-      {
-        description: "Before making another edit, repeat the deletion with `.` on the extra `1` in `reserve_flag=[11]`.",
-        type: "verify_key_sequence", expectedKeySequence: ["."], target: { kind: "line", text: "reserve_flag=[1]" }, loreFragment: "LOG_03F: 'Repeating the correction.'", keyHint: "."
-      },
-      {
-        description: "Remove the `X-DELETE-ME-X` line.",
-        type: "contains", value: "// watchdog_daemon.ini\nprotocol=HTTP_UNSECURE", loreFragment: "LOG_03D: 'A stray daemon process. Erase it.'", keyHint: "dd"
-      },
-      {
-        description: "Replace the action value with `log_all_unauth`.",
-        type: "contains", value: "action=log_all_unauth", loreFragment: "LOG_03E: 'Hide the intrusion without deleting the evidence.'", keyHint: "cw"
-      }
-    ]
   },
 
   4: {
-    briefing: "Replicate valid security keys in the target configuration using Vim's unnamed register.",
+    briefing: "The attachment under Echo’s archive tag has two key slots. Complete the relay configuration with the keys from the vault.",
     initialText: [
       "// key_vault.txt",
       "primary_key: 8c6f-a1e4-b3d8-2a9f",
@@ -238,7 +118,7 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
   },
   // --- EPISODE 2: EFFICIENCY ---
   6: {
-    briefing: "Surgically edit delimited data within complex configuration files to bypass security without triggering alarms.",
+    briefing: "The second manifest leads to an R&D door that logs every visitor. Deny the watcher’s access before following Echo’s transfer inside.",
     initialText: ["// firewall.json", "{\"policy\": \"allow\", \"ports\": [80], \"desc\": \"<temporary>\"}", "delete_me and_space"],
     targetText: [],
     loreReveal: "LOG_06: 'The firewall config is a web of lies. I've rewoven it.' - Echo",
@@ -298,8 +178,8 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
   },
   // --- EPISODE 3: MASTERY ---
   11: {
-    briefing: "The investigation spans multiple systems. Manage and view several files at once to correlate intel.",
-    initialText: ["// main.log", "See credentials.cfg"],
+    briefing: "The intake register lists no patient bed. Instead, a signed upload receipt names Echo as the running process. There is nobody to carry out. Compare the Core’s release credentials with this record.",
+    initialText: ["// main.log — CORE INTAKE", "ECHO / UPLOAD COMPLETE / RELEASE PENDING", "See credentials.cfg"],
     files: {
       "credentials.cfg": "// credentials.cfg\naccess=authorized\nsource=main.log",
     },

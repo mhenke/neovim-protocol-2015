@@ -12,21 +12,20 @@ New Neovim users who want to build muscle memory before editing real files. Play
 
 ## Product Purpose
 
-Teach editing actions players can apply in real Neovim. The cyberpunk campaign motivates practice; finishing the story is not a substitute for learning the keys.
+Give a beginner a reason to reach for Neovim: investigate a missing partner by changing what a machine does. Finishing the story demonstrates a solution, not mastery of every suggested key.
 
 ## Positioning
 
-A fixed, 15-mission campaign teaches Neovim through observable editing outcomes, not a reference quiz. The first episode starts with help and basic editing, the second introduces timed practice, and the third limits keystrokes.
+A fixed, 15-mission investigation. The first Chapter begins with a call; later Chapters introduce optional time pressure and a keystroke budget.
 
 ## Operating Context
 
-Players read a briefing, use Vim keys to edit mission files, then write with `:w` to submit completed objectives. The game runs in a browser without an account, API key, or runtime AI service. Files and progress are held in memory; reloading restarts the campaign.
+Ghost calls Echo, follows the response into the editor, and writes working solutions with `:w`. The game runs in a browser without an account, API key, or runtime AI service. Files and progress are held in memory; reloading restarts the campaign.
 
 ## Capabilities and Constraints
 
 - The simulator supports a documented subset of Neovim in a mission sandbox. It cannot edit host files, and its local help window is not the full manual.
-- Each mission has hand-authored content and objectives. Changes to the curriculum must preserve the correspondence between the action taught and the outcome validated.
-- Use [GLOSSARY.md](GLOSSARY.md) for domain terms and [docs/LEVEL.md](docs/LEVEL.md) for the curriculum.
+- [Gameplay design](docs/GAMEPLAY_DESIGN.md) governs player decisions and consequences. [Mission design](docs/LEVEL.md) maps them across the campaign; [the glossary](GLOSSARY.md) names the concepts.
 
 ## Brand Commitments
 

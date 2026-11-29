@@ -7,7 +7,7 @@ export const LandingScreen: React.FC = () => {
 
   return (
     <GameIntro
-      onStart={() => { loadLevel(0); }}
+      onStart={() => loadLevel(0, true)}
     />
   );
 };

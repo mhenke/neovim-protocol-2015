@@ -10,7 +10,6 @@ interface GameIntroProps {
 
 export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
   const content = narrativeService.gameIntro;
-  const [premise, controls] = content.instructions.split('\n');
   
   return (
     <TerminalLayout>
@@ -42,10 +41,7 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
           
           <div className="game-intro-instructions mb-4 sm:mb-8">
             <p className="text-on-surface-variant mb-2 font-body">
-              {premise}
-            </p>
-            <p className="text-on-surface-variant text-sm font-body">
-              {controls}
+              {content.instructions}
             </p>
           </div>
           
@@ -55,7 +51,7 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
               onClick={onStart}
               className="px-8 py-3 text-xl font-headline font-black"
             >
-              Start campaign
+              Call Echo: “Are you there?”
             </Button>
           </div>
         </div>

@@ -8,6 +8,7 @@ interface LevelIntroProps {
   level: {
     number: number;
     title: string;
+    chapter: string;
     objective: string;
     skills: string[];
   };
@@ -27,7 +28,7 @@ export const LevelIntro: React.FC<LevelIntroProps> = ({
         <div className="mb-4 text-center sm:mb-6">
           <GlitchText
             as="h1"
-            text={`LEVEL ${level.number}: ${level.title}`}
+            text={level.number % 5 === 1 ? `CHAPTER ${Math.ceil(level.number / 5)} · ${level.chapter}` : `MISSION ${level.number}`}
             className="text-2xl md:text-3xl"
             color="green"
           />
@@ -35,16 +36,10 @@ export const LevelIntro: React.FC<LevelIntroProps> = ({
         </div>
 
         <div className="mb-4 border border-outline bg-surface-container-low p-3 sm:p-4">
-          <h2 className="mb-2 font-headline font-bold text-primary-container">MISSION OBJECTIVE</h2>
+          <h2 className="mb-2 font-headline font-bold text-primary-container">{level.title}</h2>
           <p>{level.objective}</p>
         </div>
 
-        <div className="mb-4 space-y-2">
-          {level.number === 1 && (
-            <p>In the editor, type <kbd className="whitespace-nowrap font-mono text-primary-container">:help</kbd>, then press <kbd className="font-mono">Enter</kbd>.</p>
-          )}
-          <p className="text-on-surface-variant">Every objective shows a key hint. No memorization needed.</p>
-        </div>
 
         <div className="mb-4 text-center">
           {timeLimit !== undefined && (

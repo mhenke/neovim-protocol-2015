@@ -5,30 +5,34 @@ Ghost investigates Echo's disappearance through the files left on Aethelgard's m
 ## Language
 
 **Campaign**:
-The complete progression through all three **Episodes**, from Ghost's arrival to Echo's release.
+The complete progression through all three **Chapters**, from Ghost's arrival to Echo's release.
 _Avoid_: Playthrough, session
 
-**Episode**:
-One of three narrative and learning acts containing five **Missions**.
-_Avoid_: Chapter, act
+**Chapter**:
+One of three narrative and learning acts containing five **Missions**; together, the chapters trace Ghost's search from Echo's disappearance to their release.
+_Avoid_: Episode, act
 
 **Mission**:
-A self-contained Neovim exercise with starting **Virtual Files**, fixed **Objectives**, and an optional **Mission Limit**.
+A playable step in the investigation with a **Mission Objective**, starting **Virtual Files**, and sometimes a **Mission Limit**.
 _Avoid_: Level, challenge
 
 **Mission Attempt**:
-One try at a **Mission**, with its own **Objective** progress, **Virtual File** changes, and applicable **Mission Limit**. A retry starts a fresh **Mission Attempt** at the same **Mission**.
+One try at a **Mission**, including Ghost's edits and discoveries. Retrying begins a fresh attempt.
 
-**Objective**:
-A required player action or observable text outcome within a **Mission**. **Objectives** complete in order during a **Mission Attempt**, starting from the first incomplete **Objective**, and stay complete even after later edits.
-_Avoid_: Task, subtask
+**Mission Objective**:
+What **Ghost** wants to change or discover in a **Mission**.
+_Avoid_: Task, checklist item
+
+**Task**:
+A required action in a **Mission** that explicitly asks for the action itself. A suggested editing technique is not a **Task**.
+_Avoid_: Objective, subtask
 
 **Mission Submission**:
-The final write that successfully ends a **Mission Attempt** once all **Objectives** are complete. A write with objectives remaining saves the **Virtual File** without submitting the **Mission**.
-_Avoid_: Save, objective completion
+A write that ends a **Mission Attempt** because the solution meets the **Mission Objective**. An earlier write saves the **Virtual File** without ending the attempt.
+_Avoid_: Save, task completion
 
 **Mission Debrief**:
-The result shown after a **Mission Submission**, with the **Lore Reveal**, attempt statistics, and commands to review. It confirms objective completion, not mastery of every listed command.
+The account of what changed after a **Mission Submission**, with a **Lore Reveal** and an opportunity to review editing techniques. It is not proof of mastery.
 _Avoid_: Mastery report
 
 **Virtual File**:
@@ -48,7 +52,7 @@ A read-only secondary **Window** containing the simulator's concise guide, rathe
 _Avoid_: Help modal, manual
 
 **Mission Limit**:
-An optional time or keystroke budget for a **Mission Attempt**. Running out of time or exceeding the keystroke budget ends that attempt; where untimed play is offered, it removes the time budget without changing the **Objectives** or **Campaign** progression.
+An optional time or keystroke budget for a **Mission Attempt**. Timed missions are in Chapter Two; keystroke-limited missions are in Chapter Three. Untimed play removes the time budget without changing **Tasks** or **Campaign** progress.
 _Avoid_: Threat meter, score
 
 **Lore Reveal**:
@@ -64,7 +68,7 @@ The player-controlled operative searching the Aethelgard mainframe for **Echo**.
 _Avoid_: Hacker, user character
 
 **Echo**:
-Ghost's missing partner, whose uploaded consciousness is revealed during the third **Episode**. Echo is a fixed narrative character, not a runtime AI service.
+**Ghost**'s missing partner, whose uploaded consciousness is revealed in the third **Chapter**.
 _Avoid_: Chatbot, generated character
 
 **Neovim Simulator**:
