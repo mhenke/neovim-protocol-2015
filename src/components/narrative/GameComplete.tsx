@@ -51,7 +51,7 @@ export const GameComplete: React.FC<GameCompleteProps> = ({
             <div className="flex flex-col md:flex-row gap-6 mb-8">
               <div className="flex-1">
                 <div className="bg-surface-container-low p-4">
-                  <div className="text-primary-container font-headline font-bold mb-2">ECHO:</div>
+                  <div className="text-tertiary-container font-headline font-bold mb-2">ECHO:</div>
                   <NarrativeText 
                     text={content.characterMessage}
                     reveal={revealed}

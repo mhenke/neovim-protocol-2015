@@ -3,7 +3,7 @@ import React from 'react';
 interface GlitchTextProps {
   text: string;
   className?: string;
-  color?: 'red' | 'blue' | 'green' | 'white';
+  color?: 'red' | 'blue' | 'cyan' | 'green' | 'white';
   as?: 'div' | 'h1';
 }
 
@@ -16,6 +16,7 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
   const colorClasses = {
     red: 'text-error',
     blue: 'text-tertiary-container',
+    cyan: 'text-tertiary-container',
     green: 'text-primary-container',
     white: 'text-on-background',
   };

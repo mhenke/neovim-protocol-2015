@@ -26,7 +26,7 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
             as="h1"
             text={hasCalled ? 'Connection Established' : 'Rook'}
             className="game-intro-title text-3xl sm:text-4xl md:text-5xl mb-4 font-headline font-black text-glow-primary"
-            color={hasCalled ? 'tertiary-container' : 'green'}
+            color={hasCalled ? 'cyan' : 'green'}
           />
           {hasCalled || (
             <div className="game-intro-rule h-1 w-32 bg-primary-container mx-auto my-2 sm:my-4"></div>
@@ -34,7 +34,7 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
           <GlitchText
             text={hasCalled ? 'Rook... Echo.' : 'Are you there?'}
             className="text-xl md:text-2xl font-headline"
-            color={hasCalled ? 'tertiary-container' : 'blue'}
+            color="cyan"
           />
         </div>
 
@@ -49,11 +49,11 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
                   <p className="text-xs text-on-surface-variant">Case File Entries:</p>
                   <ul className="list-disc list-inside space-y-1 max-w-xs mx-auto text-sm">
                     {caseFile.map(entry => (
-                      <li key={entry.id}>
-                        <kbd className="font-mono text-primary-container">{entry.id}</kbd>
-                        {entry.description}
+                      <li key={entry.missionId}>
+                        <kbd className="font-mono text-primary-container">MISSION {entry.missionId}</kbd>
+                        {entry.objective}
                       </li>
-                    ))
+                    ))}
                   </ul>
                 </div>
               )}
@@ -94,7 +94,7 @@ export const GameIntro: React.FC<GameIntroProps> = ({ onStart }) => {
           <div className="flex justify-center">
             <Button
               autoFocus
-              onClick={() => window.location.reload()}
+              onClick={onStart}
               className="px-8 py-3 text-xl font-headline font-black"
             >
               Retry Mission
