@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TerminalLayout } from '../layout/TerminalLayout';
 import { GlitchText } from '../ui/GlitchText';
 import { Button } from '../ui/Button';
@@ -28,6 +28,7 @@ export const MissionIntro: React.FC<MissionIntroProps> = ({
   onStart 
 }) => {
   const artwork = chapterArtwork[mission.number];
+  const [callKey, setCallKey] = useState(0);
 
   return (
     <TerminalLayout>
@@ -50,6 +51,26 @@ export const MissionIntro: React.FC<MissionIntroProps> = ({
             height={941}
             className="mb-4 aspect-[16/9] w-full border border-outline object-cover"
           />
+        )}
+
+        {mission.number === 1 && (
+          <section aria-label="Opening call" className="mb-4 border border-[color:var(--tertiary-container)] bg-surface-container-lowest p-3 text-center">
+            <GlitchText
+              key={callKey}
+              as="h1"
+              text="ROOK... ECHO."
+              color="cyan"
+              className="text-xl md:text-2xl"
+            />
+            <p className="mt-2 font-mono text-xs text-tertiary-container">18:06 / 2015 · CHANNEL OPEN</p>
+            <button
+              type="button"
+              className="mt-2 min-h-11 px-3 text-xs text-on-surface-variant hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)]"
+              onClick={() => setCallKey(key => key + 1)}
+            >
+              Replay call
+            </button>
+          </section>
         )}
 
         <div className="mb-4 border border-outline bg-surface-container-low p-3 sm:p-4">
