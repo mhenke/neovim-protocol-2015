@@ -7,6 +7,11 @@ interface QuitOptions {
   includeHidden?: boolean;
 }
 
+interface VirtualFilesSnapshot {
+  saved: Record<string, string>;
+  buffers: Record<string, string>;
+}
+
 /** Saved virtual files and the unsaved buffers left behind by :e. */
 export class VirtualFiles {
   private readonly saved: Map<string, string>;
@@ -14,6 +19,19 @@ export class VirtualFiles {
 
   constructor(files: Record<string, string>) {
     this.saved = new Map(Object.entries(files));
+  }
+
+  static from(snapshot: VirtualFilesSnapshot): VirtualFiles {
+    const files = new VirtualFiles(snapshot.saved);
+    for (const [name, text] of Object.entries(snapshot.buffers)) files.buffers.set(name, text);
+    return files;
+  }
+
+  snapshot(): VirtualFilesSnapshot {
+    return {
+      saved: Object.fromEntries(this.saved),
+      buffers: Object.fromEntries(this.buffers),
+    };
   }
 
   read(name: string): FileReadResult {

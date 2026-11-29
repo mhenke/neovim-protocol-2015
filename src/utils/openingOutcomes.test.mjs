@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import fc from 'fast-check';
 import { STATIC_LEVELS } from '../data/constants_static.ts';
+import { handoffRegister, previewArchive, previewHandoffRegister, previewPrintQueue } from './openingOutcomes.ts';
 import { checkOpeningEdit } from './openingPermissions.ts';
 
 const draft = id => STATIC_LEVELS[id].initialText.join('\n');
@@ -88,4 +90,28 @@ test('a partial or ambiguous rule blocks submission without clearing unrelated s
   assert.equal(check(3, duplicate).ready, false);
   assert.deepEqual(progress(3, duplicate), [false, true, false]);
   assert.deepEqual(progress(3, draftWithSpools + '\nprimary='), [false, true, false]);
+});
+
+test('previews never throw and always return a well-formed DraftOutcome', () => {
+  fc.assert(fc.property(fc.string({ maxLength: 128 }), text => {
+    for (const preview of [previewPrintQueue, previewHandoffRegister, previewArchive]) {
+      const outcome = preview(text);
+      assert.equal(typeof outcome.ready, 'boolean');
+      assert.equal(typeof outcome.feedback, 'string');
+      assert.ok(Array.isArray(outcome.steps) && outcome.steps.length > 0);
+      for (const step of outcome.steps) {
+        assert.equal(typeof step.description, 'string');
+        assert.equal(typeof step.completed, 'boolean');
+        if (step.keyHint !== undefined) assert.equal(typeof step.keyHint, 'string');
+      }
+      if (outcome.ready) assert.ok(outcome.steps.every(step => step.completed));
+    }
+  }), { seed: 20261135, numRuns: 200 });
+});
+
+test('previewHandoffRegister rejects broken register headings with intact carbon', () => {
+  const broken = handoffRegister.join('\n').replace('# WORKING HANDOFF REGISTER', '# BROKEN');
+  const outcome = previewHandoffRegister(broken);
+  assert.equal(outcome.ready, false);
+  assert.match(outcome.feedback, /register heading/);
 });

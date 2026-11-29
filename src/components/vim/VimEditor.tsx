@@ -16,9 +16,19 @@ import type { DraftOutcome, GuidedEdit, Task, VimMode } from '../../types';
 import { validateTasks } from '../../utils/validateTasks';
 import { checkOpeningEdit } from '../../utils/openingPermissions';
 import {
+  guideHint,
+  initialGuideProgress,
+  missingGuideActions,
+  observeGuideCommands,
+} from '../../utils/guidedActions';
+import { helpTextFor } from '../../utils/helpTopics';
+import {
   getEditorSnapshot,
   getVimModeName,
   isWindowCommand,
+  missingEditFor,
+  newlyCompletedTasks,
+  nextObjectiveFor,
   recordKeystroke,
   recordNormalKey,
   updateGameState,
@@ -27,23 +37,6 @@ import { VirtualFiles } from '../../utils/virtualFiles';
 import { getQuitAction, getSplitAction, getSplitKind, getWindowTarget, HELP_FILE } from '../../utils/windowCommands';
 import { Button } from '../ui/Button';
 import { EditorWindows, MissionObjectives, SignalIntercept } from './EditorPanels';
-
-const HELP_TEXT = [
-  'ECHO’S POCKET NOTEBOOK',
-  '',
-  'NVIM(1) — ROOK’S FIELD COPY // LOCAL MANUAL (READ-ONLY)',
-  '',
-  '  Normal mode: dd removes a line, u undoes the last change.',
-  '  “I asked the porter why he saves the carbons. ‘People come back,’ he said.” — Echo',
-  '  Type :q and press Enter to return to the file.',
-  '',
-  'QUICK REFERENCE (SIMULATOR SUBSET)',
-  '  Normal mode   h j k l move  |  w next word  |  Ctrl-d / Ctrl-u scroll',
-  '  Insert mode   i insert before cursor  |  Esc return to Normal mode',
-  '  Commands      :w write & submit  |  :q close window  |  :e <file> open file',
-  '',
-  'Full Neovim documentation: https://neovim.io/doc/user/',
-].join('\n');
 
 type VimAdapter = NonNullable<ReturnType<typeof getCM>>;
 
@@ -59,6 +52,13 @@ function getPromptLabel(prefix?: string | null): string {
   if (prefix === ':') return 'Vim command';
   if (prefix === '/' || prefix === '?') return 'Vim search';
   return 'Vim prompt';
+}
+
+function cursorToAnchor(text: string, cursor: { x: number; y: number }): number {
+  const lines = text.split('\n');
+  const line = Math.max(0, Math.min(cursor.y, lines.length - 1));
+  const offset = lines.slice(0, line).reduce((total, row) => total + row.length + 1, 0);
+  return Math.min(offset + Math.max(0, Math.min(cursor.x, lines[line].length)), text.length);
 }
 
 function handleDialogEvent(cm: VimAdapter, onNotify: (text: string) => void) {
@@ -94,9 +94,12 @@ const editorTheme = EditorView.theme({
 });
 
 export const VimEditor: React.FC = () => {
-  const { gameState, setGameState, currentLevel, setCurrentLevel } = useGame();
+  const { gameState, setGameState, currentLevel, setCurrentLevel, editorSession, setEditorSession } = useGame();
   const levelRef = useRef(currentLevel);
   levelRef.current = currentLevel;
+  const editorSessionRef = useRef(editorSession);
+  editorSessionRef.current = editorSession;
+  const attemptId = gameState.attemptId;
   const mainMount = useRef<HTMLDivElement>(null);
   const splitMount = useRef<HTMLDivElement>(null);
   const splitView = useRef<EditorView | null>(null);
@@ -114,17 +117,45 @@ export const VimEditor: React.FC = () => {
     if (!level || !mainParent || !splitParent) return;
 
     let pendingWindowCommand = false;
-    let objectives = level.tasks;
-    const keys: string[] = [];
-    const observed = new Set<string>();
-    let lastDocument: EditorState['doc'] | undefined;
-    let outcome: DraftOutcome | undefined;
+    const guideActions = level.config.guideActions ?? [];
+    const guideLabels = new Map(guideActions.map(action => [action.id, action.observed]));
     const initialFiles = {
       [level.config.filename]: level.initialText.join('\n'),
       ...level.files,
     };
-    const files = new VirtualFiles(initialFiles);
+    const saved = editorSessionRef.current;
+    const restored = saved && saved.attemptId === attemptId && saved.levelId === level.id ? saved : null;
+    let objectives = restored?.tasks ?? level.tasks;
+    const keys = restored ? [...restored.keys] : [];
+    const observed = new Set(restored?.observed ?? []);
+    const initialMainName = restored?.mainFile ?? level.config.filename;
+    const initialMainText = restored?.mainText ?? initialFiles[initialMainName] ?? level.initialText.join('\n');
+    let lastDocument = restored ? EditorState.create({ doc: restored.mainText }).doc : undefined;
+    let outcome: DraftOutcome | undefined = restored?.outcome ?? undefined;
+    let currentDraft: DraftOutcome | null = restored?.draft ?? null;
+    let guideProgress = restored
+      ? new Map(guideActions.map(action => [action.id, restored.guideProgress[action.id] ?? 0]))
+      : initialGuideProgress(guideActions);
+    const files = restored ? VirtualFiles.from(restored.files) : new VirtualFiles(initialFiles);
     const names = new WeakMap<EditorView, string>();
+    let publishSession = () => {};
+
+    const publishDraft = () => {
+      if (!outcome) return;
+      currentDraft = {
+        ...outcome,
+        steps: [...guideActions.map(action => ({
+          description: action.description,
+          keyHint: guideHint(action, guideProgress),
+          completed: observed.has(action.id),
+        })), ...outcome.steps],
+      };
+      setDraft(currentDraft);
+    };
+
+    const observationLabel = (value: string) => value === 'insert'
+      ? 'Desk restored in Insert mode'
+      : guideLabels.get(value) ?? value;
 
     const publishMode = (view: EditorView) => {
       if (!names.has(view)) return;
@@ -135,7 +166,11 @@ export const VimEditor: React.FC = () => {
     const sync = (view: EditorView, command?: string) => {
       const name = names.get(view);
       if (name === undefined) return;
-      if (name === HELP_FILE) return publishMode(view);
+      if (name === HELP_FILE) {
+        publishMode(view);
+        publishSession();
+        return;
+      }
       const cm = getCM(view);
       const vimState = cm?.state.vim;
       const mode = getMode(cm);
@@ -143,28 +178,25 @@ export const VimEditor: React.FC = () => {
       const snapshot = getEditorSnapshot(view, vimState?.visualMode ? vimState.sel.head : undefined);
       const tasks = validateTasks(objectives, { ...snapshot, mode, keys, command });
       const draftChanged = !!level.inspectDraft && snapshot.doc !== lastDocument;
-      const requiredEdit = level.config.guidedEdit;
-      const missingEdit = requiredEdit && !observed.has(requiredEdit) ? requiredEdit
-        : requiredEdit === 'r' && !observed.has('insert') ? 'Insert mode' : undefined;
+      const guideUpdate = observeGuideCommands(guideActions, guideProgress, command);
+      guideProgress = guideUpdate.progress;
+      guideUpdate.completed.forEach(id => observed.add(id));
+      if (guideUpdate.changed) publishDraft();
+      const missingEdit = missingEditFor(level.config.guidedEdit, observed);
+      const missingAction = missingGuideActions(guideActions, observed);
       if (level.inspectDraft) {
         if (draftChanged) {
           lastDocument = snapshot.doc;
           outcome = level.inspectDraft(snapshot.doc.toString());
-          setDraft(outcome);
+          publishDraft();
         }
         if (mode === 'INSERT') observed.add('Insert mode');
         if (command) observed.add(command);
-        if (command === ':w' && outcome?.ready && !missingEdit) {
-          setCurrentLevel({ ...level, observed: [...observed].map(edit => edit === 'insert' ? 'Desk restored in Insert mode' : edit) });
+        if (command === ':w' && outcome?.ready && !missingEdit && !missingAction) {
+          setCurrentLevel({ ...level, observed: [...observed].map(observationLabel) });
         }
       }
-      const nextObjective = command !== ':w' ? undefined : outcome
-        ? !outcome.ready
-          ? 'Keep editing the current draft, then write again.'
-          : missingEdit
-            ? `AETHELGARD: demonstrate ${missingEdit} on the designated edit before submitting.`
-            : undefined
-        : tasks.find(task => !task.completed)?.description;
+      const nextObjective = nextObjectiveFor(command, outcome, tasks, missingEdit, missingAction);
       const objectiveAdvanced = tasks !== objectives;
       setGameState(previous => updateGameState(
         previous,
@@ -174,17 +206,19 @@ export const VimEditor: React.FC = () => {
         nextObjective,
         objectiveAdvanced || draftChanged,
       ));
-      if (!objectiveAdvanced) return;
-      const completed = tasks.filter((task, index) => task.completed && !objectives[index].completed);
-      objectives = tasks;
-      setCurrentLevel({ ...level, tasks });
-      const summary = `Step complete: ${completed.map(task => task.description).join(' ')}`;
-      const latestFragment = getLatestLoreFragment(completed);
-      setIntercept(previous => ({
-        id: (previous?.id ?? 0) + 1,
-        text: latestFragment ?? summary,
-        announcement: latestFragment ? `${summary} — ${latestFragment}` : summary,
-      }));
+      if (objectiveAdvanced) {
+        const completed = newlyCompletedTasks(objectives, tasks);
+        objectives = tasks;
+        setCurrentLevel({ ...level, tasks });
+        const summary = `Step complete: ${completed.map(task => task.description).join(' ')}`;
+        const latestFragment = getLatestLoreFragment(completed);
+        setIntercept(previous => ({
+          id: (previous?.id ?? 0) + 1,
+          text: latestFragment ?? summary,
+          announcement: latestFragment ? `${summary} — ${latestFragment}` : summary,
+        }));
+      }
+      publishSession();
     };
 
     const report = (message: string) => setGameState(previous =>
@@ -247,6 +281,7 @@ export const VimEditor: React.FC = () => {
       };
       const view = new EditorView({
         doc: text,
+        selection: { anchor: name === initialMainName ? cursorToAnchor(text, gameState.cursor) : 0 },
         parent,
         extensions: [
           vim({ status: true }),
@@ -344,11 +379,12 @@ export const VimEditor: React.FC = () => {
       return view;
     };
 
-    const main = makeView(mainParent, level.config.filename, initialFiles[level.config.filename]);
+    const main = makeView(mainParent, initialMainName, initialMainText);
 
     const openSplit = (name: string, text: string) => {
       splitView.current = makeView(splitParent, name, text);
       setSplitFile(name);
+      publishSession();
     };
 
     const destroySplit = (view: EditorView) => {
@@ -365,6 +401,25 @@ export const VimEditor: React.FC = () => {
         setSplitFile(null);
         main.focus();
         sync(main, command);
+      });
+    };
+
+    publishSession = () => {
+      const split = splitView.current;
+      setEditorSession({
+        attemptId,
+        levelId: level.id,
+        files: files.snapshot(),
+        mainFile: names.get(main) ?? level.config.filename,
+        mainText: main.state.doc.toString(),
+        splitFile: split ? names.get(split) ?? null : null,
+        splitText: split?.state.doc.toString() ?? null,
+        keys: [...keys],
+        observed: [...observed],
+        guideProgress: Object.fromEntries(guideProgress),
+        draft: currentDraft,
+        outcome: outcome ?? null,
+        tasks: objectives,
       });
     };
 
@@ -437,7 +492,12 @@ export const VimEditor: React.FC = () => {
       if (action === 'focus') return current?.focus();
       if (action === 'reject') return report('ONLY TWO WINDOWS ARE AVAILABLE');
       sync(view, `:help ${topic}`.trim());
-      openSplit(HELP_FILE, HELP_TEXT);
+      openSplit(HELP_FILE, helpTextFor(topic));
+    });
+    onEx('helpc', 'helpc', () => {
+      const help = splitView.current;
+      if (!help || names.get(help) !== HELP_FILE) return report('NO HELP WINDOW TO CLOSE');
+      closeSplit(help, ':helpc');
     });
     onEx('edit', 'e', (view, currentName, name) => {
       if (currentName === HELP_FILE) return report('CLOSE HELP WITH :q FIRST');
@@ -462,8 +522,10 @@ export const VimEditor: React.FC = () => {
       queueMicrotask(() => moveWindowFocus(direction, view));
     });
 
-    setFileName(level.config.filename);
-    setSplitFile(null);
+    setFileName(initialMainName);
+    setSplitFile(restored?.splitFile ?? null);
+    setDraft(currentDraft);
+    if (restored?.splitFile) openSplit(restored.splitFile, restored.splitText ?? '');
     setIntercept(null);
     main.focus();
     sync(main);
@@ -473,7 +535,7 @@ export const VimEditor: React.FC = () => {
       names.delete(main);
       main.destroy();
     };
-  }, [currentLevel?.id, setCurrentLevel, setGameState]);
+  }, [currentLevel?.id, attemptId, setCurrentLevel, setGameState, setEditorSession]);
 
   useEffect(() => {
     if (splitFile !== null) splitView.current?.focus();

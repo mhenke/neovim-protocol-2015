@@ -22,9 +22,9 @@ The game uses 15 static, hand-authored challenges. No AI service or API key is r
 
 ### The Core Loop
 1. **Call Echo.** Your own voice comes back. Beside the switchboard, a stalled printer still has documents waiting.
-2. **Repair.** Remove the failed job from `print.queue` and leave the waiting documents queued. Editing help stays beside the buffer; `:help` opens Echo's local field note and `:q` closes it.
+2. **Repair.** Remove the failed job from `print.queue`, leave the waiting documents queued, then jump to Rook's note with `:help rook`. Plain `:help` opens the main contents; `:helpc` or `:q` closes help.
 3. **Write.** Press `Esc`, type `:w`, then press Enter. The spooler restarts once the queue is safe to print. An early write saves without ending the attempt.
-   Files and progress are held in memory; reloading the page restarts the campaign.
+   Files, tasks, and the current attempt are saved in this browser; refreshing the page resumes the mission. Clear site data to start over.
 
 
 ## Campaign references
@@ -58,7 +58,7 @@ Requires Node.js 22.18 or later.
     ```bash
     npm run dev
     ```
-    Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+    Open [http://localhost:3000/neovim-protocol-2015/](http://localhost:3000/neovim-protocol-2015/) to view it in the browser. The production build uses the same GitHub Pages base path.
 
 ## 🏗️ Tech Stack
 

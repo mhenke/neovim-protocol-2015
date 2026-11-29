@@ -12,6 +12,19 @@ export type VimMode = keyof typeof VimMode;
 
 export type GuidedEdit = 'dd' | 'r' | 'x';
 
+interface GuideActionStep {
+  commands: string[];
+  hint: string;
+}
+
+export interface GuideAction {
+  id: string;
+  description: string;
+  steps: GuideActionStep[];
+  message: string;
+  observed: string;
+}
+
 interface Cursor {
   x: number;
   y: number;
@@ -27,6 +40,7 @@ export interface LevelConfig {
   mechanics: string[];
   targetFile?: string; // For :e command mechanic
   guidedEdit?: GuidedEdit;
+  guideActions?: GuideAction[];
   timeLimit?: number; // Seconds (Episode 2)
   maxKeystrokes?: number; // Count (Episode 3)
 }
@@ -78,6 +92,22 @@ export interface DraftOutcome {
   steps: GuideStep[];
 }
 
+export interface EditorSession {
+  attemptId: number;
+  levelId: number;
+  files: { saved: Record<string, string>; buffers: Record<string, string> };
+  mainFile: string;
+  mainText: string;
+  splitFile: string | null;
+  splitText: string | null;
+  keys: string[];
+  observed: string[];
+  guideProgress: Record<string, number>;
+  draft: DraftOutcome | null;
+  outcome: DraftOutcome | null;
+  tasks: Task[];
+}
+
 export interface StaticLevelContent {
   briefing: string;
   initialText: string[];
@@ -90,6 +120,7 @@ export interface StaticLevelContent {
 }
 
 export interface GameState {
+  attemptId: number;
   currentLevelIndex: number;
   mode: VimMode;
   cursor: Cursor;
@@ -104,5 +135,7 @@ export interface GameContextType {
   setGameState: React.Dispatch<React.SetStateAction<GameState>>;
   currentLevel: Level | null;
   setCurrentLevel: React.Dispatch<React.SetStateAction<Level | null>>;
+  editorSession: EditorSession | null;
+  setEditorSession: React.Dispatch<React.SetStateAction<EditorSession | null>>;
   loadLevel: (index: number, startUntimed?: boolean) => void;
 }

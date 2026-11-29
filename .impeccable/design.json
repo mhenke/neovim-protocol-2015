@@ -261,9 +261,19 @@
     },
     "shadows": [
       {
-        "name": "title-phosphor",
+        "name": "text-glow-primary",
         "value": "0 0 8px rgba(0, 255, 65, 0.6)",
-        "purpose": "Text glow on green display titles; not panel elevation."
+        "purpose": "`.text-glow-primary` text-shadow on green display titles; not panel elevation."
+      },
+      {
+        "name": "text-glow-tertiary",
+        "value": "0 0 8px rgba(70, 241, 255, 0.6)",
+        "purpose": "`.text-glow-tertiary` text-shadow on cyan display titles; not panel elevation."
+      },
+      {
+        "name": "text-glow-error",
+        "value": "0 0 8px rgba(255, 180, 171, 0.6)",
+        "purpose": "`.text-glow-error` text-shadow on error display titles; not panel elevation."
       }
     ],
     "motion": [
@@ -360,7 +370,13 @@
       "Square panels and clear keyboard focus.",
       "Story animation never gates the text or the next action."
     ],
-    "rules": [],
+    "rules": [
+      {
+        "name": "CRT scanline",
+        "body": "`.crt-texture` adds scanlines `rgb(0 0 0 / 14%)` on a 4px pitch and an RGB split `rgb(255 0 0 / 4%)`, `rgb(0 255 0 / 1%)`, `rgb(0 0 255 / 4%)` on a 3px pitch; `pointer-events: none`; contrast is measured with it applied; these values are not part of the component palette.",
+        "section": "elevation"
+      }
+    ],
     "dos": [
       "Do keep Tab access and a visible focus indicator for every action outside the editing buffer.",
       "Do reserve the full transmission frame before typing and allow vertical scrolling on short screens.",

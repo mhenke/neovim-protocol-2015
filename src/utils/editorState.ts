@@ -1,7 +1,7 @@
 import type { EditorView } from '@codemirror/view';
 import type { Text } from '@codemirror/state';
 import type { Pos } from '@replit/codemirror-vim';
-import type { GameState, VimMode } from '../types';
+import type { DraftOutcome, GameState, GuidedEdit, Task, VimMode } from '../types';
 
 interface EditorSnapshot {
   doc: Text;
@@ -69,4 +69,30 @@ export function updateGameState(
   }
   const message = objectiveAdvanced && previous.message.startsWith(INCOMPLETE_WRITE) ? '' : previous.message;
   return { ...previous, cursor, mode, message };
+}
+
+export function missingEditFor(requiredEdit: GuidedEdit | undefined, observed: ReadonlySet<string>): string | undefined {
+  if (!requiredEdit) return undefined;
+  if (!observed.has(requiredEdit)) return requiredEdit;
+  if (requiredEdit === 'r' && !observed.has('insert')) return 'Insert mode';
+  return undefined;
+}
+
+export function nextObjectiveFor(
+  command: string | undefined,
+  outcome: DraftOutcome | undefined,
+  tasks: Task[],
+  missingEdit: string | undefined,
+  missingAction: string | undefined,
+): string | undefined {
+  if (command !== ':w') return undefined;
+  if (!outcome) return tasks.find(task => !task.completed)?.description;
+  if (!outcome.ready) return 'Keep editing the current draft, then write again.';
+  if (missingEdit) return `AETHELGARD: demonstrate ${missingEdit} on the designated edit before submitting.`;
+  if (missingAction) return missingAction;
+  return undefined;
+}
+
+export function newlyCompletedTasks(previous: Task[], next: Task[]): Task[] {
+  return next.filter((task, index) => task.completed && !previous[index].completed);
 }

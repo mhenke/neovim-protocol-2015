@@ -8,6 +8,9 @@ import {
   getEditorSnapshot,
   getVimModeName,
   isWindowCommand,
+  missingEditFor,
+  newlyCompletedTasks,
+  nextObjectiveFor,
   recordKeystroke,
   recordNormalKey,
   updateGameState,
@@ -127,4 +130,37 @@ test('arbitrary keystroke counts enforce only the configured boundary', () => {
       assert.equal(result.message, exceeded ? 'KEYSTROKE LIMIT EXCEEDED' : '');
     },
   ), { seed: 20261133, numRuns: 200 });
+});
+
+test('missingEditFor reports the unmet guided edit', () => {
+  assert.equal(missingEditFor(undefined, new Set()), undefined);
+  assert.equal(missingEditFor('dd', new Set()), 'dd');
+  assert.equal(missingEditFor('dd', new Set(['dd'])), undefined);
+  assert.equal(missingEditFor('r', new Set(['r'])), 'Insert mode');
+  assert.equal(missingEditFor('r', new Set(['r', 'insert'])), undefined);
+  assert.equal(missingEditFor('r', new Set()), 'r');
+});
+
+test('nextObjectiveFor picks the write-time objective', () => {
+  const tasks = [{ type: 'contains', value: 'x', description: 'first', completed: false }];
+  const ready = { ready: true, feedback: '', steps: [] };
+  assert.equal(nextObjectiveFor('x', ready, tasks, undefined, undefined), undefined);
+  assert.equal(nextObjectiveFor(':w', undefined, tasks, undefined, undefined), 'first');
+  assert.equal(nextObjectiveFor(':w', { ready: false, feedback: '', steps: [] }, tasks, undefined, undefined), 'Keep editing the current draft, then write again.');
+  assert.equal(nextObjectiveFor(':w', ready, tasks, 'dd', undefined), 'AETHELGARD: demonstrate dd on the designated edit before submitting.');
+  assert.equal(nextObjectiveFor(':w', ready, tasks, undefined, 'Finish the guided action.'), 'Finish the guided action.');
+  assert.equal(nextObjectiveFor(':w', ready, tasks, 'dd', 'Finish the guided action.'), 'AETHELGARD: demonstrate dd on the designated edit before submitting.');
+  assert.equal(nextObjectiveFor(':w', ready, tasks, undefined, undefined), undefined);
+});
+
+test('newlyCompletedTasks returns only tasks completed since last snapshot', () => {
+  const prev = [{ type: 'contains', value: 'x', description: 'a', completed: false }, { type: 'contains', value: 'y', description: 'b', completed: true }];
+  const next = [{ type: 'contains', value: 'x', description: 'a', completed: true }, { type: 'contains', value: 'y', description: 'b', completed: true }];
+  assert.deepEqual(newlyCompletedTasks(prev, next).map(t => t.description), ['a']);
+  assert.deepEqual(newlyCompletedTasks(next, next), []);
+});
+
+test('getEditorSnapshot without visualHead uses selection head', () => {
+  const state = EditorState.create({ doc: 'hello\nworld', selection: { anchor: 8 } });
+  assert.deepEqual(getEditorSnapshot({ state }).cursor, { x: 2, y: 1 });
 });

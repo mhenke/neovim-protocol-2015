@@ -8,6 +8,7 @@ type LevelLoadResult =
 
 export function createInitialGameState(): GameState {
   return {
+    attemptId: 0,
     currentLevelIndex: 0,
     mode: VimMode.NORMAL,
     cursor: { x: 0, y: 0 },

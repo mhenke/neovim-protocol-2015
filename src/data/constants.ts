@@ -8,8 +8,18 @@ export const CURRICULUM: LevelConfig[] = [
     id: 1, episode: 1, episodeTitle: "THE BREACH",
     filename: "print.queue",
     guidedEdit: 'dd',
+    guideActions: [{
+      id: 'help:rook',
+      description: 'Type :help rook and press Enter to jump to Rook’s field note. Close it with :helpc or :q and Enter.',
+      steps: [
+        { commands: [':help rook'], hint: 'Type :help rook and press Enter.' },
+        { commands: [':helpc', ':q'], hint: 'Type :helpc or :q, then press Enter.' },
+      ],
+      message: 'AETHELGARD: read Rook’s field note with :help rook and close it with :helpc or :q before submitting.',
+      observed: 'Rook’s field note',
+    }],
     objective: "Clear the stalled print queue without losing either document.",
-    newKeys: ['j', 'dd', 'u', ':w', 'Esc', ':help', ':q'],
+    newKeys: ['j', 'dd', 'u', ':w', 'Esc', ':help', ':help rook', ':helpc', ':q'],
     mechanics: ['nav_basic', 'line_manipulation', 'undo_redo', 'file_operations', 'help']
   },
   {

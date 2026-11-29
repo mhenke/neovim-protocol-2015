@@ -19,6 +19,14 @@ test('opening files retains a modified buffer and detects hidden changes', () =>
   assert.deepEqual(files.open({ name: 'main.log', currentName: 'next.log', currentText: 'next' }), success('changed'));
 });
 
+test('a snapshot restores saved files and unsaved buffers', () => {
+  const files = new VirtualFiles(initial);
+  files.open({ name: 'next.log', currentName: 'main.log', currentText: 'changed' });
+  const restored = VirtualFiles.from(files.snapshot());
+  assert.deepEqual(restored.read('main.log'), success('changed'));
+  assert.deepEqual(restored.read('next.log'), success('next'));
+});
+
 test('reopening the active file does not replace its live edits with saved text', () => {
   const files = new VirtualFiles(initial);
   const reopened = files.open({ name: 'main.log', currentName: 'main.log', currentText: 'unsaved' });

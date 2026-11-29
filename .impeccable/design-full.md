@@ -165,13 +165,13 @@ With `prefers-reduced-motion: reduce`, show transmissions immediately, omit the 
 
 Keep transmissions terse and in-world. Use plain sentences for instructions, uppercase for terminal headings and button labels, and verb phrases that name the action, such as **Reveal transmission**.
 
-Use **mission**, **objective**, and **help window** as defined in `GLOSSARY.md`. Preserve the existing `LEVEL` display prefix. Write commands literally (`:help nvim`, `:w`) and name the key that runs them (**Enter**). Error feedback should say what stopped progress and what the player can do next.
+Use **mission**, **objective**, and **help window** as defined in `GLOSSARY.md`. Preserve the existing `LEVEL` display prefix. Write commands literally (`:help rook`, `:w`) and name the key that runs them (**Enter**). Error feedback should say what stopped progress and what the player can do next.
 
 ## Components
 
 - **Buttons** (`src/components/ui/Button.tsx`): Use one green action to move forward and an amber outline for a supporting action. Shared buttons use 12 px vertical and 24 px horizontal padding and work with Enter and Space once focused.
 - **Story panel** (`src/components/ui/StoryPanel.tsx`): Use a single screen heading and a readable paragraph measure. In `src/components/ui/CharacterPortrait.tsx`, use a square crop for an image or a green initial when there is no image.
-- **Briefing** (`src/components/narrative/LevelIntro.tsx`): Lead with the objective and a first action. The first mission starts with `:help nvim`, then Enter. Keep the longer command reference optional and the relevant key hint next to each objective in the editor. Offer untimed play as a secondary action on timed briefings.
+- **Briefing** (`src/components/narrative/LevelIntro.tsx`): Lead with the objective and a first action. The first mission's help task uses `:help rook`, then Enter. Keep the longer command reference optional and the relevant key hint next to each objective in the editor. Offer untimed play as a secondary action on timed briefings.
 - **Objectives, intercept, and feedback** (`src/components/vim/EditorPanels.tsx`, `src/components/screens/PlayingScreen.tsx`): Display `[ ]` or `[x]` and expose the corresponding incomplete or complete state. Highlight the active objective with an amber outline and `ACTIVE OBJECTIVE` label. Show decoded task fragments below the panes, with a separate, persistent polite live region for completion announcements. Keep the keystroke budget in the footer and announce only the low-budget warning, not individual keys, cursor moves, or time ticks.
 - **Vim prompt and gutter** (`src/components/vim/VimEditor.tsx`): Keep the command prefix and input in the active pane. Use sage line numbers in the recessed gutter and green on raised plum for the active line number. Name the focused field for the action it serves (**Vim command**, **Vim search**, or **Vim prompt**). A transient notification does not switch modes or take over the command field.
 

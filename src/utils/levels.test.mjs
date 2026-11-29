@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import fc from 'fast-check';
 import { CURRICULUM } from '../data/constants.ts';
 import { resolveLevelLoad } from './levels.ts';
 
@@ -30,4 +31,16 @@ test('untimed recovery starts a fresh attempt directly in the editor', () => {
 test('the campaign end and an unavailable mission are distinct outcomes', () => {
   assert.equal(resolveLevelLoad(CURRICULUM.length).kind, 'complete');
   assert.equal(resolveLevelLoad(-1).kind, 'unavailable');
+});
+
+test('resolveLevelLoad never throws and returns a well-formed result for any index', () => {
+  fc.assert(fc.property(fc.integer(), fc.boolean(), (index, startUntimed) => {
+    const result = resolveLevelLoad(index, startUntimed);
+    assert.ok(['complete', 'unavailable', 'ready'].includes(result.kind));
+    if (result.kind === 'ready') {
+      assert.ok(result.level.tasks.every(task => task.completed === false));
+      assert.equal(result.state.currentLevelIndex, index);
+      assert.equal(result.state.status, startUntimed ? 'PLAYING' : 'BRIEFING');
+    }
+  }), { seed: 20261136, numRuns: 200 });
 });

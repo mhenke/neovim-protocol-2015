@@ -24,7 +24,7 @@ Yazi Quest separates operation-specific artifact protection (`isProtected` in `s
 
 | Mission | Action evidence | Fictional edit policy | Outcome evidence |
 | --- | --- | --- | --- |
-| 1 · Printer | `dd` removes the failed job line itself. | Paused spool permits line removal for the failed job and protects queued documents. Insert and Visual modes are locked. | Both waiting jobs remain in order; a valid write restarts the spooler. |
+| 1 · Printer | `dd` removes the failed job line itself, and `:help rook` opens Rook’s field note before `:helpc` or `:q` closes help. | Paused spool permits line removal for the failed job and protects queued documents. Insert and Visual modes are locked. Plain `:help` opens the main contents and does not satisfy the task. | Both waiting jobs remain in order; a valid write restarts the spooler. |
 | 2 · Register | `r` changes the operator's `0` to `O`, then a typed Insert-mode edit restores the missing `&` in the desk. | The first repair unlocks Insert mode. The carbon and cancelled booking stay protected even after both actions. | The repaired row matches the carbon. |
 | 3 · Sorter | `x` deletes one extra digit from `primary=441`. | The live primary setting initially allows a single-character deletion; that restriction lifts once demonstrated. | Both paths retain ticket 41 and ordinary tickets still go to discard. |
 

@@ -208,3 +208,20 @@ test('the Final Gate requires Rook’s authorization and an active redirect for 
   assert.equal(validateTasks(missionObjectives(15), missionSnapshot(15, wrongSigner)).at(-1).completed, false);
   assert.ok(validateTasks(missionObjectives(15), missionSnapshot(15, open)).every(item => item.completed));
 });
+
+test('sequence target kind line, requiresNormalMode, out-of-range row, and completed tasks', () => {
+  // line 37: target.kind === 'line'
+  const lineTarget = task('verify_key_sequence', undefined, { expectedKeySequence: ['x'], target: { kind: 'line', text: '// Agent Echo' } });
+  assert.equal(validateTasks([lineTarget], { ...snapshot, keys: ['x'] })[0].completed, true);
+  // line 67: requiresNormalMode + non-NORMAL mode
+  const normalOnly = task('contains', 'Echo', { requiresNormalMode: true });
+  assert.equal(validateTasks([normalOnly], { ...snapshot, mode: 'INSERT' })[0].completed, false);
+  // line 76: row out of range -> empty line
+  const onEcho = task('cursor_on', 'Echo');
+  assert.equal(validateTasks([onEcho], { ...snapshot, cursor: { x: 0, y: 999 } })[0].completed, false);
+  // line 81: already-completed task is skipped
+  const tasks = [task('contains', 'Echo'), { ...task('contains', 'next'), completed: true }, task('contains', 'Echo')];
+  const result = validateTasks(tasks, snapshot);
+  assert.equal(result[1].completed, true);
+  assert.equal(result[2].completed, true);
+});

@@ -13,7 +13,7 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
       'The editor starts in Normal mode, where keys act on the file. Press j to move down to the failed test page, then dd to remove that line. Leave the parcel slip and shift roster queued.',
       'In Normal mode, k moves up and u undoes a change. Try undoing if you remove a document by mistake.',
       'The spool is sealed during recovery. You can inspect it, but only a whole-line removal of the failed job is accepted.',
-      'Type :help and press Enter to read Echo’s field note. Close it with :q and Enter.',
+      'Type :help rook and press Enter to jump to Rook’s field note. Plain :help opens the main contents. Close help with :helpc or :q and Enter.',
     ],
   },
 

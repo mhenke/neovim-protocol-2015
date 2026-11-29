@@ -78,12 +78,7 @@ export function previewHandoffRegister(text: string): DraftOutcome {
   return { ready: true, steps, feedback: 'PORTER: “That matches my copy. Save the register and I can hand over what came back.”' };
 }
 
-export function previewArchive(text: string): DraftOutcome {
-  const steps = [
-    { description: 'Correct the primary spool with x.', keyHint: 'Move onto either 4 in primary=441 and press x to delete the character under the cursor.', completed: false },
-    { description: 'Point the fallback sorter at ticket 41.', keyHint: 'Reuse x on the extra 4 in fallback=441, or fix the value another way.', completed: false },
-    { description: 'Hold ticket 41 and leave ordinary tickets on discard.', keyHint: 'Change the exception to hold:41. You can also remove it and set receipt=hold.', completed: false },
-  ];
+function parseArchiveRules(text: string): { rules: Map<string, string>; invalidRules: Set<string>; error: string | undefined } {
   const rules = new Map<string, string>();
   const invalidRules = new Set<string>();
   let error: string | undefined;
@@ -106,6 +101,16 @@ export function previewArchive(text: string): DraftOutcome {
       error ??= 'Unknown exception. Use hold:41 or discard:41, or remove the exception.';
     }
   }
+  return { rules, invalidRules, error };
+}
+
+export function previewArchive(text: string): DraftOutcome {
+  const steps = [
+    { description: 'Correct the primary spool with x.', keyHint: 'Move onto either 4 in primary=441 and press x to delete the character under the cursor.', completed: false },
+    { description: 'Point the fallback sorter at ticket 41.', keyHint: 'Reuse x on the extra 4 in fallback=441, or fix the value another way.', completed: false },
+    { description: 'Hold ticket 41 and leave ordinary tickets on discard.', keyHint: 'Change the exception to hold:41. You can also remove it and set receipt=hold.', completed: false },
+  ];
+  const { rules, invalidRules, error } = parseArchiveRules(text);
   steps[0].completed = rules.get('primary') === '41' && !invalidRules.has('primary');
   steps[1].completed = rules.get('fallback') === '41' && !invalidRules.has('fallback');
   if (error) return { ready: false, steps, feedback: error };
