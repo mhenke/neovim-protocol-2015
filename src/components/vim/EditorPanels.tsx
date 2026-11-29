@@ -6,7 +6,7 @@ export const MissionObjectives: React.FC<{ level: Level }> = ({ level }) => {
   const activeIndex = tasks.findIndex(task => !task.completed);
   const activeTask = tasks[activeIndex];
   return (
-    <aside aria-label="Mission guidance" tabIndex={0} className="mission-objectives max-h-[28dvh] shrink-0 overflow-auto border border-outline p-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)] sm:p-3 lg:w-80">
+    <aside aria-label="Mission guidance" tabIndex={0} className="mission-objectives max-h-[28dvh] shrink-0 overflow-auto border border-outline p-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)] sm:p-3 lg:w-80 lg:self-start">
       <h2 className="mb-2 font-headline font-bold text-primary-container">{config.objective}</h2>
       {inspectDraft ? (
         <>

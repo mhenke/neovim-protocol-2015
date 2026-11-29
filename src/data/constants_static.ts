@@ -5,12 +5,18 @@ import { fileReceipt, intakeTape, previewArchive, queryRelay, relayTape } from '
 export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
   // --- EPISODE 1: FOUNDATION ---
   1: {
-    briefing: "Echo’s line repeated your words three seconds later. The night porter sent a real reply earlier. Use that reply to reach him.",
-    initialText: ['ASK: ', '', 'ROOK   > Are you there?', 'ECHO   > Are you there?', '[end of playback; switchboard log follows]', '', ...relayTape],
+    briefing: "Echo’s line played your words back three seconds later. The night porter runs Aethelgard’s parcel desk. He sent a real reply earlier. Use that reply to reach him.",
+    initialText: [
+      'RELAY: ', '',
+      ...relayTape,
+      'LEGEND  RELAY = machine address',
+      '        FROM / TO = sender and recipient',
+      '        PLAYBACK = a recording, not a reply',
+    ],
     targetText: [], tasks: [], inspectDraft: queryRelay,
     loreReveal: 'NODE-04 returns ticket 41. Echo circled the intake stamp: “Where does a parcel go after the book says delivered? Keep the carbon, Rook. I want to ask the person who signed.”',
     hints: [
-      'Find the row from PORTER to ROOK. On ASK:, press Shift+A and type the RELAY address from that row.',
+      'PORTER runs Aethelgard’s parcel desk at night. Find his earlier reply to ROOK. On RELAY:, press Shift+A and type that row’s RELAY address.',
       'PLAYBACK repeats your own words. It cannot take a message for the porter.',
       'Press Esc for Normal mode. Use j and k to move down and up. Press gg to return to the first line.',
       'Type :help and press Enter to read Echo’s field note. Close it with :q and Enter.',

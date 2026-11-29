@@ -8,7 +8,7 @@ A write saves the current virtual file. `:w` also asks the game to submit. If th
 
 | Opening encounter | Accept | Reject or distinguish |
 | --- | --- | --- |
-| Callback | One ASK field addressed to the answering relay | A playback address supplies no receipt. Merely moving onto the evidence is not a query. |
+| Callback | One RELAY field addressed to the answering relay | A playback address supplies no receipt. Merely moving onto the evidence is not a query. |
 | Claim | Preserve the carbon copies; give the ticket operator (ECHO), accepted timestamp, and destination on the slip | Collector's name (ROOK), cancelled handoff, rewritten source, missing or duplicate fields. Field order and editing technique are immaterial. |
 | Night sort | Both paths hold ticket 41; ordinary tickets are discarded | A primary-only fix, blanket hold, contradictory duplicate settings. A targeted hold exception and a repaired default can both work. |
 

@@ -136,3 +136,7 @@ Map: src/components/narrative/LevelIntro.tsx
 Map: src/components/vim/EditorPanels.tsx
 Map: src/components/screens/PlayingScreen.tsx
 Full: .impeccable/design-full.md (read a section when you need its detail)
+
+## Effect layers
+
+The shared CRT shell adds two presentation-only gradients in `.crt-texture`: scanlines `rgb(0 0 0 / 14%)` on a 4px pitch and an RGB split `rgb(255 0 0 / 4%)`, `rgb(0 255 0 / 1%)`, `rgb(0 0 255 / 4%)` on a 3px pitch. The overlay sits above content with `pointer-events: none`; contrast is measured with it applied, and these values are not part of the component palette.

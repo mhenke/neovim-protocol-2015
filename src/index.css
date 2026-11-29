@@ -137,6 +137,10 @@ body {
   contain: size;
 }
 
+@media (max-width: 420px) {
+  .mission-workspace .cm-editor { font-size: 0.75rem; }
+}
+
 @media (max-height: 360px) {
   .mission-workspace { padding-block: 4px; }
   .mission-file-title { padding-block: 0; }

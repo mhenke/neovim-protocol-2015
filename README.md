@@ -22,7 +22,7 @@ The game uses 15 static, hand-authored challenges. No AI service or API key is r
 
 ### The Core Loop
 1. **Call Echo.** The switchboard puts Rook straight through to the editor. Listen to what comes back.
-2. **Investigate.** Inspect the traffic and put an address after `ASK:`. Editing help stays beside the buffer; `:help` opens Echo's local field note and `:q` closes it.
+2. **Investigate.** Inspect the traffic and put a relay address after `RELAY:`. Editing help stays beside the buffer; `:help` opens Echo's local field note and `:q` closes it.
 3. **Send.** Press `Esc`, type `:w`, then press Enter. An early write saves without ending the attempt.
    Files and progress are held in memory; reloading the page restarts the campaign.
 

@@ -1,11 +1,11 @@
 import type { DraftOutcome } from '../types';
 
 export const relayTape = [
-  'TIME      RELAY    FROM      TO       MESSAGE',
-  '18:04:09  NODE-04  ROOK      ECHO     ticket 41',
-  '18:04:10  NODE-04  PORTER    ROOK     ticket 41',
-  '18:06:00  NODE-09  ROOK      ECHO     Are you there?',
-  '18:06:03  NODE-09  PLAYBACK  ROOK     Are you there?',
+  'TIME     RELAY   FROM     TO   MESSAGE',
+  '18:04:09 NODE-04 ROOK     ECHO ticket 41',
+  '18:04:10 NODE-04 PORTER   ROOK ticket 41',
+  '18:06:00 NODE-09 ROOK     ECHO Are you there?',
+  '18:06:03 NODE-09 PLAYBACK ROOK Are you there?',
 ];
 export const intakeTape = [
   'TIME      TICKET  OPERATOR  DESK     STATUS',
@@ -14,12 +14,12 @@ export const intakeTape = [
 ];
 
 export function queryRelay(text: string): DraftOutcome {
-  const requests = text.split('\n').filter(line => /^ASK\s*:/i.test(line));
-  if (requests.length !== 1) return { ready: false, feedback: 'The switchboard takes one ASK: address at a time.' };
+  const requests = text.split('\n').filter(line => /^RELAY\s*:/i.test(line));
+  if (requests.length !== 1) return { ready: false, feedback: 'The switchboard takes one RELAY address at a time.' };
   const node = requests[0].split(':').slice(1).join(':').trim().toUpperCase();
   if (!node) return { ready: false, feedback: 'ECHO > Are you there? Same words. Same breath. Three seconds late.' };
   if (node === 'NODE-04') return { ready: true, feedback: 'Return channel found. Write to collect the waiting ticket.' };
-  return { ready: false, feedback: node === 'NODE-09' ? 'Playback spool. It can repeat your voice, but it cannot take a message.' : 'No return channel selected. Put one relay address after ASK:.' };
+  return { ready: false, feedback: node === 'NODE-09' ? 'Playback spool. It can repeat your voice, but it cannot take a message.' : 'No return channel selected. Put one relay address after RELAY:.' };
 }
 
 export function fileReceipt(text: string): DraftOutcome {
