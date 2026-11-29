@@ -27,6 +27,7 @@ Client-only single-page game. React selects the campaign screen and manages timi
 | `src/components/screens/` | Campaign screens and their actions. |
 | `src/components/vim/` | CodeMirror integration and mission panels. |
 | `src/components/{layout,narrative,ui}/` | Terminal layout, story views, and shared UI primitives. |
+| `src/hooks/` | React hooks for viewport/input gating and CRT effects. |
 | `src/contexts/`, `src/types/` | Campaign state and domain contracts. |
 | `src/data/` | Mission sequence (`constants.ts`) and static mission content (`constants_static.ts`). |
 | `src/utils/` | Mission loading, objective validation, virtual file and window policy, and colocated tests. |
