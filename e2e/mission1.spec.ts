@@ -95,6 +95,18 @@ test.describe('Mission 1 happy paths', () => {
     await expect(page.getByRole('region', { name: 'Case file' })).toContainText('MISSION 1');
   });
 
+  test('case file opens from the editor without leaving the attempt', async ({ page }) => {
+    await reachMission1Editor(page);
+    await page.getByRole('button', { name: 'Case file' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Case file' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('MISSION 1 / 15');
+    await expect(dialog).toContainText('No evidence recovered yet.');
+    await page.getByRole('button', { name: /Close/i }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('.cm-editor')).toBeVisible();
+  });
+
   test('closing help with :helpc instead of :q also passes', async ({ page }) => {
     await reachMission1Editor(page);
     await readRookNote(page, ':helpc');

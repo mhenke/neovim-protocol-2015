@@ -1,5 +1,6 @@
 import React from 'react';
 import { useGame } from '../../contexts/GameContext';
+import { CURRICULUM } from '../../data/constants';
 import { statusMetrics } from '../../utils/statusMetrics';
 
 interface StatusBarProps {
@@ -7,8 +8,11 @@ interface StatusBarProps {
 }
 
 export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
-  const { gameState, currentMission } = useGame();
+  const { gameState, currentMission, caseFile } = useGame();
   const status = statusMetrics(gameState, currentMission?.config.maxKeystrokes);
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  const missionId = currentMission?.config.id ?? 0;
+  const chapter = currentMission?.config.chapter ?? 0;
 
   return (
     <div className={`flex shrink-0 flex-wrap items-center justify-between gap-x-3 bg-surface-container-lowest px-3 py-1 font-mono text-xs ${className}`}>
@@ -32,15 +36,66 @@ export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
         )}
         <div role="status" className="sr-only">{status.timeAnnouncement}</div>
       </div>
-      <div className="hidden flex-wrap items-center gap-x-3 sm:flex">
-        <div className="text-on-surface">
+      <div className="flex flex-wrap items-center gap-x-3">
+        <div className="text-on-surface" aria-label="Campaign progress">
+          MISSION {missionId} / {CURRICULUM.length} · CHAPTER {chapter}
+        </div>
+        <button
+          type="button"
+          className="min-h-11 px-2 text-on-surface-variant hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)]"
+          onClick={() => dialog.current?.showModal()}
+        >
+          Case file
+        </button>
+        <div className="hidden sm:block text-on-surface">
           STATUS: {status.statusLabel}
         </div>
-        <div className="flex items-center">
-          <div className="w-2 h-2 bg-primary-container rounded-full mr-1"></div>
-          <span className="text-xs font-label">NET</span>
-        </div>
       </div>
+      <dialog
+        ref={dialog}
+        aria-label="Case file"
+        className="m-auto w-[calc(100%-2rem)] max-w-2xl border border-outline bg-surface-container-low p-4 text-on-surface backdrop:bg-surface backdrop:opacity-80"
+      >
+        <h2 className="font-headline font-bold text-primary-container">ROOK / CASE FILE</h2>
+        <p className="mt-1 font-mono text-xs text-tertiary-container">
+          MISSION {missionId} / {CURRICULUM.length} · CHAPTER {chapter}
+        </p>
+        <div className="mt-3 max-h-[50dvh] overflow-y-auto" role="region" aria-label="Recovered evidence">
+          {caseFile.length === 0 ? (
+            <p className="text-on-surface-variant">No evidence recovered yet.</p>
+          ) : (
+            <ol className="space-y-2">
+              {caseFile.map(entry => (
+                <li key={entry.missionId} className="border border-outline p-2">
+                  <span className="font-mono text-primary-container">MISSION {entry.missionId}</span>
+                  <p>{entry.objective}</p>
+                  {entry.evidence.length > 0 && (
+                    <p className="text-sm text-tertiary-container">{entry.evidence.join(' · ')}</p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+        {currentMission && currentMission.config.newKeys.length > 0 && (
+          <section className="mt-3 border-t border-outline pt-2" aria-label="Learned skills">
+            <h3 className="font-label text-xs text-secondary">Learned skills</h3>
+            <p className="font-mono text-xs text-on-surface-variant">{currentMission.config.newKeys.join(' · ')}</p>
+          </section>
+        )}
+        <p className="mt-3 text-xs text-on-surface-variant">
+          Mission replay is available in the debrief after submission.
+        </p>
+        <div className="mt-3 flex justify-end">
+          <button
+            type="button"
+            className="min-h-11 px-3 border border-outline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)]"
+            onClick={() => dialog.current?.close()}
+          >
+            Close (Esc)
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 };
