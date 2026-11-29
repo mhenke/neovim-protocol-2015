@@ -32,8 +32,20 @@ Feedback about what a working edit would do if used. A ready **Draft Preview** d
 _Avoid_: Submission, success
 
 **Task**:
-A required action in a **Mission** that explicitly asks for the action itself. A suggested editing technique is not a **Task**.
+A meaningful step toward a **Mission Objective**. A **Task** can track an outcome or assess a specific action; its **Command Hint** is guidance.
 _Avoid_: Objective, subtask
+
+**Outcome Task**:
+A **Task** complete while its condition holds, regardless of how the player achieved it. Undoing a repair can reopen it.
+
+**Action Task**:
+A **Task** that assesses whether the player performed a specific action. For example, opening a continuation demonstrates access to a second **Virtual File**, regardless of which line the cursor lands on.
+
+**Mission Progress**:
+The count of completed **Tasks** in the current **Mission Attempt**. It can decrease if an **Outcome Task** reopens and does not confirm a **Mission Submission** or measure command mastery.
+
+**Command Hint**:
+An explanation or example of a Neovim technique that can help with a **Task**. Following a **Command Hint** does not by itself complete the task.
 
 **Mission Submission**:
 The successful action that confirms a **Mission Outcome** and ends the **Mission Attempt**. A save that leaves the objective unmet is not a **Mission Submission**.

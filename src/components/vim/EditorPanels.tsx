@@ -1,23 +1,66 @@
-import React from 'react';
-import type { Level } from '../../types';
+import React, { useEffect, useRef } from 'react';
+import type { DraftOutcome, Level } from '../../types';
 
-export const MissionObjectives: React.FC<{ level: Level }> = ({ level }) => {
-  const { config, hints, inspectDraft, tasks } = level;
+export const MissionObjectives: React.FC<{ level: Level; draft: DraftOutcome | null }> = ({ level, draft }) => {
+  const { config, hints, tasks } = level;
+  const panel = useRef<HTMLElement>(null);
+  const currentGuideStep = useRef<HTMLLIElement>(null);
+  const guide = draft && [...draft.steps, {
+    description: 'Save the repaired file.',
+    keyHint: 'Press Esc for Normal mode, type :w, then press Enter.',
+    completed: false,
+  }];
+  const guideIndex = guide?.findIndex(step => !step.completed);
+  const completedSteps = guide?.filter(step => step.completed).length ?? 0;
+  useEffect(() => {
+    const container = panel.current;
+    const current = currentGuideStep.current;
+    if (!container || !current) return;
+    const visible = container.getBoundingClientRect();
+    const step = current.getBoundingClientRect();
+    if (step.top < visible.top) container.scrollTop += step.top - visible.top;
+    else if (step.bottom > visible.bottom) container.scrollTop += step.bottom - visible.bottom;
+  }, [guideIndex]);
+
   const activeIndex = tasks.findIndex(task => !task.completed);
   const activeTask = tasks[activeIndex];
   return (
-    <aside aria-label="Mission guidance" tabIndex={0} className="mission-objectives max-h-[28dvh] shrink-0 overflow-auto border border-outline p-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)] sm:p-3 lg:w-80 lg:self-start">
+    <aside ref={panel} aria-label="Mission guidance" tabIndex={0} className={`mission-objectives ${guide ? 'max-h-[36dvh]' : 'max-h-[28dvh]'} shrink-0 overflow-auto border border-outline p-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)] sm:p-3 lg:w-80 lg:self-start`}>
       <h2 className="mb-2 font-headline font-bold text-primary-container">{config.objective}</h2>
-      {inspectDraft ? (
+      {guide ? (
         <>
-          <p>{hints[0]}</p>
-          <p className="mt-1 text-xs text-on-surface-variant">When ready, press Esc, then <kbd className="font-mono">:w</kbd> and Enter.</p>
-          <details className="mt-1">
-            <summary className="min-h-11 cursor-pointer py-3 text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)]">Editing help</summary>
+          <div className="mb-2">
+            <p className="mb-1 flex justify-between gap-2 text-xs text-on-surface-variant">
+              <span>Mission progress</span>
+              <span>{completedSteps} of {guide.length}</span>
+            </p>
+            <progress aria-label="Mission progress" value={completedSteps} max={guide.length} className="block h-1.5 w-full appearance-none [&::-webkit-progress-bar]:bg-surface-container-high [&::-webkit-progress-value]:bg-primary-container [&::-moz-progress-bar]:bg-primary-container" />
+          </div>
+          <ol aria-label="Mission tasks" className="space-y-1">
+            {guide.map((step, index) => {
+              const current = index === guideIndex;
+              return (
+                <li
+                  key={step.description}
+                  ref={current ? currentGuideStep : undefined}
+                  aria-current={current ? 'step' : undefined}
+                  className={current ? 'border border-primary-container bg-surface-container-high px-2 py-1.5' : 'px-2 py-0.5 text-on-surface-variant'}
+                >
+                  {current && <p className="font-label text-xs text-primary-container">Current task</p>}
+                  {step.completed
+                    ? <><span className="sr-only">Complete: </span><s>{step.description}</s></>
+                    : <p className={current ? 'font-semibold' : undefined}>{step.description}</p>}
+                  {current && step.keyHint && <p className="mt-1 text-xs">{step.keyHint}</p>}
+                </li>
+              );
+            })}
+          </ol>
+          <section className="mt-2 border-t border-outline pt-2" aria-label="Command reference">
+            <h3 className="mb-1 text-xs font-semibold text-secondary">Command reference</h3>
             {hints.slice(1).map(hint => <p className="mb-2" key={hint}>{hint}</p>)}
-          </details>
+          </section>
         </>
-      ) : (
+      ) : !level.inspectDraft && (
         <>
           <div className={`border bg-surface-container-high p-2 ${activeTask ? 'border-[color:var(--secondary-container)] text-on-surface' : 'border-[color:var(--primary-container)] text-primary-container'}`}>
             {activeTask ? (

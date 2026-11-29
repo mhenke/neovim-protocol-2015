@@ -27,6 +27,9 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
   onNext,
   onReplay
 }) => {
+  const artwork = level.number === 2
+    ? new URL('../../../docs/neovim-protocol-artwork/webp/missions/mission-02-missing-parcel.webp', import.meta.url).href
+    : undefined;
 
   return (
     <TerminalLayout>
@@ -41,7 +44,17 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
           <p className="text-on-surface">Filed: <code className="font-mono [overflow-wrap:anywhere]">{level.title}</code></p>
         </div>
 
-        <section aria-label="Recovered transmission" className="mb-5 border border-outline bg-surface-container-low p-3 text-on-surface">
+        {artwork && (
+          <img
+            src={artwork}
+            alt=""
+            width={1672}
+            height={941}
+            className="mb-4 hidden h-28 w-full border border-outline object-cover [@media(min-height:600px)]:block sm:h-40"
+          />
+        )}
+
+        <section aria-label="Mission outcome" className="mb-5 border border-outline bg-surface-container-low p-3 text-on-surface">
           {loreReveal}
         </section>
 

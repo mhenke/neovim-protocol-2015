@@ -33,7 +33,7 @@ The table describes proposed continuity where the [mission review](LEVEL.md) cal
 
 Use the supplied [chapter banners and mission stills](neovim-protocol-artwork/README.md). The chapter WebPs appear on the existing briefings for Missions 1, 6, and 11: warm paper and green terminals, amber surveillance corridors, then violet server racks. The images establish the setting; text carries every clue. Keep images out of the editing workspace and keyboard order. No full-screen interstitial, animated reveal, or new continue button.
 
-For later implementation, use these mission stills selectively on the existing narrative screens:
+Use these mission stills selectively on the existing narrative screens. The porter still is now on Mission 2’s debrief; the other placements are proposals:
 
 | Still | Placement or review decision |
 | --- | --- |

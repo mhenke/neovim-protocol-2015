@@ -12,8 +12,9 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { EditorState } from '@codemirror/state';
 import { getCM, Vim, vim } from '@replit/codemirror-vim';
 import { useGame } from '../../contexts/GameContext';
-import type { DraftOutcome, Task, VimMode } from '../../types';
+import type { DraftOutcome, GuidedEdit, Task, VimMode } from '../../types';
 import { validateTasks } from '../../utils/validateTasks';
+import { checkOpeningEdit } from '../../utils/openingPermissions';
 import {
   getEditorSnapshot,
   getVimModeName,
@@ -142,6 +143,9 @@ export const VimEditor: React.FC = () => {
       const snapshot = getEditorSnapshot(view, vimState?.visualMode ? vimState.sel.head : undefined);
       const tasks = validateTasks(objectives, { ...snapshot, mode, keys, command });
       const draftChanged = !!level.inspectDraft && snapshot.doc !== lastDocument;
+      const requiredEdit = level.config.guidedEdit;
+      const missingEdit = requiredEdit && !observed.has(requiredEdit) ? requiredEdit
+        : requiredEdit === 'r' && !observed.has('insert') ? 'Insert mode' : undefined;
       if (level.inspectDraft) {
         if (draftChanged) {
           lastDocument = snapshot.doc;
@@ -150,10 +154,16 @@ export const VimEditor: React.FC = () => {
         }
         if (mode === 'INSERT') observed.add('Insert mode');
         if (command) observed.add(command);
-        if (command === ':w' && outcome?.ready) setCurrentLevel({ ...level, observed: [...observed] });
+        if (command === ':w' && outcome?.ready && !missingEdit) {
+          setCurrentLevel({ ...level, observed: [...observed].map(edit => edit === 'insert' ? 'Desk restored in Insert mode' : edit) });
+        }
       }
       const nextObjective = command !== ':w' ? undefined : outcome
-        ? (outcome.ready ? undefined : 'Keep editing the current draft, then write again.')
+        ? !outcome.ready
+          ? 'Keep editing the current draft, then write again.'
+          : missingEdit
+            ? `AETHELGARD: demonstrate ${missingEdit} on the designated edit before submitting.`
+            : undefined
         : tasks.find(task => !task.completed)?.description;
       const objectiveAdvanced = tasks !== objectives;
       setGameState(previous => updateGameState(
@@ -220,6 +230,12 @@ export const VimEditor: React.FC = () => {
 
     const makeView = (parent: HTMLElement, name: string, text: string) => {
       const readOnly = name === HELP_FILE;
+      const technique = !readOnly && name === level.config.filename ? level.config.guidedEdit : undefined;
+      let cm: VimAdapter | null = null;
+      let previousEdit: NonNullable<VimAdapter['state']['vim']>['lastEditInputState'];
+      let inputKey: string | undefined;
+      let normalMode = false;
+      let proof: { doc: EditorState['doc']; edit: GuidedEdit | 'insert' } | undefined;
       let syncScheduled = false;
       const scheduleSync = (view: EditorView) => {
         if (syncScheduled) return;
@@ -249,8 +265,42 @@ export const VimEditor: React.FC = () => {
             'aria-label': readOnly ? 'Neovim help' : 'Vim editor',
             ...(readOnly ? { tabindex: '0' } : {}),
           }),
+          ...(technique ? [EditorState.changeFilter.of(transaction => {
+            const before = transaction.startState.doc;
+            const after = transaction.newDoc;
+            if (!transaction.docChanged || before.eq(after) || transaction.isUserEvent('undo') || transaction.isUserEvent('redo')) return true;
+
+            // Vim records the operation before dispatching its edit. A fresh edit record
+            // inside that operation distinguishes execution from a keypress or browser edit.
+            const vimState = cm?.state.vim;
+            const edit = vimState?.lastEditInputState;
+            const action = vimState?.lastEditActionCommand;
+            let executed: GuidedEdit | 'insert' | undefined;
+            if (technique === 'r' && vimState?.insertMode && !cm?.state.overwrite && transaction.isUserEvent('input.type')) {
+              executed = 'insert';
+            } else if (cm?.curOp?.isVimOp && normalMode && edit && edit !== previousEdit) {
+              if (technique === 'r' && action && action.action === 'replace') executed = 'r';
+              if (edit.operator === 'delete') {
+                if (technique === 'dd' && inputKey === 'd' && edit.motion === 'expandToLine') executed = 'dd';
+                if (technique === 'x' && inputKey === 'x' && edit.motion === 'moveByCharacters') executed = 'x';
+              }
+            }
+            const permission = checkOpeningEdit(technique, before.toString(), after.toString(), executed, observed);
+            if (permission.kind === 'deny') {
+              queueMicrotask(() => report(permission.message));
+              return false;
+            }
+            if (permission.kind === 'demonstrated') proof = { doc: after, edit: permission.edit };
+            return true;
+          })] : []),
           EditorView.updateListener.of(update => {
             if (level.inspectDraft && update.docChanged) {
+              const demonstrated = proof?.doc.eq(update.state.doc) ? proof.edit : undefined;
+              if (demonstrated) observed.add(demonstrated);
+              proof = undefined;
+              if (demonstrated === 'r') report('AETHELGARD RECORDS: Insert mode authorized. Restore the desk.');
+              else if (technique) setGameState(previous => previous.message.startsWith('AETHELGARD')
+                ? { ...previous, message: '' } : previous);
               for (const tx of update.transactions) {
                 if (tx.isUserEvent('undo')) observed.add('Undo');
                 if (tx.isUserEvent('redo')) observed.add('Redo');
@@ -261,14 +311,35 @@ export const VimEditor: React.FC = () => {
         ],
       });
       names.set(view, name);
-      const cm = getCM(view);
+      cm = getCM(view);
+      if (technique) cm?.on('inputEvent', (event: { key?: string }) => {
+        const vimState = cm?.state.vim;
+        previousEdit = vimState?.lastEditInputState;
+        inputKey = event.key;
+        normalMode = !!vimState && !vimState.insertMode && !vimState.visualMode && !cm?.state.dialog;
+      });
       cm?.on('dialog', () => {
         handleDialogEvent(cm, text =>
           setNotification(previous => ({ id: (previous?.id ?? 0) + 1, text })),
         );
         publishMode(view);
       });
-      cm?.on('vim-mode-change', () => scheduleSync(view));
+      const adapter = cm;
+      adapter?.on('vim-mode-change', ({ mode }: { mode: string }) => {
+        const insertLocked = technique === 'dd' || (technique === 'r' && !observed.has('r'));
+        const message = (mode === 'insert' || mode === 'replace') && insertLocked
+          ? technique === 'dd'
+            ? 'AETHELGARD SPOOL: text insertion is locked. Use dd in Normal mode to remove the failed job.'
+            : 'AETHELGARD RECORDS: Insert mode unlocks after the operator correction. Use r on the zero.'
+          : technique && mode === 'visual'
+            ? 'AETHELGARD: Visual mode is not authorized at this station. Continue in Normal mode.'
+            : undefined;
+        if (message) queueMicrotask(() => {
+          Vim.handleKey(adapter, '<Esc>', 'user');
+          report(message);
+        });
+        scheduleSync(view);
+      });
       view.dom.addEventListener('keydown', event => handleKey(event, view, scheduleSync), true);
       return view;
     };
@@ -415,7 +486,7 @@ export const VimEditor: React.FC = () => {
       <div role="status" className="sr-only">
         {notification && <span key={notification.id}>{notification.text}</span>}
       </div>
-      <MissionObjectives level={currentLevel} />
+      <MissionObjectives level={currentLevel} draft={draft} />
       <div className="mission-buffer-stack flex min-w-0 flex-col gap-2">
         <EditorWindows
           fileName={fileName}

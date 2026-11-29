@@ -24,6 +24,10 @@ Before approving a mission, explain why Rook opens the file, what needs inspecti
 
 Keep the mission goal visible in the briefing and beside the editor. Show the next action without giving away a clue. Use the debrief to show what changed and give Rook a reason to follow the next lead.
 
+Give each mission roughly three to five meaningful tasks. Show progress, highlight the current task without moving editor focus, and cross out completed tasks automatically. A step can make a real repair easier to understand; it cannot turn a particular motion, a deliberate mistake, or an acknowledgment into a gate. At submission, verify the actual outcome independently.
+
+Teach according to what is new to the player. **Foundation** walks through basic commands. **Efficiency** shows why a new technique saves work in a real file and offers a place to practice it; familiar commands can move to optional help. **Mastery** asks players to choose and combine tools. The final release is a cumulative challenge with no new commands. See the [learning progression](LEARNING_DESIGN.md#foundation--efficiency--mastery).
+
 ## Make the work worth doing
 
 Operational authenticity is the floor. Each mission must also change what Rook can do, what Rook believes, or what Rook owes someone. If its only reward is the next broken file, revise the handoff. Alternate pressure with quiet encounters; a conversation or a read-only discovery can be the right follow-up to a close call.

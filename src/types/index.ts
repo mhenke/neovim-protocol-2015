@@ -10,6 +10,8 @@ export const VimMode = {
 
 export type VimMode = keyof typeof VimMode;
 
+export type GuidedEdit = 'dd' | 'r' | 'x';
+
 interface Cursor {
   x: number;
   y: number;
@@ -24,6 +26,7 @@ export interface LevelConfig {
   newKeys: string[];
   mechanics: string[];
   targetFile?: string; // For :e command mechanic
+  guidedEdit?: GuidedEdit;
   timeLimit?: number; // Seconds (Episode 2)
   maxKeystrokes?: number; // Count (Episode 3)
 }
@@ -63,9 +66,16 @@ export interface Level extends Omit<StaticLevelContent, 'tasks'> {
   observed?: string[];
 }
 
+interface GuideStep {
+  description: string;
+  keyHint?: string;
+  completed: boolean;
+}
+
 export interface DraftOutcome {
   ready: boolean;
   feedback: string;
+  steps: GuideStep[];
 }
 
 export interface StaticLevelContent {

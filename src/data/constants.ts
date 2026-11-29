@@ -7,23 +7,26 @@ export const CURRICULUM: LevelConfig[] = [
   {
     id: 1, episode: 1, episodeTitle: "THE BREACH",
     filename: "print.queue",
+    guidedEdit: 'dd',
     objective: "Clear the stalled print queue without losing either document.",
-    newKeys: ['j', 'dd', 'u', ':w', 'i', 'Esc', ':help', ':q'],
-    mechanics: ['nav_basic', 'line_manipulation', 'undo_redo', 'file_operations', 'insert_mode', 'help']
+    newKeys: ['j', 'dd', 'u', ':w', 'Esc', ':help', ':q'],
+    mechanics: ['nav_basic', 'line_manipulation', 'undo_redo', 'file_operations', 'help']
   },
   {
     id: 2, episode: 1, episodeTitle: "THE BREACH",
-    filename: "session.log",
-    objective: "Claim Echo’s parcel using ticket 41.",
-    newKeys: ['r', 'i', 'a', 'A', 'Esc'],
+    filename: "handoff.register",
+    guidedEdit: 'r',
+    objective: "Repair ticket 41 in the porter’s handoff register.",
+    newKeys: ['r', 'i', 'a', 'Esc'],
     mechanics: ['insert_mode', 'editing']
   },
   {
     id: 3, episode: 1, episodeTitle: "THE BREACH",
     filename: "watchdog_daemon.ini",
+    guidedEdit: 'x',
     objective: "Keep ticket 41’s receipt out of both disposal trays.",
-    newKeys: ['x', 'dd', 'u', 'Ctrl-r', '.', 'cw'],
-    mechanics: ['line_manipulation', 'undo_redo', 'editing']
+    newKeys: ['x', 'Ctrl-r', '.', 'cw'],
+    mechanics: ['line_manipulation', 'undo_redo', 'editing', 'repeat']
   },
   {
     id: 4, episode: 1, episodeTitle: "THE BREACH",

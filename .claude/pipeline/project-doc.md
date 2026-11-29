@@ -1,5 +1,5 @@
 # Project Documentation
-> Updated: 2026-11-29T18:06:40Z | Mode: DELTA (native tools)
+> Updated: 2026-11-29T18:23:29Z | Mode: DELTA (native tools)
 
 ## Tech Stack
 
@@ -32,7 +32,7 @@ Client-only single-page game. React selects the campaign screen and manages timi
 | `src/utils/` | Mission loading, objective validation, virtual file and window policy, and colocated tests. |
 | `src/services/` | Static narrative lookup. |
 | `docs/`, `resources/` | Curriculum and narrative design, official Neovim reference copies, and provenance. |
-| `docs/neovim-protocol-artwork/` | Supplied chapter banners and mission stills. The app bundles the three chapter WebPs used by `LevelIntro.tsx`. |
+| `docs/neovim-protocol-artwork/` | Supplied chapter banners and mission stills. The app bundles the three chapter WebPs used by `LevelIntro.tsx` and the porter still used by `LevelComplete.tsx`. |
 | `dist/`, `graphify-out/` | Ignored build output and local code graph. |
 
 ## Code Style Conventions
@@ -43,13 +43,13 @@ Components are PascalCase `.tsx` files. Utilities are camelCase `.ts` files, gen
 
 `App.tsx` maps campaign status to screens. It starts loading `PlayingScreen` and CodeMirror after the player leaves the landing screen; the playing route shows a loading state or a reload action if the editor chunk fails to load.
 
-`GameContext.tsx` applies transitions and ticks the countdown during timed play. `utils/levels.ts` resets each attempt. The landing action opens Mission 1's briefing. Chapter openings use the existing briefing with a static banner for Missions 1, 6, and 11; there's no separate artwork screen. `VimEditor.tsx` connects editor events to validation, virtual files, and window policy. The opening trio shows field notes and draft feedback; `EditorPanels.tsx` supplies windows and the later lessons' checklist and intercept. `StatusBar.tsx` shows the active limit.
+`GameContext.tsx` applies transitions and ticks the countdown during timed play. `utils/levels.ts` resets each attempt. The landing action opens Mission 1's briefing. `LevelIntro.tsx` keeps the Command Reference visible and adds a static banner for Missions 1, 6, and 11. `VimEditor.tsx` connects editor events to validation, virtual files, and window policy. `EditorPanels.tsx` shows live checklist progress and active hints in Missions 1–3, alongside draft feedback, without taking editor focus. Later missions retain their current checklist and intercept. `StatusBar.tsx` shows the active limit.
 
 ## Data Architecture
 
 `src/data/constants.ts` orders 15 missions in three Chapters and sets filenames and limits. `constants_static.ts` supplies content, hints and the completion evidence for each mission. Attempts own their edits, counters and progress.
 
-Missions 1–3 evaluate the current document with `openingOutcomes.ts` as it changes. Mission 1 starts with a stalled print queue; deleting or commenting out the failed job works if the parcel slip and shift roster remain queued in order. A valid `:w` submits; an early write still saves the virtual file. Their debrief separates observed actions from commands to review. Missions 4–15 retain the sequential task model in `validateTasks.ts`; completed checks remain recorded. [The campaign review](../../docs/LEVEL.md) proposes revisions to Missions 2–15 and distinguishes them from the playable version. Proposed read-only missions would confirm discoveries without a dummy write; the current app still completes on `:w`.
+Missions 1–3 evaluate the current document with `openingOutcomes.ts` as it changes. `DraftOutcome` reports readiness, feedback, and checklist steps. Undo can reopen a step. `openingPermissions.ts` checks artifact changes; `VimEditor.tsx` applies the early mode gates and records demonstrated edits only after the accepted change. A valid `:w` requires the current outcome and the assessed edits, not a checklist count. The debrief separates observed actions from commands to review. Missions 4–15 retain the sequential task model in `validateTasks.ts`; completed checks remain recorded. [The campaign review](../../docs/LEVEL.md) distinguishes the playable version from proposed changes. Proposed read-only missions would confirm discoveries without a dummy write; the current app still completes on `:w`.
 
 Missions 6–9 offer untimed play in the briefing and after a timeout. Either retry option starts with the same mission's original files, unchecked objectives, and reset counters; the untimed recovery opens the editor directly. Untimed play keeps the same objectives and progression. Missions 11–15 cap keystrokes; Tab and Shift+Tab do not spend that budget. Reloading the browser returns to the start of the campaign.
 
@@ -66,7 +66,7 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 ## Test Coverage
 
 - Overall line coverage: not measured.
-- `node:test` examples and fast-check properties cover print-queue, claim and sorting outcomes, ordered tasks, split commands, attempt transitions, early writes, mission limits, window routing, and virtual-file operations.
+- `node:test` examples and fast-check properties cover print-queue, handoff-register and sorting outcomes and their draft progress, ordered tasks, split commands, attempt transitions, early writes, mission limits, window routing, and virtual-file operations.
 - `npm test` has no browser suite. Editor chunk loading, keyboard focus, and rendered layout require browser verification.
 
 ## Entry Points
@@ -77,15 +77,14 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 ## Changed Files
 
-Delta against `50e2f86`, including the working tree and supplied artwork:
+Delta against `c78978b`, including the working tree:
 
-- Guidance: `README.md`, `GLOSSARY.md`, and `docs/{GAMEPLAY_DESIGN,LEARNING_DESIGN,LEVEL,NARRATIVE_DESIGN,STORY_ARC,TASK_VALIDATION}.md`.
-- Presentation: `src/components/narrative/LevelIntro.tsx`, `src/components/vim/VimEditor.tsx`, and the chapter WebPs under `docs/neovim-protocol-artwork/`.
-- Content and evidence: `src/data/{constants,constants_static}.ts` and `src/utils/openingOutcomes.{ts,test.mjs}`.
-- Local tooling: `.gitignore` covers environment files, Playwright output and local Claude settings.
+- Guidance: `AGENTS.md`, `README.md`, `GLOSSARY.md`, and `docs/{GAMEPLAY_DESIGN,LEARNING_DESIGN,LEVEL,NARRATIVE_DESIGN,STORY_ARC,TASK_VALIDATION}.md`.
+- Presentation: `src/components/narrative/{LevelIntro,LevelComplete}.tsx`, `src/components/vim/{EditorPanels,VimEditor}.tsx`, and the artwork set under `docs/neovim-protocol-artwork/`.
+- Content and evidence: `src/data/{constants,constants_static}.ts`, `src/types/index.ts`, and `src/utils/{openingOutcomes.ts,openingOutcomes.test.mjs,openingPermissions.ts}`.
 
-No new framework, architectural directory, dependency swap, or authentication pattern. `AGENTS.md` remains unchanged. Mission stills, the artwork archive, and local review screenshots are not application inputs.
+No new framework, architectural directory, dependency swap, or authentication pattern. The artwork archive and local review screenshots are not application inputs.
 
 ## Last Scanned
 
-2026-11-29T18:06:40Z
+2026-11-29T18:23:29Z

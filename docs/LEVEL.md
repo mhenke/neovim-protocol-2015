@@ -1,8 +1,10 @@
 # Mission design and campaign review
 
-This is the encounter map, with spoilers. Each entry distinguishes the playable mission from the proposed design. **KEEP** preserves the central action and consequence. **REFINE** preserves the operational problem and fixes how the player solves it or sees the result. **REDESIGN** replaces a required action that lacks an operational purpose. Proposed changes to Missions 2–15 are review decisions, not shipped behavior.
+This is the encounter map, with spoilers. Each entry distinguishes the playable mission from the proposed design. **KEEP** preserves the central action and consequence. **REFINE** preserves the operational problem and fixes how the player solves it or sees the result. **REDESIGN** replaces a required action that lacks an operational purpose. Mission 2's redesign is playable; proposed changes to Missions 3–15 are review decisions.
 
 The campaign keeps Rook, Echo, 2015, three Chapters, 15 Missions, and the existing Neovim simulator. Design starts with [operational authenticity](GAMEPLAY_DESIGN.md#operational-authenticity-principle); teaching and validation follow in [learning design](LEARNING_DESIGN.md) and [technical validation](TASK_VALIDATION.md).
+
+Missions 1–3 now show the Foundation walkthrough. Extend the visible task format alongside the later redesigns: guide new basic commands in The Breach, demonstrate efficiency techniques at first use in The Trace, then give short outcome checks in The Core. Mission 15 combines prior skills without introducing a new command.
 
 ## Chapter 1 · The Breach
 
@@ -11,24 +13,26 @@ The campaign keeps Rook, Echo, 2015, three Chapters, 15 Missions, and the existi
 ### 1 · The stalled printer — KEEP
 
 - **Artifact and reason:** The spooler opens `print.queue` after Rook's own voice comes back on Echo's line. A parcel slip from that line is trapped behind a missing test page.
-- **Work and skills:** Remove the failed job while preserving the queued documents. Guide Normal mode, `j`, `dd`, and `:w`; offer `u` and commenting with `i` / `Esc`.
+- **Work and skills:** Remove the failed job with `dd` in Normal mode. Aethelgard locks Insert mode and seals the remaining queue during recovery. Guide `j` and `:w`; offer `u` for recovery.
+- **Checklist:** Remove the failed job, verify the two waiting jobs, and save. The removal step teaches how to find the line; moving onto it alone does not count as a repair.
 - **Consequence and lead:** An unchanged queue stays stalled; dropping the real jobs prevents restart. A valid save produces the shift roster and ticket 41, naming Echo as operator. The printed slip gives Rook a reason to visit the porter.
 - **Dramatic beat:** A call fails to reach anyone. A noisy, ordinary printer gives Rook the first tangible lead instead.
 - **Verdict:** The spooler uses the edited artifact directly. This is the benchmark for the rest of the campaign.
-- **Benchmark check:** A keyboard playthrough from the title verified the early write, wrong deletion, undo after a valid preview, both repair methods, replay reset, help focus, and the printed slip's handoff to Mission 2. A first-time player playtest is still needed to assess whether the lead creates curiosity.
+- **Benchmark check:** Play from the title, verify rejected edits, undo after a valid preview, replay reset, help focus, and the printed slip's handoff to Mission 2. A first-time player playtest is still needed to assess whether the lead creates curiosity.
 
 ### 2 · The missing parcel — REDESIGN
 
-- **Playable:** `session.log` combines the porter's intake tape with a claim form. Rook retypes the operator, time, and desk before the porter hands over the lid. The only real edit is correcting a smudged name on a form that mostly duplicates existing records.
-- **Proposed work and skills:** The porter has an unclaimed lid and two records that no longer agree. Inspect the intact carbon, then correct the damaged row in the working handoff register. Keep the cancelled booking and unrelated records. Teach `r` on the smudge, then use familiar Insert mode for the rest of the repair.
+- **Playable work and skills:** The porter has an unclaimed item and two records that no longer agree. In `handoff.register`, use `r` on the operator’s smudged name. That unlocks Insert mode to restore the desk’s missing `&`. The carbon and cancelled booking are protected.
+- **Checklist:** Restore the operator, restore the desk, preserve the carbon and register, then save.
 - **Consequence and lead:** The corrected register matches the porter’s inventory to ticket 41. He can hand over the lid and a carbon copy; the disposal tag in the lid sends Rook to the sorter. A changed original or mismatched row leaves the lid unclaimed.
 - **Dramatic beat:** The carbon says *delivered*. The porter sets an empty lid on the counter: “That's all they brought back.” He admits Echo asked him to keep the carbon. The discrepancy turns a delivery into an investigation.
-- **Verdict:** Keep the porter and the lid. Replace answer transcription with reconciliation of the record the porter uses.
+- **Verdict:** The redesign replaces the former claim form with reconciliation of the register the porter actually files.
 
 ### 3 · The night sort — KEEP
 
 - **Artifact and reason:** `watchdog_daemon.ini` controls the two sorting paths that could destroy the receipt tagged inside the lid.
-- **Work and skills:** Repair the spool numbers and the disposition rules. Use deletion, repeat, undo or a word change. Let the player choose between a targeted exception and a safe default.
+- **Work and skills:** Use `x` for the primary spool’s restricted spot repair. The fallback and disposition rules accept any valid edit. Let the player choose between a targeted exception and a safe default.
+- **Checklist:** Fix the primary spool, fix the fallback spool, verify the hold and discard policy, then save.
 - **Consequence and lead:** The preview distinguishes the primary and fallback paths. On a safe write both paths retain ticket 41 while ordinary tickets still go to discard. The saved receipt contains a sealed attachment.
 - **Dramatic beat:** The first path looks safe until the fallback sends the receipt to disposal. On the valid write it lands in the keep tray. That near miss gives way to the surprise of an attachment the porter never saw.
 - **Verdict:** The conditions are observable and there is more than one working edit. Keep the rule-based problem and check that the preview matches the submitted outcome.
@@ -88,7 +92,7 @@ The campaign keeps Rook, Echo, 2015, three Chapters, 15 Missions, and the existi
 ### 10 · The damage report — REFINE
 
 - **Playable:** `report.txt` has three identical errors, a separator, and “Final report needed.” Required travel to the separator and paragraph boundary yields no clue. The debrief supplies a lift address the file never contained.
-- **Proposed work and skills:** Put intact route records in the report beside a bad repeated block. Rook repairs a working copy so the route viewer can read it. Counts and paragraph motions help isolate the damaged block; other edits are valid if they preserve the real records.
+- **Proposed work and skills:** Put intact route records in the report beside a bad repeated block. Rook repairs a working copy so the route viewer can read it. A counted delete handles one contiguous run; targeted substitution can repair a recurring damaged delimiter across intact route records. Teach the efficiency gain on a real portion of the report and let the player choose how to finish.
 - **Consequence and lead:** The viewer shows the freight-lift entry that was already present. Deleting intact rows loses the route. The lift result carries directly into Core intake.
 - **Dramatic beat:** The report puts the transfer at the underground lift, contradicting its completed delivery status. The car arrives empty. Its recorder plays the porter’s recollection of being asked for a cable. Go down to learn what the cable carried.
 - **Verdict:** Keep report repair; give the report real contents, a reader, and a causal handoff.
@@ -132,7 +136,7 @@ The campaign keeps Rook, Echo, 2015, three Chapters, 15 Missions, and the existi
 ### 15 · The final release — REDESIGN
 
 - **Playable:** `FINAL_GATE.lock` asks for status, key, signature and redirect placeholders, with the key already printed in the same file. The release receipt is a strong payoff to a final task that mostly batches answer fields.
-- **Proposed work and skills:** An interrupted release left a stale attempt queued ahead of the corrected one and the corrected record missing its return leg. Remove the stale attempt and restore the verified return leg from the route ledger. Keep the scoped authorization, selective memory handoff, and other intakes intact. Use whichever already-taught motions, copying, or text edits fit.
+- **Proposed work and skills:** An interrupted release left a stale attempt queued ahead of the corrected one and the corrected record missing its return leg. Compare the transaction with the signed authorization and route ledger across buffers, remove the stale attempt, restore the verified leg, and submit the scoped release. Preserve the selective memory handoff and other intakes. This is the cumulative challenge: the player chooses from previously taught skills, with no new commands.
 - **Consequence and lead:** Distinguish a stale attempt, an authorization failure, and an unavailable route. A valid submission produces the release receipt and opens the return channel. Echo hears the carbon Rook kept.
 - **Dramatic beat:** The stale attempt can still go first and return the release to the old path. The repaired write produces a receipt, then the return light comes on. The paper crackles. Echo recognizes it before saying Rook’s name, giving Rook an answer no system status could supply.
 - **Verdict:** Preserve Rook's responsibility for the release and the final exchange. Replace unlocking by transcription with a transaction whose outcome depends on the work of the Chapter.

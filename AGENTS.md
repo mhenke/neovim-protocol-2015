@@ -13,7 +13,8 @@ Keep the 15-mission campaign deterministic, client-only, and playable by keyboar
 
 1. **Gameplay:** Before changing an objective, required action, outcome, or Chapter transition, read [gameplay design](docs/GAMEPLAY_DESIGN.md). Define what Rook needs, which artifact Rook uses, what changes visibly, and why that result matters before choosing a command to teach.
 2. **Continuity:** Check the affected entry in the [mission map](docs/LEVEL.md). Distinguish playable behavior from proposals. Update the briefing, starting files, and debrief together when their facts change; check that the next Mission uses the lead Rook earned.
-3. **Learning and validation:** Map changed skills with [learning design](docs/LEARNING_DESIGN.md). For changed completion rules, use [technical validation](docs/TASK_VALIDATION.md). Accept equivalent solutions; require a specific action only when the Mission explicitly assesses it. Record observed technique separately from the Mission Outcome.
+3. **Learning:** Use the [learning progression](docs/LEARNING_DESIGN.md#foundation--efficiency--mastery) when changing a checklist or introducing a command. Explain new techniques on first use and leave familiar techniques as reminders. Mission 15 uses previously taught skills.
+4. **Validation:** Use [technical validation](docs/TASK_VALIDATION.md) when changing task evidence or submission. Accept equivalent solutions to Outcome Tasks; require a specific action only for an Action Task. Verify the Mission Outcome independently of checklist progress.
 
 ## Change the simulator or presentation
 
@@ -27,7 +28,7 @@ Keep the 15-mission campaign deterministic, client-only, and playable by keyboar
 ## Check and publish
 
 - **Application changes:** Run the affected `node:test` files. Use `npm test` for curriculum-wide changes. Run `npx tsc --noEmit` and `npm run build`. Add a focused regression test for new edge cases. Use `package.json` for the supported Node version.
-- **Editor or screen changes:** Play the changed flow with real keyboard input. Check relevant cases: `:w` before and after objective completion, read-only help and focus, dirty quit, split routing, retries, and Chapter boundaries. For a redesigned Mission, also try a plausible wrong solution and an alternative valid one.
+- **Editor or screen changes:** Play the changed flow with real keyboard input. Check relevant cases: `:w` before and after objective completion, undo that reopens an Outcome Task, read-only help and focus, dirty quit, split routing, retries, and Chapter boundaries. For a redesigned Mission, also try a plausible wrong solution and an alternative valid one.
 - **Source changes:** Refresh the local graph with `npm run graphify:update`.
 - **Structural changes:** Run Knip and Fallow. Report retained findings without suppressing them.
 - **Deployment:** Read [README.md](README.md) for the Pages workflow and preview snapshot.

@@ -1,31 +1,31 @@
 import type { StaticLevelContent } from '../types';
 
-import { fileReceipt, intakeTape, previewArchive, previewPrintQueue, printQueue } from '../utils/openingOutcomes.ts';
+import { handoffRegister, previewArchive, previewHandoffRegister, previewPrintQueue, printQueue } from '../utils/openingOutcomes.ts';
 
 export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
   // --- EPISODE 1: FOUNDATION ---
   1: {
-    briefing: '“Are you there?” Three seconds later, you hear it in your own voice. Beside the switchboard, the desk printer flashes STALLED. There’s a parcel slip queued from Echo’s line, stuck behind a missing test page. The spooler has paused and opened its queue for repair. Save the repaired queue to restart the printer.',
+    briefing: '“Are you there?” Three seconds later, you hear it in your own voice. Beside the switchboard, the desk printer flashes STALLED. A missing test page blocks a parcel slip from Echo’s line. The paused spooler allows removal of the failed job only. Save the repaired queue to restart it.',
     initialText: printQueue,
     targetText: [], tasks: [], inspectDraft: previewPrintQueue,
     loreReveal: 'The printer starts up. Out come the parcel slip and the shift roster. The slip reads: TICKET 41 / OPERATOR: ECHO / ACCEPTED. Take it to the night porter and ask who signed for the parcel.',
     hints: [
       'The editor starts in Normal mode, where keys act on the file. Press j to move down to the failed test page, then dd to remove that line. Leave the parcel slip and shift roster queued.',
       'In Normal mode, k moves up and u undoes a change. Try undoing if you remove a document by mistake.',
-      'You can also comment out a job. From the start of its line, press i for Insert mode, type #, then press Esc to return to Normal mode.',
+      'The spool is sealed during recovery. You can inspect it, but only a whole-line removal of the failed job is accepted.',
       'Type :help and press Enter to read Echo’s field note. Close it with :q and Enter.',
     ],
   },
 
   2: {
-    briefing: 'You bring the printed slip for ticket 41 to the night porter. He can check the handoff if your claim matches his record. You’re the collector. OPERATOR is the name on the ticket.',
-    initialText: [...intakeTape, '--- CLAIM SLIP ---', 'OPERATOR: ECH0', 'DESK: ', 'AT: '],
-    targetText: [], tasks: [], inspectDraft: fileReceipt,
-    loreReveal: 'PORTER / CLAIM 41: “They took the parcel upstairs. Left me the lid.” Inside the lid is an archive tag. Its disposal box is already ticked.',
+    briefing: 'You bring ticket 41 to the night porter. “Book says delivered,” he says. “Something came back, but I can’t sign it out against this.” He shows you a damaged row in his working register and slides the intact carbon under the window.',
+    initialText: handoffRegister,
+    targetText: [], tasks: [], inspectDraft: previewHandoffRegister,
+    loreReveal: 'The porter files the repaired register and sets an empty lid on the counter. “That’s all they brought back. Echo asked me to keep the carbon. Here. Take it.” Inside the lid, a tag puts ticket 41’s receipt in tonight’s disposal run.',
     hints: [
-      'Fill OPERATOR, DESK, and AT from ticket 41’s ACCEPTED row. Change the claim slip only.',
-      'On the zero in ECH0, press r, then Shift+O. On DESK: and AT:, press Shift+A to add each value, then Esc.',
-      'Fill the fields in any order. If you edit the tape by mistake, press u in Normal mode to undo.',
+      'Leave the carbon and the cancelled booking intact. In the working register, move to the zero in ECH0. Press r, then Shift+O to replace that character. Compare the rest of ticket 41’s row with the carbon.',
+      'r replaces the character under the cursor and stays in Normal mode. That correction unlocks Insert mode. Press i to insert before the cursor, a to append after it, and Esc to return to Normal mode.',
+      'Use j and k to move between rows and h and l to move within a row. Press u in Normal mode to undo a mistake.',
     ],
   },
 
@@ -36,8 +36,8 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
     loreReveal: 'Both sorters spare ticket 41’s receipt. It carries a sealed attachment with two key slots, one marked ECHO and one left for you.',
     hints: [
       'Set primary and fallback to 41. Check that the preview shows hold on both paths and discard for ordinary tickets.',
-      'Use x to remove a doubled digit and . to repeat the edit on the next spool. Press u to undo or Ctrl-r to redo.',
-      'The exception overrides receipt. Use cw to change a setting such as discard, then press Esc. Use dd to remove the exception line if you no longer need it.',
+      'The primary spool allows a single-character deletion first. Use x to remove a doubled digit. Press u to undo or Ctrl-r to redo a repair.',
+      'The exception overrides receipt. Either change the exception or remove it and set receipt=hold. As an optional shortcut, cw changes a word and enters Insert mode.',
     ],
   },
 
