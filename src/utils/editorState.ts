@@ -16,7 +16,7 @@ interface VimState {
 
 type KeyEvent = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey'>;
 
-const INCOMPLETE_WRITE = 'File written; mission not submitted.';
+const INCOMPLETE_WRITE = 'Draft saved.';
 
 export function isWindowCommand(event: KeyEvent, insert: boolean, dialog: boolean): boolean {
   return !insert && !dialog && event.ctrlKey && event.key.toLowerCase() === 'w';
@@ -65,7 +65,7 @@ export function updateGameState(
   if (command === ':w') {
     return nextObjective === undefined
       ? { ...previous, cursor, mode, status: 'SUCCESS', message: '' }
-      : { ...previous, cursor, mode, message: `${INCOMPLETE_WRITE} Next: ${nextObjective}` };
+      : { ...previous, cursor, mode, message: `${INCOMPLETE_WRITE} ${nextObjective}` };
   }
   const message = objectiveAdvanced && previous.message.startsWith(INCOMPLETE_WRITE) ? '' : previous.message;
   return { ...previous, cursor, mode, message };

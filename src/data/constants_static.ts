@@ -11,20 +11,21 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
     loreReveal: 'NODE-04 returns ticket 41. On the back, in Echo’s handwriting: “One parcel. Keep the carbon.” Someone at intake signed for it.',
     hints: [
       'Normal mode moves the cursor. On ASK:, press A to type an address, Esc to stop typing, then :w and Enter to send.',
+      'A real reply comes FROM the porter TO GHOST. PLAYBACK is only a recording. Copy the RELAY name from the real reply.',
       'In Normal mode h/j/k/l move, w moves by a word, and Ctrl-d / Ctrl-u scroll. gg returns to the first line.',
       'Type :help and press Enter for Echo’s field note about the board. Close it with :q and Enter.',
     ],
   },
 
   2: {
-    briefing: 'Ticket 41 brings up two carbon copies. The night porter stamped one and crossed out the other. Fix the claim slip for the parcel Echo actually handed over. Leave the tape intact.',
-    initialText: [...intakeTape, '--- CLAIM SLIP ---', 'OPERATOR: ECH0', 'DESK: '],
+    briefing: 'Use the ACCEPTED ticket 41, not the cancelled Records booking. Fix the operator name, then copy its R&D desk and 18:04:52 time onto the claim slip. Leave the source tape intact.',
+    initialText: [...intakeTape, '--- CLAIM SLIP ---', 'OPERATOR: ECH0', 'DESK: ', 'AT: '],
     targetText: [], tasks: [], inspectDraft: fileReceipt,
     loreReveal: 'PORTER / CLAIM 41: “They took the parcel upstairs. Left me the lid.” Inside the lid is an archive tag. Its disposal box is already ticked.',
     hints: [
-      'Start with the smudged operator: move onto the zero in ECH0 and type rO. Use the stamped ticket to finish the slip.',
-      'r replaces one character. A appends to a line. O opens a line above; use it to add AT: and the recorded time anywhere on the slip.',
-      'Press Esc after typing. Write with :w and Enter to claim the receipt.',
+      'Use the ACCEPTED ticket 41: its desk is R&D and its time is 18:04:52. The CANCELLED ticket 14 is a different booking.',
+      'Move onto the zero in ECH0 and type rO. Use A to append R&D after DESK: and 18:04:52 after AT:.',
+      'Press Esc after typing. Write with :w and Enter to claim the receipt. You may fill the three fields in any order.',
     ],
   },
 
@@ -41,26 +42,24 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
   },
 
   4: {
-    briefing: "The attachment under Echo’s archive tag has two key slots. Complete the relay configuration with the keys from the vault.",
+    briefing: "Copy primary_key under [auth] and secondary_key under [secondary_auth]. Then copy ECHO after relay:. Keep the vault lines intact; the relay needs all three copies.",
     initialText: [
-      "// key_vault.txt",
+      "// VAULT — copy, do not cut",
       "primary_key: 8c6f-a1e4-b3d8-2a9f",
       "secondary_key: aaaa-bbbb-cccc-dddd",
-      "// target_config.cfg",
-      "auth_key: [PASTE HERE]",
-      "external_key: ext_key_from_clipboard",
-      "system_key: [PASTE HERE]",
-      "secondary_auth: [PASTE FROM REGISTER]",
+      "// RELAY CONFIG",
+      "[secondary_auth]",
+      "[auth]",
       "signal: ECHO",
       "relay: "
     ],
     targetText: [],
-    loreReveal: "LOG_04: 'Keys swapped. The system sees my signature as valid.' - Echo",
+    loreReveal: "LOG_04: 'Both keys are in place. The relay recognizes Echo’s signature.' - Echo",
     hints: [
-      "`yy` yanks the current line into the unnamed register.",
-      "`p` puts a yanked line below the cursor; `P` puts it above.",
-      "`u` undoes the last change if a key lands in the wrong place.",
-      "`v` starts a characterwise selection; move to its end and press `y` to yank it."
+      "Move to primary_key and press yy. Move to [auth] and press p to put its copy below.",
+      "Move to secondary_key and press yy. Move to [auth] and press P: its copy lands above, under [secondary_auth].",
+      "For relay, move to the E in ECHO, press v, then e and y to select and yank the word. Put it after relay: with p.",
+      "u undoes a misplaced copy. Write with :w after all three copies are in place."
     ],
     tasks: [
       {
@@ -68,16 +67,16 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
         type: "verify_key_sequence", expectedKeySequence: ["y", "y"], target: { kind: "cursor", value: "primary_key: 8c6f-a1e4-b3d8-2a9f" }, loreFragment: "LOG_04A: 'Got the primary key.'", keyHint: "yy"
       },
       {
-        description: "Put the primary key below the `auth_key` field.",
-        type: "contains", value: "auth_key: [PASTE HERE]\nprimary_key: 8c6f-a1e4-b3d8-2a9f", loreFragment: "LOG_04B: 'Slotting it in.'", keyHint: "p"
+        description: "Put the primary key below `[auth]` with `p`.",
+        type: "contains", value: "[auth]\nprimary_key: 8c6f-a1e4-b3d8-2a9f", loreFragment: "LOG_04B: 'Primary key in place.'", keyHint: "p"
       },
       {
         description: "Yank the `secondary_key` line with `yy`.",
         type: "verify_key_sequence", expectedKeySequence: ["y", "y"], target: { kind: "cursor", value: "secondary_key: aaaa-bbbb-cccc-dddd" }, loreFragment: "LOG_04C: 'Got the secondary key.'", keyHint: "yy"
       },
       {
-        description: "Put the secondary key above the `secondary_auth` field.",
-        type: "contains", value: "secondary_key: aaaa-bbbb-cccc-dddd\nsecondary_auth", loreFragment: "LOG_04D: 'Using the stored key now.'", keyHint: "P"
+        description: "Put the secondary key above `[auth]`, under `[secondary_auth]`, with `P`.",
+        type: "contains", value: "[secondary_auth]\nsecondary_key: aaaa-bbbb-cccc-dddd\n[auth]", loreFragment: "LOG_04D: 'Secondary key in place.'", keyHint: "P"
       },
       {
         description: "Start a Visual selection on `ECHO` in the signal line with `v`.",
@@ -118,15 +117,15 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
   },
   // --- EPISODE 2: EFFICIENCY ---
   6: {
-    briefing: "The second manifest leads to an R&D door that logs every visitor. Deny the watcher’s access before following Echo’s transfer inside.",
-    initialText: ["// firewall.json", "{\"policy\": \"allow\", \"ports\": [80], \"desc\": \"<temporary>\"}", "delete_me and_space"],
+    briefing: "Block Watcher: change policy from allow to deny. Then clear the two temporary marker words with diw and daw, leaving the JSON structure intact.",
+    initialText: ["// firewall.json", "{\"policy\": \"allow\", \"ports\": [80], \"desc\": \"<temporary>\", \"marker\": \"delete_me and_space\"}"],
     targetText: [],
-    loreReveal: "LOG_06: 'The firewall config is a web of lies. I've rewoven it.' - Echo",
-    hints: ["`ci\"` changes inside double quotes.", "`diw` deletes inner word.", "`daw` deletes a word (with space)."],
+    loreReveal: "LOG_06: 'Watcher’s policy is denied and the temporary marker is clean. The transfer route is open.' - Echo",
+    hints: ["On allow, use ci\" then type deny and Esc.", "On delete_me, use diw to delete the inner word.", "On and_space, use daw to delete the word and its adjacent space. The marker can remain empty."],
     tasks: [
-      { description: "Change the policy to 'deny'.", type: "contains", value: '"deny"', loreFragment: "LOG_06A: 'Flipping the policy bit.'", keyHint: "ci\"" },
-      { description: "Delete the word 'delete_me' using 'diw'.", type: "missing", value: "delete_me", loreFragment: "LOG_06B: 'Inner word deletion.'", keyHint: "diw" },
-      { description: "Delete the word 'and_space' and the space before it using 'daw'.", type: "missing", value: "and_space", loreFragment: "LOG_06C: 'Word and space deletion.'", keyHint: "daw" },
+      { description: "Change `\"policy\": \"allow\"` to `\"policy\": \"deny\"`.", type: "contains", value: '"policy": "deny"', loreFragment: "LOG_06A: 'Watcher denied.'", keyHint: "ci\"" },
+      { description: "Delete `delete_me` from the marker using `diw`.", type: "missing", value: "delete_me", loreFragment: "LOG_06B: 'Inner word deletion.'", keyHint: "diw" },
+      { description: "Delete `and_space` and its adjacent space using `daw`.", type: "missing", value: "and_space", loreFragment: "LOG_06C: 'Temporary marker cleared.'", keyHint: "daw" },
     ]
   },
   7: {
@@ -136,49 +135,49 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
     loreReveal: "LOG_07: 'The error codes are a map. Each one a step closer.' - Echo",
     hints: ["`/` searches forward.", "`n`/`N` for next/previous match.", "`*`/`#` searches for the word under the cursor.", "`:nohl` clears search highlighting.", "`zz` centers the screen."],
     tasks: [
-      { description: "Search for the error code '0xDEADBEEF'.", type: "cursor_on", value: "0xDEADBEEF", loreFragment: "LOG_07A: 'There. A signature.'", keyHint: "/" },
-      { description: "Center the screen on the error code using 'zz'.", type: "run_command", value: "zz", loreFragment: "LOG_07B: 'Need to see the context.'", keyHint: "zz" },
+      { description: "Find `0xDEADBEEF` (try `/0xDEADBEEF` and Enter).", type: "cursor_on", value: "0xDEADBEEF", loreFragment: "LOG_07A: 'There. A signature.'", keyHint: "/0xDEADBEEF" },
+      { description: "Center the error line on screen with `zz` while the cursor is still on the code.", type: "verify_key_sequence", expectedKeySequence: ["z", "z"], target: { kind: "cursor", value: "0xDEADBEEF" }, loreFragment: "LOG_07B: 'Need to see the context.'", keyHint: "zz" },
       { description: "Move to the word 'ERROR' on the next line and search for all occurrences using `*`.", type: "verify_key_sequence", expectedKeySequence: ["*"], target: { kind: "cursor", value: "ERROR" }, loreFragment: "LOG_07C: 'This pattern is repeating.'", keyHint: "*" }
     ]
   },
   8: {
-    briefing: "Reformat corrupted code and use visual modes to comment out multiple lines of hostile code at once.",
+    briefing: "Indent all three hostile routines with one Visual Line selection. Then comment out the first with 0i// and repeat that insertion on the other two with j0. — none may remain active.",
     initialText: ["// security_daemon.js", "exec_purge();", "exec_alert();", "exec_lockdown();"],
     targetText: ["// security_daemon.js", "//   exec_purge();", "//   exec_alert();", "//   exec_lockdown();"],
     loreReveal: "LOG_08: 'I've declawed their watchdog. It can only bark now.' - Echo",
-    hints: ["`v` (visual), `V` (visual-line), `Ctrl-v` (visual-block).", `In visual modes, '>' indents.`, `In visual block mode, 'I' inserts at the start of every selected line.`],
+    hints: ["On line 2, press V then 2j to select all three routines. Press > to indent them together.", "On the first indented routine, press 0i// then Space and Esc.", "Press j0. to repeat the comment insertion on the next line, then j0. once more."],
     tasks: [
       { description: "Select lines 2-4 in visual-line mode using 'V'.", type: "run_command", value: "V", loreFragment: "LOG_08A: 'Isolating the hostile routines.'", keyHint: "V" },
-      { description: "Indent the selected lines using '>'", type: "contains", value: "  exec_purge()", loreFragment: "LOG_08B: 'Shifting the code block.'", keyHint: ">" },
-      { description: "Select the same lines in visual-block mode and insert '// ' to comment them out.", type: "contains", value: "//   exec_purge()", loreFragment: "LOG_08C: 'Neutralized.'", keyHint: "Ctrl-v, I" }
+      { description: "Indent all three selected routines using `>`.", type: "contains", value: ["  exec_purge();", "  exec_alert();", "  exec_lockdown();"], loreFragment: "LOG_08B: 'Shifting the code block.'", keyHint: ">" },
+      { description: "Comment out all three routines; none may remain active.", type: "contains", value: ["//   exec_purge();", "//   exec_alert();", "//   exec_lockdown();"], loreFragment: "LOG_08C: 'Neutralized.'", keyHint: "0i// Esc, then j0. twice" }
     ]
   },
   9: {
-    briefing: "Data streams are dense. Master precise, single-line jumps to edit function calls with surgical accuracy.",
+    briefing: "Change 'raw' to 'processed'. Then jump to the closing parenthesis and use % to inspect its match; leave the priority unchanged.",
     initialText: ["process(data, 'raw', {priority: 1});"],
-    targetText: ["process(data, 'processed', {priority: 9});"],
+    targetText: ["process(data, 'processed', {priority: 1});"],
     loreReveal: "LOG_09: 'The function calls bend to my will.' - Echo",
     hints: ["`f<char>` jumps to char.", "`t<char>` jumps *to* char.", "`;`/`,` repeats last f/t jump.", "`%` jumps to a matching bracket."],
     tasks: [
       { description: "Jump to the 'r' in 'raw' and change the word to 'processed'.", type: "contains", value: "'processed'", loreFragment: "LOG_09A: 'Marking the data as clean.'", keyHint: "f' l cw" },
-      { description: "Jump to the closing ')' and use '%' to find its match.", type: "cursor_on", value: "(", loreFragment: "LOG_09B: 'Checking the function scope.'", keyHint: "f)%" }
+      { description: "Jump to the closing ')' and use '%' to find its match.", type: "verify_key_sequence", expectedKeySequence: ["%"], target: { kind: "cursor", value: "(" }, loreFragment: "LOG_09B: 'Checking the function scope.'", keyHint: "f)%" }
     ]
   },
   10: {
-    briefing: "The mainframe deploys repetitive countermeasures. Use counts and paragraph jumps to automate fixes.",
+    briefing: "Clear all three ERROR lines with one counted deletion. Use 5j to reach the separator and paragraph motions to inspect the report before deleting them.",
     initialText: ["// report.txt", "ERROR: Corrupt", "ERROR: Corrupt", "ERROR: Corrupt", "", "---", "", "Final report needed."],
     targetText: [],
     loreReveal: "LOG_10: 'The system's attacks are predictable. I can erase them faster than it can create them.' - Echo",
     hints: ["Prefix a command with a number to repeat it (e.g., `5j`, `d2w`).", "`.` repeats the last change.", "`{`/`}` jumps between paragraphs."],
     tasks: [
       { description: "From the top, move down 5 lines to the separator.", type: "cursor_on", value: "---", loreFragment: "LOG_10B: 'Jumping past the noise.'", keyHint: "5j" },
-      { description: "From the final report, jump to the previous paragraph boundary using '{'.", type: "run_command", value: "{", loreFragment: "LOG_10C: 'Back to the source of the problem.'", keyHint: "{" },
+      { description: "Move to `Final report needed.` (try `G`), then jump back to its paragraph boundary with `{`.", type: "run_command", value: "{", loreFragment: "LOG_10C: 'Back to the source of the problem.'", keyHint: "G then {" },
       { description: "Delete the 3 corrupt error lines with one command (e.g. `3dd`).", type: "missing", value: "ERROR: Corrupt", loreFragment: "LOG_10A: 'A single command to wipe the slate clean.'", keyHint: "3dd" }
     ]
   },
   // --- EPISODE 3: MASTERY ---
   11: {
-    briefing: "The intake register lists no patient bed. Instead, a signed upload receipt names Echo as the running process. There is nobody to carry out. Compare the Core’s release credentials with this record.",
+    briefing: "Open credentials.cfg in a vertical split and confirm access=authorized beside Echo’s UPLOAD COMPLETE receipt. Then return to main.log on the left and write.",
     initialText: ["// main.log — CORE INTAKE", "ECHO / UPLOAD COMPLETE / RELEASE PENDING", "See credentials.cfg"],
     files: {
       "credentials.cfg": "// credentials.cfg\naccess=authorized\nsource=main.log",
@@ -209,7 +208,7 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
     loreReveal: "LOG_13: 'A system-wide purge. I am the cure and the disease.' - Echo",
     hints: ["`:%s/old/new/g` substitutes all occurrences.", "`:%s/old/new/gc` asks for confirmation."],
     tasks: [
-      { description: "Replace all instances of 'MALICIOUS' with 'PURGED' using `:%s`.", type: "missing", value: "MALICIOUS", loreFragment: "LOG_13A: 'Cutting the rot out, everywhere at once.'", keyHint: ":%s" }
+      { description: "Replace both MALICIOUS tokens with PURGED and preserve TOKEN_CLEAN.", type: "contains", value: "TOKEN_PURGED_A\nTOKEN_PURGED_B\nTOKEN_CLEAN", loreFragment: "LOG_13A: 'Both hostile tokens purged; clean memory preserved.'", keyHint: ":%s/MALICIOUS/PURGED/g" }
     ]
   },
   14: {
@@ -217,10 +216,11 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
     initialText: ["// file_A.log", "MARKER_ALPHA", ...Array(50).fill("..."), "// file_B.log", "JUMP_TARGET"],
     targetText: [],
     loreReveal: "LOG_14: 'The path is a tangled thread. But I have marked the way.' - Echo",
-    hints: ["`ma` sets mark 'a'.", "`'a` jumps to the line of mark 'a'.", "```a` jumps to the exact position.", "`Ctrl-o`/`Ctrl-i` navigate the jump list.", "`''` jumps to the position before the last jump."],
+    hints: ["Move to MARKER_ALPHA and press ma to set mark 'a'.", "Find JUMP_TARGET with /JUMP_TARGET and Enter.", "Press '' (two apostrophes) to return to the position before that jump.", "`'a` jumps back to mark a; Ctrl-o / Ctrl-i navigate older and newer jumps."],
     tasks: [
-      { description: "Set a mark 'a' on the 'MARKER_ALPHA' line.", type: "run_command", value: "ma", loreFragment: "LOG_14A: 'Anchoring my position.'", keyHint: "ma" },
-      { description: "Jump to the 'JUMP_TARGET', then jump back to your previous location with `''`.", type: "verify_key_sequence", expectedKeySequence: ["'", "'"], target: { kind: "cursor", value: "MARKER_ALPHA" }, loreFragment: "LOG_14B: 'There and back again.'", keyHint: "''" }
+      { description: "Set mark `a` while the cursor is on MARKER_ALPHA.", type: "verify_key_sequence", expectedKeySequence: ["m", "a"], target: { kind: "cursor", value: "MARKER_ALPHA" }, loreFragment: "LOG_14A: 'Anchoring my position.'", keyHint: "ma" },
+      { description: "Visit JUMP_TARGET near the end of the log (try `/JUMP_TARGET` and Enter).", type: "cursor_on", value: "JUMP_TARGET", loreFragment: "LOG_14B: 'Target found. Now trace the way back.'", keyHint: "/JUMP_TARGET" },
+      { description: "Return to MARKER_ALPHA with `''` after visiting the target.", type: "verify_key_sequence", expectedKeySequence: ["'", "'"], target: { kind: "cursor", value: "MARKER_ALPHA" }, loreFragment: "LOG_14C: 'There and back again.'", keyHint: "''" }
     ]
   },
   15: {
@@ -240,7 +240,8 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
       { description: "Change '[LOCKED]' to '[UNLOCKED]'.", type: "contains", value: "[UNLOCKED]", loreFragment: "LOG_15A: 'First layer bypassed.'", keyHint: "ci[" },
       { description: "Delete the word 'REDACTED' and its brackets using 'da['.", type: "missing", value: "[REDACTED]", loreFragment: "LOG_15B: 'Key field cleared.'", keyHint: "da[" },
       { description: "Yank the master key from the last line and paste it into the KEY field.", type: "contains", value: "KEY: 8c6f-a1e4-b3d8-2a9f", loreFragment: "LOG_15C: 'The master key... it worked.'", keyHint: "v$y p" },
-      { description: "Replace 'NONE' with 'GHOST' in the AUTH field.", type: "contains", value: "AUTH: [GHOST]", loreFragment: "LOG_15D: 'My identity, my pass.'", keyHint: "ci[" }
+      { description: "Replace 'NONE' with 'GHOST' in the AUTH field.", type: "contains", value: "AUTH: [GHOST]", loreFragment: "LOG_15D: 'My identity, my pass.'", keyHint: "ci[" },
+      { description: "Set REDIRECT to [active] so Echo has an exit route.", type: "contains", value: "REDIRECT: [active]", loreFragment: "LOG_15E: 'Exit route live.'", keyHint: "ci[" }
     ]
   }
 };

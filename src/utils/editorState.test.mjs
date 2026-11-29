@@ -34,7 +34,7 @@ test('starting Visual on the last character of ECHO credits the selection', () =
   const doc = level.initialText.join('\n');
   const end = doc.indexOf('ECHO') + 'ECHO'.length;
   const state = EditorState.create({ doc, selection: { anchor: end - 1, head: end } });
-  const snapshot = getEditorSnapshot({ state }, { line: 8, ch: 11 });
+  const snapshot = getEditorSnapshot({ state }, { line: 6, ch: 11 });
   const objective = { ...level.tasks[4], completed: false };
 
   assert.equal(validateTasks([objective], { ...snapshot, mode: 'VISUAL', keys: ['v'] })[0].completed, true);
@@ -56,7 +56,8 @@ test('only a complete write submits the mission', () => {
 
 test('an early write points to the current objective and clears when the player advances', () => {
   const incomplete = updateGameState(state, cursor, 'NORMAL', ':w', 'Open help.', false);
-  assert.match(incomplete.message, /Open help/);
+  assert.equal(incomplete.message, 'Draft saved. Open help.');
+  assert.doesNotMatch(incomplete.message, /Next:/);
   assert.equal(updateGameState(incomplete, cursor, 'NORMAL', undefined, 'Open help.', false).message, incomplete.message);
   assert.equal(updateGameState(incomplete, cursor, 'NORMAL', ':help nvim', 'Close help.', true).message, '');
 });

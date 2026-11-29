@@ -18,6 +18,8 @@ A write saves the current virtual file. `:w` also asks the game to submit. If th
 
 Missions 4–15 use `validateTasks.ts`: test from the first incomplete task; earlier completions remain recorded. Text already in place may satisfy the next text check. For an explicitly assessed motion or command, use evidence from the correct context: an executed Ex command, a Normal-mode key suffix, an inclusive Vim cursor, or movement into the requested window. Typing `:w` as file text is not a write; a yank notification is not a command prompt.
 
+Make every required outcome visible in the buffer or current objective. Validate the whole promised result: both relay keys, all three disabled routines, both purged tokens plus the clean token, the outward jump and return, and every Final Gate layer. Do not accept a partial edit merely because its first line or one substring matches.
+
 ## Verification
 
 Exercise a plausible wrong solution, a different valid editing path, and a write before and after success. Test current-text decisions independently of the editor; verify real keys, prompt closure, help focus, retries, and Chapter boundaries in the browser. File isolation and simulator differences belong in the [behavior audit](NEOVIM_BEHAVIOR_AUDIT.md).

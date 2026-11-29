@@ -15,7 +15,7 @@ export const CURRICULUM: LevelConfig[] = [
     id: 2, episode: 1, episodeTitle: "THE BREACH",
     filename: "session.log",
     objective: "Claim ticket 41 using the accepted handoff. Leave the source tape intact.",
-    newKeys: ['r', 'i', 'a', 'o', 'O', 'A', 'Esc'],
+    newKeys: ['r', 'i', 'a', 'A', 'Esc'],
     mechanics: ['insert_mode', 'editing']
   },
   {
@@ -28,7 +28,7 @@ export const CURRICULUM: LevelConfig[] = [
   {
     id: 4, episode: 1, episodeTitle: "THE BREACH",
     filename: "key_vault.txt",
-    objective: "Copy lines and selected text using Vim's unnamed register.",
+    objective: "Copy both vault keys into their relay sections and copy ECHO after relay:.",
     newKeys: ['yy', 'p', 'P', 'v', 'y'],
     mechanics: ['registers', 'visual_mode']
   },
@@ -44,7 +44,7 @@ export const CURRICULUM: LevelConfig[] = [
   {
     id: 6, episode: 2, episodeTitle: "THE TRACE",
     filename: "firewall.json",
-    objective: "Patch firewall JSON rules to reopen diagnostic channels without breaking structure.",
+    objective: "Deny Watcher's policy and clear the temporary marker without breaking the JSON.",
     newKeys: ['ci"', "ci'", 'ci(', 'ci{', 'ci[', 'cit', 'diw', 'daw'],
     mechanics: ['text_objects'],
     timeLimit: 120,
@@ -61,14 +61,14 @@ export const CURRICULUM: LevelConfig[] = [
     id: 8, episode: 2, episodeTitle: "THE TRACE",
     filename: "security_daemon.js",
     objective: "Indent and disable hostile code with visual selections.",
-    newKeys: ['v', 'V', 'Ctrl-v', '>', 'I'],
-    mechanics: ['visual_mode', 'visual_line_mode', 'visual_block_mode', 'indent'],
+    newKeys: ['v', 'V', '>', '0i', '.'],
+    mechanics: ['visual_mode', 'visual_line_mode', 'indent', 'repeat'],
     timeLimit: 80,
   },
   {
     id: 9, episode: 2, episodeTitle: "THE TRACE",
     filename: "process.js",
-    objective: "Use precise motions to edit and inspect a function call.",
+    objective: "Change raw to processed, then inspect the matching parentheses with %.",
     newKeys: ['f', 't', ';', ',', '%', 'cw'],
     mechanics: ['find_char', 'match_bracket'],
     timeLimit: 60,
@@ -101,7 +101,7 @@ export const CURRICULUM: LevelConfig[] = [
   {
     id: 13, episode: 3, episodeTitle: "THE CORE",
     filename: "memory_map.dat",
-    objective: "Replace a malicious token throughout the file.",
+    objective: "Replace both malicious tokens while preserving TOKEN_CLEAN.",
     newKeys: [':%s/old/new/g'],
     mechanics: ['substitute'],
     maxKeystrokes: 30,
@@ -109,15 +109,15 @@ export const CURRICULUM: LevelConfig[] = [
   {
     id: 14, episode: 3, episodeTitle: "THE CORE",
     filename: "file_A.log",
-    objective: "Mark a location and return to it through the jump list.",
+    objective: "Mark MARKER_ALPHA, visit JUMP_TARGET, then return through the jump list.",
     newKeys: ['ma', "''", 'G'],
     mechanics: ['marks', 'jump_list'],
-    maxKeystrokes: 20,
+    maxKeystrokes: 40,
   },
   {
     id: 15, episode: 3, episodeTitle: "THE CORE",
     filename: "FINAL_GATE.lock",
-    objective: "Combine all learned techniques to decrypt the Final Gate and release Echo from the Core.",
+    objective: "Unlock the gate, install the master key, authorize GHOST, and activate Echo's redirect.",
     newKeys: ['ALL'],
     mechanics: ['mastery'],
     maxKeystrokes: 60,

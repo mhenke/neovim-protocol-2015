@@ -13,7 +13,7 @@ Use this map after defining the encounter in [mission design](LEVEL.md). A skill
 | Levels | Focus | Practice |
 | --- | --- | --- |
 | 1 | Address the relay | Guide append/Insert, `Esc`, and `:w`; leave the relay choice independent. Offer `:help` / `:q` and navigation (`h/j/k/l`, `w`, scrolling) for reading the tape. |
-| 2 | Repair the claim | Demonstrate `r` on the smudged name. Choose how to append a desk and open a timestamp line (`A`, `O` or `o`) without changing the carbon copies. |
+| 2 | Repair the claim | Demonstrate `r` on the smudged name. Show blank `DESK:` and `AT:` fields so the accepted ticket's required values are visible; append them in any order without changing the carbon copies. |
 | 3 | Test a sorting rule | Offer `x` on the first doubled digit; apply or repeat the repair independently. Compare `u` / `Ctrl-r` results. `dd` and `cw` can remove an exception or change its disposition. |
 | 4 | Yank, put, and Visual mode | Copy lines and selected characters using the unnamed register |
 | 5 | Virtual files | Write a file and open the next manifest |

@@ -32,7 +32,7 @@ const HELP_TEXT = [
   '',
   'NVIM(1) — GHOST FIELD PROTOCOL // LOCAL MANUAL (READ-ONLY)',
   '',
-  '  OUT is a call leaving the board. BACK is a reply.',
+  '  FROM and TO identify each message. PLAYBACK is a recording, not a reply.',
   '  “If the porter answers, keep the ticket. He never gives out two.” — Echo',
   '  Type :q and press Enter to return to the file.',
   '',
@@ -153,7 +153,7 @@ export const VimEditor: React.FC = () => {
         if (command === ':w' && outcome?.ready) setCurrentLevel({ ...level, observed: [...observed] });
       }
       const nextObjective = command !== ':w' ? undefined : outcome
-        ? (outcome.ready ? undefined : outcome.feedback)
+        ? (outcome.ready ? undefined : 'Keep editing the current draft, then write again.')
         : tasks.find(task => !task.completed)?.description;
       const objectiveAdvanced = tasks !== objectives;
       setGameState(previous => updateGameState(

@@ -10,7 +10,7 @@ This map owns the encounters and their handoffs. [Gameplay design](GAMEPLAY_DESI
 | Why does it matter? | Echo's silent line finally rang; the voice coming back is Ghost's own. | Echo asked Ghost to keep the carbon. Someone saw the handoff. | This is the only lead that came back from the building. |
 | What stands in the way? | Two relays carry the same caller ID. One repeats outgoing calls. | A cancelled booking looks genuine; a smudged name makes the porter hesitate. | The spare spool has its own routing error. Holding all mail would bury everyone else's tickets. |
 | What can Ghost discover? | Only one relay has traffic in both directions. Trying the other exposes the playback spool. | Ticket 41 went to R&D, not Records. The porter kept the lid, not the parcel. | Repairing one path leaves another exposed. The exception takes precedence over the receipt setting. |
-| How does Neovim help? | Read the traffic or consult Echo's note. Edit one address and send it. | Repair the name, add the time, and fill the desk in whichever order is convenient. | Edit rules reversibly and compare both tray previews before committing. |
+| How does Neovim help? | Read explicit FROM/TO traffic or consult Echo's note. Edit one address and send it. | Repair the name and fill the visible time and desk fields in whichever order is convenient. | Edit rules reversibly and compare both tray previews before committing. |
 | What changes on success? | The answering relay releases ticket 41. | The porter releases the lid; the disposal tag is inside. | Both sorters spare the receipt without holding ordinary mail. |
 | Why continue? | Who signed for Echo's parcel? | Can Ghost save the tag before the night sort? | Why does its sealed attachment have a second key slot? |
 

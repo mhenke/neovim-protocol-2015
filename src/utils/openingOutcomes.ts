@@ -1,10 +1,11 @@
 import type { DraftOutcome } from '../types';
 
 export const relayTape = [
-  '18:04:09  NODE-04   OUT   ECHO     ticket 41',
-  '18:04:10  NODE-04   BACK  porter   ticket 41',
-  '18:06:00  NODE-09   OUT   ECHO     Are you there?',
-  '18:06:03  NODE-09   OUT   ECHO     Are you there?',
+  'TIME      RELAY    FROM      TO       MESSAGE',
+  '18:04:09  NODE-04  GHOST     ECHO     ticket 41',
+  '18:04:10  NODE-04  PORTER    GHOST    ticket 41',
+  '18:06:00  NODE-09  GHOST     ECHO     Are you there?',
+  '18:06:03  NODE-09  PLAYBACK  ECHO     Are you there?',
 ];
 export const intakeTape = [
   '18:04:11   14   ECHO   Records   CANCELLED',
