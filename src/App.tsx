@@ -3,7 +3,7 @@ import { GameProvider, useGame } from './contexts/GameContext';
 import { LandingScreen } from './components/screens/LandingScreen';
 import { BriefingScreen } from './components/screens/BriefingScreen';
 import { LevelCompleteScreen } from './components/screens/LevelCompleteScreen';
-import { EpisodeCompleteScreen } from './components/screens/EpisodeCompleteScreen';
+import { ChapterCompleteScreen } from './components/screens/ChapterCompleteScreen';
 import { GameOverScreen } from './components/screens/GameOverScreen';
 import type { PlayingScreen } from './components/screens/PlayingScreen';
 import { TerminalLayout } from './components/layout/TerminalLayout';
@@ -41,7 +41,7 @@ const AppContent: React.FC = () => {
   const screens: Partial<Record<typeof gameState.status, React.ReactNode>> = {
     LANDING: <LandingScreen />,
     GAMEOVER: <GameOverScreen />,
-    EPISODE_COMPLETE: <EpisodeCompleteScreen />,
+    CHAPTER_COMPLETE: <ChapterCompleteScreen />,
     PLAYING: editor.kind === 'ready' ? <editor.Screen /> : (
       <TerminalLayout>
         <div className="my-auto w-full max-w-2xl shrink-0 space-y-4 text-center">

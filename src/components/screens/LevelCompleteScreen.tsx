@@ -27,7 +27,7 @@ export const LevelCompleteScreen: React.FC<LevelCompleteScreenProps> = ({ level,
       onReplay={() => { loadLevel(gameState.currentLevelIndex); }}
       onNext={() => {
         if (level.config.id % 5 === 0) {
-          setGameState(prev => ({ ...prev, status: 'EPISODE_COMPLETE' }));
+          setGameState(prev => ({ ...prev, status: 'CHAPTER_COMPLETE' }));
         } else {
           loadLevel(gameState.currentLevelIndex + 1);
         }

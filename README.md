@@ -58,7 +58,7 @@ Requires Node.js 22.18 or later.
     ```bash
     npm run dev
     ```
-    Open [http://localhost:3000/neovim-protocol-2015/](http://localhost:3000/neovim-protocol-2015/) to view it in the browser. The production build uses the same GitHub Pages base path.
+    Open [http://localhost:3000/](http://localhost:3000/) to view it in the browser. The production build keeps the GitHub Pages base path.
 
 ## 🏗️ Tech Stack
 

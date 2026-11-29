@@ -133,6 +133,43 @@ test.describe('Mission 1 not-happy paths', () => {
     await expect(page.locator('.cm-editor')).toBeVisible();
   });
 
+  test('Insert mode is locked; inserting text is rejected', async ({ page }) => {
+    await reachMission1Editor(page);
+    await readRookNote(page);
+    await page.keyboard.press('i'); // try to enter Insert
+    await page.keyboard.type('X'); // try to insert text
+    await page.keyboard.press('Escape');
+    await save(page);
+    await expect(page.getByRole('button', { name: /NEXT MISSION/i })).toHaveCount(0);
+    await expect(page.locator('.cm-editor')).toBeVisible();
+    // failed job still present; nothing inserted
+    const body = await page.locator('body').innerText();
+    expect(body).toContain('test-page.prn');
+  });
+
+  test('plain :help does not satisfy the help-first task', async ({ page }) => {
+    await reachMission1Editor(page);
+    await page.keyboard.type(':help'); // main contents, not :help rook
+    await page.keyboard.press('Enter');
+    await page.keyboard.type(':q');
+    await page.keyboard.press('Enter');
+    await page.locator('.cm-content').first().focus();
+    await removeFailedJob(page);
+    await save(page);
+    await expect(page.getByRole('button', { name: /NEXT MISSION/i })).toHaveCount(0);
+    await expect(page.locator('.cm-editor')).toBeVisible();
+  });
+
+  test('retry after a rejected :w succeeds once the draft is fixed', async ({ page }) => {
+    await reachMission1Editor(page);
+    await readRookNote(page);
+    await save(page); // rejected: failed job still present
+    await expect(page.getByRole('button', { name: /NEXT MISSION/i })).toHaveCount(0);
+    await removeFailedJob(page); // fix
+    await save(page); // retry
+    await expect(page.getByRole('button', { name: /NEXT MISSION/i })).toBeVisible();
+  });
+
   test('incomplete draft (failed job still present) does not pass', async ({ page }) => {
     await reachMission1Editor(page);
     await readRookNote(page);

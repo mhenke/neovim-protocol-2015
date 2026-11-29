@@ -7,7 +7,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --base /",
     "build": "vite build",
     "preview": "vite preview",
     "test": "c8 --reporter=text --reporter=json node --test",
@@ -15,7 +15,8 @@
     "graphify:update": "GRAPHIFY_OUT=./graphify-out graphify update .",
     "graphify:query": "GRAPHIFY_OUT=./graphify-out graphify query",
     "knip": "knip",
-    "fallow": "fallow"
+    "fallow": "fallow",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -26,6 +27,7 @@
     "react-dom": "^19.2.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "@types/node": "^22.14.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

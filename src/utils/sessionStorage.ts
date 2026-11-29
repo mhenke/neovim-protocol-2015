@@ -2,7 +2,7 @@ import { CURRICULUM } from '../data/constants.ts';
 import { VimMode, type EditorSession, type GameState, type Task } from '../types/index.ts';
 
 const SESSION_KEY = 'neovim-protocol-2015-session-v1';
-const STATUSES = new Set(['LANDING', 'BOOT', 'BRIEFING', 'PLAYING', 'SUCCESS', 'GAMEOVER', 'EPISODE_COMPLETE']);
+const STATUSES = new Set(['LANDING', 'BOOT', 'BRIEFING', 'PLAYING', 'SUCCESS', 'GAMEOVER', 'CHAPTER_COMPLETE']);
 const MODES = new Set<string>(Object.values(VimMode));
 
 interface SavedLevel {

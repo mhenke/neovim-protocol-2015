@@ -14,7 +14,7 @@ Missions 1–3 now show the Foundation walkthrough. Extend the visible task form
 
 - **Artifact and reason:** The spooler opens `print.queue` after Rook's own voice comes back on Echo's line. A parcel slip from that line is trapped behind a missing test page.
 - **Work and skills:** Remove the failed job with `dd` in Normal mode. Aethelgard locks Insert mode and seals the remaining queue during recovery. Guide `j` and `:w`; offer `u` for recovery.
-- **Checklist:** Remove the failed job, verify the two waiting jobs, jump to Rook’s field note with `:help rook` and close help with `:helpc` or `:q`, then save. Plain `:help` opens the main contents instead. The removal step teaches how to find the line; moving onto it alone does not count as a repair.
+- **Checklist:** Jump to Rook’s field note with `:help rook` and close help with `:helpc` or `:q`, remove the failed job, verify the two waiting jobs, then save. Plain `:help` opens the main contents instead. The removal step teaches how to find the line; moving onto it alone does not count as a repair.
 - **Consequence and lead:** An unchanged queue stays stalled; dropping the real jobs prevents restart. A valid save produces the shift roster and ticket 41, naming Echo as operator. The printed slip gives Rook a reason to visit the porter.
 - **Dramatic beat:** A call fails to reach anyone. A noisy, ordinary printer gives Rook the first tangible lead instead.
 - **Verdict:** The spooler uses the edited artifact directly. This is the benchmark for the rest of the campaign.

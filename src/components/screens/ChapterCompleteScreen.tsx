@@ -1,15 +1,15 @@
 import React from 'react';
 import { useGame } from '../../contexts/GameContext';
 import { narrativeService } from '../../services/narrativeService';
-import { EpisodeComplete } from '../narrative/EpisodeComplete';
+import { ChapterComplete } from '../narrative/ChapterComplete';
 import { GameComplete } from '../narrative/GameComplete';
 
-export const EpisodeCompleteScreen: React.FC = () => {
+export const ChapterCompleteScreen: React.FC = () => {
   const { currentLevel, loadLevel, setGameState } = useGame();
 
-  const episode = currentLevel?.config.episode ?? 1;
+  const chapter = currentLevel?.config.chapter ?? 1;
 
-  if (episode === 3) {
+  if (chapter === 3) {
     return (
       <GameComplete
         onReplay={() => {
@@ -22,18 +22,18 @@ export const EpisodeCompleteScreen: React.FC = () => {
     );
   }
 
-  const episodeCompleteContent = narrativeService.episodeComplete(episode);
+  const chapterCompleteContent = narrativeService.chapterComplete(chapter);
 
-  const episodeCompleteData = {
-    number: episode,
-    summary: episodeCompleteContent.summary,
-    nextEpisodeTitle: episodeCompleteContent.nextEpisodeTitle
+  const chapterCompleteData = {
+    number: chapter,
+    summary: chapterCompleteContent.summary,
+    nextChapterTitle: chapterCompleteContent.nextChapterTitle
   };
 
   return (
-    <EpisodeComplete
-      episode={episodeCompleteData}
-      character={episodeCompleteContent.character}
+    <ChapterComplete
+      chapter={chapterCompleteData}
+      character={chapterCompleteContent.character}
       onNext={() => {
         if (currentLevel) {
           loadLevel(currentLevel.config.id);

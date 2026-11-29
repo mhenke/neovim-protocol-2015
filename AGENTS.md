@@ -15,6 +15,7 @@ Keep the 15-mission campaign deterministic, client-only, and playable by keyboar
 2. **Continuity:** Check the affected entry in the [mission map](docs/LEVEL.md). Distinguish playable behavior from proposals. Update the briefing, starting files, and debrief together when their facts change; check that the next Mission uses the lead Rook earned.
 3. **Learning:** Use the [learning progression](docs/LEARNING_DESIGN.md#foundation--efficiency--mastery) when changing a checklist or introducing a command. Explain new techniques on first use and leave familiar techniques as reminders. Mission 15 uses previously taught skills.
 4. **Validation:** Use [technical validation](docs/TASK_VALIDATION.md) when changing task evidence or submission. Accept equivalent solutions to Outcome Tasks; require a specific action only for an Action Task. Verify the Mission Outcome independently of checklist progress.
+5. **Content location:** Keep curriculum config in `src/data/constants.ts`, narrative and content in `src/data/constants_static.ts`, and flow in `src/App.tsx` + `GameContext`. `resolveLevelLoad` assembles them. Put per-level facts in data; reuse the shared intro, editor, and debrief screens instead of adding per-Mission screens.
 
 ## Change the simulator or presentation
 
@@ -28,7 +29,8 @@ Keep the 15-mission campaign deterministic, client-only, and playable by keyboar
 ## Check and publish
 
 - **Application changes:** Run the affected `node:test` files. Use `npm test` for curriculum-wide changes. Run `npx tsc --noEmit` and `npm run build`. Add a focused regression test for new edge cases. Use `package.json` for the supported Node version.
+- **Playwright tests:** Cover every editor/screen change with Playwright tests that include both happy-path and not-happy-path cases (rejected edits, incomplete drafts, undo, insert lock, read-only help, dirty quit, retries). Run `npm run test:e2e`.
 - **Editor or screen changes:** Play the changed flow with real keyboard input. Check relevant cases: `:w` before and after objective completion, undo that reopens an Outcome Task, read-only help and focus, dirty quit, split routing, retries, and Chapter boundaries. For a redesigned Mission, also try a plausible wrong solution and an alternative valid one. For resume changes, refresh mid-Mission and verify restored buffers, tasks, cursor, and that a retry starts fresh.
 - **Source changes:** Refresh the local graph with `npm run graphify:update`.
 - **Structural changes:** Run Knip and Fallow. Report retained findings without suppressing them.
-- **Deployment:** Read [README.md](README.md) for the Pages workflow and preview snapshot. `vite.config.ts` pins the `/neovim-protocol-2015/` base path for dev and Pages; check built asset URLs keep that prefix.
+- **Deployment:** Read [README.md](README.md) for the Pages workflow and preview snapshot. `vite.config.ts` pins the `/neovim-protocol-2015/` base path for production/Pages; `npm run dev` overrides it with `--base /` so localhost serves at the root. Playwright uses the root `baseURL` too; check built asset URLs keep the prefix.

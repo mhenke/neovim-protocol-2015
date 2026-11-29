@@ -3,13 +3,13 @@ import { GlitchText } from '../ui/GlitchText';
 import { Button } from '../ui/Button';
 import { CharacterPortrait } from '../ui/CharacterPortrait';
 import { NarrativeText } from '../ui/NarrativeText';
-import { EpisodeFrame } from './EpisodeFrame';
+import { ChapterFrame } from './ChapterFrame';
 
-interface EpisodeCompleteProps {
-  episode: {
+interface ChapterCompleteProps {
+  chapter: {
     number: number;
     summary: string;
-    nextEpisodeTitle: string;
+    nextChapterTitle: string;
   };
   character?: {
     name: string;
@@ -18,16 +18,16 @@ interface EpisodeCompleteProps {
   onNext: () => void;
 }
 
-export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({ 
-  episode,
+export const ChapterComplete: React.FC<ChapterCompleteProps> = ({ 
+  chapter,
   character,
   onNext 
 }) => {
   const [revealed, setRevealed] = React.useState(false);
   const handleTransmissionComplete = React.useCallback(() => setRevealed(true), []);
   return (
-    <EpisodeFrame
-      title={`CHAPTER ${episode.number} COMPLETE`}
+    <ChapterFrame
+      title={`CHAPTER ${chapter.number} COMPLETE`}
       glitchColor="green"
       ruleClassName="bg-primary-container"
     >
@@ -35,7 +35,7 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
         <h2 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">MISSION SUMMARY</h2>
         <div className="mb-6 bg-surface-container-low p-4">
           <p className="text-on-surface text-lg font-body text-center">
-            {episode.summary}
+            {chapter.summary}
           </p>
         </div>
         
@@ -66,7 +66,7 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
         
         <div className="text-center mt-8">
           <GlitchText 
-            text={`NEXT: ${episode.nextEpisodeTitle}`}
+            text={`NEXT: ${chapter.nextChapterTitle}`}
             className="text-xl mb-4 font-headline font-black" 
             color="blue" 
           />
@@ -89,9 +89,9 @@ export const EpisodeComplete: React.FC<EpisodeCompleteProps> = ({
           onClick={onNext}
           className="px-6 py-2 font-headline font-bold"
         >
-          {episode.number === 1 ? 'Enter the R&D stairwell' : 'Take the freight lift'}
+          {chapter.number === 1 ? 'Enter the R&D stairwell' : 'Take the freight lift'}
         </Button>
       </div>
-    </EpisodeFrame>
+    </ChapterFrame>
   );
 };

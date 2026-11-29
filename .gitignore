@@ -36,3 +36,5 @@ graphify-out/
 *.sln
 *.sw?
 coverage/
+test-results/
+.opencode/

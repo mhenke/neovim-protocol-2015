@@ -109,7 +109,7 @@ test('arbitrary input streams retain only the last 100 eligible Normal-mode keys
 
 test('mission submission transitions hold for arbitrary commands and prior states', () => {
   fc.assert(fc.property(
-    fc.constantFrom('PLAYING', 'SUCCESS', 'LANDING', 'GAMEOVER', 'BRIEFING', 'EPISODE_COMPLETE'),
+    fc.constantFrom('PLAYING', 'SUCCESS', 'LANDING', 'GAMEOVER', 'BRIEFING', 'CHAPTER_COMPLETE'),
     fc.oneof(fc.constantFrom(':w', ':wq', undefined), fc.string()),
     fc.boolean(),
     (status, command, allDone) => {

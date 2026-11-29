@@ -32,8 +32,8 @@ interface Cursor {
 
 export interface LevelConfig {
   id: number;
-  episode: number;
-  episodeTitle: string;
+  chapter: number;
+  chapterTitle: string;
   filename: string; // e.g. "syslog.conf"
   objective: string;
   newKeys: string[];
@@ -41,8 +41,8 @@ export interface LevelConfig {
   targetFile?: string; // For :e command mechanic
   guidedEdit?: GuidedEdit;
   guideActions?: GuideAction[];
-  timeLimit?: number; // Seconds (Episode 2)
-  maxKeystrokes?: number; // Count (Episode 3)
+  timeLimit?: number; // Seconds (Chapter 2)
+  maxKeystrokes?: number; // Count (Chapter 3)
 }
 
 type TaskValues = string | string[];
@@ -125,7 +125,7 @@ export interface GameState {
   mode: VimMode;
   cursor: Cursor;
   message: string;
-  status: 'LANDING' | 'BOOT' | 'BRIEFING' | 'PLAYING' | 'SUCCESS' | 'GAMEOVER' | 'EPISODE_COMPLETE';
+  status: 'LANDING' | 'BOOT' | 'BRIEFING' | 'PLAYING' | 'SUCCESS' | 'GAMEOVER' | 'CHAPTER_COMPLETE';
   timeLeft: number | null;
   keystrokeCount: number;
 }

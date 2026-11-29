@@ -53,7 +53,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (result.kind !== 'ready') {
       setGameState(previous => ({
         ...previous,
-        status: result.kind === 'complete' ? 'EPISODE_COMPLETE' : 'GAMEOVER',
+        status: result.kind === 'complete' ? 'CHAPTER_COMPLETE' : 'GAMEOVER',
         message: result.message,
       }));
       return;

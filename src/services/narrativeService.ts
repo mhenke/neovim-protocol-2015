@@ -1,7 +1,7 @@
-interface EpisodeCompleteContent {
+interface ChapterCompleteContent {
   title: string;
   summary: string;
-  nextEpisodeTitle: string;
+  nextChapterTitle: string;
   character?: { name: string; message: string };
 }
 
@@ -12,7 +12,7 @@ interface NarrativeContent {
     description: string;
     instructions: string;
   };
-  episodeComplete: (episode: number) => EpisodeCompleteContent;
+  chapterComplete: (chapter: number) => ChapterCompleteContent;
   gameComplete: {
     title: string;
     message: string;
@@ -28,12 +28,12 @@ export const narrativeService: NarrativeContent = {
     instructions: "You’re Rook. Your partner Echo has been missing for three days. Their line lights up. You write down the time before you call."
   },
 
-  episodeComplete: (episode: number) => {
-    const episodeMessages: Record<number, EpisodeCompleteContent> = {
+  chapterComplete: (chapter: number) => {
+    const chapterMessages: Record<number, ChapterCompleteContent> = {
       "1": {
         title: "THE BREACH COMPLETE",
         summary: "The manifest opens the R&D stairwell. Someone has taped a shift note over the light switch.",
-        nextEpisodeTitle: "THE TRACE",
+        nextChapterTitle: "THE TRACE",
         character: {
           name: "NIGHT PORTER",
           message: "If the hall light comes on, stand still. If it stays off, the Watcher is already looking."
@@ -42,7 +42,7 @@ export const narrativeService: NarrativeContent = {
       "2": {
         title: "THE TRACE COMPLETE",
         summary: "Watcher loses the trail. The freight lift accepts the Core address and plays the last note on its recorder.",
-        nextEpisodeTitle: "THE CORE",
+        nextChapterTitle: "THE CORE",
         character: {
           name: "NIGHT PORTER",
           message: "I carried blankets up to that floor for twenty years. That night all they asked me for was a cable."
@@ -51,7 +51,7 @@ export const narrativeService: NarrativeContent = {
       "3": {
         title: "THE CORE COMPLETE",
         summary: "Echo extracted from the mainframe. Mission successful.",
-        nextEpisodeTitle: "MISSION COMPLETE",
+        nextChapterTitle: "MISSION COMPLETE",
         character: {
           name: "ECHO",
           message: "Rook, I’m out. Stay on the line with me a little longer."
@@ -59,7 +59,7 @@ export const narrativeService: NarrativeContent = {
       }
     };
     
-    return episodeMessages[episode.toString()] || episodeMessages["1"];
+    return chapterMessages[chapter.toString()] || chapterMessages["1"];
   },
 
   gameComplete: {

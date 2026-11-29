@@ -3,9 +3,9 @@ import type { LevelConfig } from '../types';
 
 
 export const CURRICULUM: LevelConfig[] = [
-  // --- EPISODE 1: THE BREACH (Foundation) ---
+  // --- CHAPTER 1: THE BREACH (Foundation) ---
   {
-    id: 1, episode: 1, episodeTitle: "THE BREACH",
+    id: 1, chapter: 1, chapterTitle: "THE BREACH",
     filename: "print.queue",
     guidedEdit: 'dd',
     guideActions: [{
@@ -23,7 +23,7 @@ export const CURRICULUM: LevelConfig[] = [
     mechanics: ['nav_basic', 'line_manipulation', 'undo_redo', 'file_operations', 'help']
   },
   {
-    id: 2, episode: 1, episodeTitle: "THE BREACH",
+    id: 2, chapter: 1, chapterTitle: "THE BREACH",
     filename: "handoff.register",
     guidedEdit: 'r',
     objective: "Repair ticket 41 in the porter’s handoff register.",
@@ -31,7 +31,7 @@ export const CURRICULUM: LevelConfig[] = [
     mechanics: ['insert_mode', 'editing']
   },
   {
-    id: 3, episode: 1, episodeTitle: "THE BREACH",
+    id: 3, chapter: 1, chapterTitle: "THE BREACH",
     filename: "watchdog_daemon.ini",
     guidedEdit: 'x',
     objective: "Keep ticket 41’s receipt out of both disposal trays.",
@@ -39,23 +39,23 @@ export const CURRICULUM: LevelConfig[] = [
     mechanics: ['line_manipulation', 'undo_redo', 'editing', 'repeat']
   },
   {
-    id: 4, episode: 1, episodeTitle: "THE BREACH",
+    id: 4, chapter: 1, chapterTitle: "THE BREACH",
     filename: "key_vault.txt",
     objective: "Open the sealed attachment from ticket 41’s receipt.",
     newKeys: ['yy', 'p', 'P', 'v', 'y'],
     mechanics: ['registers', 'visual_mode']
   },
   {
-    id: 5, episode: 1, episodeTitle: "THE BREACH",
+    id: 5, chapter: 1, chapterTitle: "THE BREACH",
     filename: "manifest.log",
     objective: "Find the route into R&D in the manifest’s second file.",
     newKeys: [':w', ':e'],
     mechanics: ['file_operations']
   },
 
-  // --- EPISODE 2: THE TRACE (Efficiency) ---
+  // --- CHAPTER 2: THE TRACE (Efficiency) ---
   {
-    id: 6, episode: 2, episodeTitle: "THE TRACE",
+    id: 6, chapter: 2, chapterTitle: "THE TRACE",
     filename: "firewall.json",
     objective: "Stop Watcher from following the transfer through R&D.",
     newKeys: ['ci"', "ci'", 'ci(', 'ci{', 'ci[', 'cit', 'diw', 'daw'],
@@ -63,7 +63,7 @@ export const CURRICULUM: LevelConfig[] = [
     timeLimit: 120,
   },
   {
-    id: 7, episode: 2, episodeTitle: "THE TRACE",
+    id: 7, chapter: 2, chapterTitle: "THE TRACE",
     filename: "system.log",
     objective: "Use Echo’s error log to find which program to inspect next.",
     newKeys: ['/pattern', 'n', 'N', '*', 'zz'],
@@ -71,7 +71,7 @@ export const CURRICULUM: LevelConfig[] = [
     timeLimit: 100,
   },
   {
-    id: 8, episode: 2, episodeTitle: "THE TRACE",
+    id: 8, chapter: 2, chapterTitle: "THE TRACE",
     filename: "security_daemon.js",
     objective: "Disable the three routines that could stop the transfer.",
     newKeys: ['v', 'V', '>', '0i', '.'],
@@ -79,7 +79,7 @@ export const CURRICULUM: LevelConfig[] = [
     timeLimit: 80,
   },
   {
-    id: 9, episode: 2, episodeTitle: "THE TRACE",
+    id: 9, chapter: 2, chapterTitle: "THE TRACE",
     filename: "process.js",
     objective: "Mark the transfer processed without changing its priority.",
     newKeys: ['f', 't', ';', ',', '%', 'cw'],
@@ -87,16 +87,16 @@ export const CURRICULUM: LevelConfig[] = [
     timeLimit: 60,
   },
   {
-    id: 10, episode: 2, episodeTitle: "THE TRACE",
+    id: 10, chapter: 2, chapterTitle: "THE TRACE",
     filename: "report.txt",
     objective: "Clear the corrupt entries and recover the next route.",
     newKeys: ['5j', '3dd', '{', '}'],
     mechanics: ['counts', 'paragraph_motions'],
   },
 
-  // --- EPISODE 3: THE CORE (Mastery) ---
+  // --- CHAPTER 3: THE CORE (Mastery) ---
   {
-    id: 11, episode: 3, episodeTitle: "THE CORE",
+    id: 11, chapter: 3, chapterTitle: "THE CORE",
     filename: "main.log",
     objective: "Check Echo’s intake receipt against the release credentials.",
     newKeys: [':vs', ':wincmd h', ':wincmd l'],
@@ -104,7 +104,7 @@ export const CURRICULUM: LevelConfig[] = [
     maxKeystrokes: 40,
   },
   {
-    id: 12, episode: 3, episodeTitle: "THE CORE",
+    id: 12, chapter: 3, chapterTitle: "THE CORE",
     filename: "backdoor.js",
     objective: "Prepare the override that opens Echo’s release path.",
     newKeys: ['>>', 'J'],
@@ -112,7 +112,7 @@ export const CURRICULUM: LevelConfig[] = [
     maxKeystrokes: 25,
   },
   {
-    id: 13, episode: 3, episodeTitle: "THE CORE",
+    id: 13, chapter: 3, chapterTitle: "THE CORE",
     filename: "memory_map.dat",
     objective: "Purge the two bad entries without losing the clean memory.",
     newKeys: [':%s/old/new/g'],
@@ -120,7 +120,7 @@ export const CURRICULUM: LevelConfig[] = [
     maxKeystrokes: 30,
   },
   {
-    id: 14, episode: 3, episodeTitle: "THE CORE",
+    id: 14, chapter: 3, chapterTitle: "THE CORE",
     filename: "file_A.log",
     objective: "Plot a return route from the Final Gate to the switchboard.",
     newKeys: ['ma', "''", 'G'],
@@ -128,7 +128,7 @@ export const CURRICULUM: LevelConfig[] = [
     maxKeystrokes: 40,
   },
   {
-    id: 15, episode: 3, episodeTitle: "THE CORE",
+    id: 15, chapter: 3, chapterTitle: "THE CORE",
     filename: "FINAL_GATE.lock",
     objective: "Open the Final Gate and send Echo back to the switchboard.",
     newKeys: ['ALL'],

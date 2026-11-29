@@ -17,7 +17,7 @@ const statusLabels: Record<GameState['status'], string> = {
   PLAYING: 'OPERATIONAL',
   SUCCESS: 'MISSION COMPLETE',
   GAMEOVER: 'SYSTEM FAILURE',
-  EPISODE_COMPLETE: 'EPISODE COMPLETE',
+  CHAPTER_COMPLETE: 'CHAPTER COMPLETE',
 };
 
 interface StatusBarProps {

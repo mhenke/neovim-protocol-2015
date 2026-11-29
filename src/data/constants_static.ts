@@ -3,7 +3,7 @@ import type { StaticLevelContent } from '../types';
 import { handoffRegister, previewArchive, previewHandoffRegister, previewPrintQueue, printQueue } from '../utils/openingOutcomes.ts';
 
 export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
-  // --- EPISODE 1: FOUNDATION ---
+  // --- CHAPTER 1: FOUNDATION ---
   1: {
     briefing: '“Are you there?” Three seconds later, you hear it in your own voice. Beside the switchboard, the desk printer flashes STALLED. A missing test page blocks a parcel slip from Echo’s line. The paused spooler allows removal of the failed job only. Save the repaired queue to restart it.',
     initialText: printQueue,
@@ -115,7 +115,7 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
       }
     ]
   },
-  // --- EPISODE 2: EFFICIENCY ---
+  // --- CHAPTER 2: EFFICIENCY ---
   6: {
     briefing: "The stairwell leads to Watcher’s access rule. Set policy to deny and remove both temporary words from marker. Keep the quotes and braces.",
     initialText: ["// firewall.json", "{\"policy\": \"allow\", \"ports\": [80], \"desc\": \"<temporary>\", \"marker\": \"delete_me and_space\"}"],
@@ -175,7 +175,7 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
       { description: "On the first ERROR line, delete all three corrupt entries at once.", type: "missing", value: "ERROR: Corrupt", loreFragment: "LOG_10A: 'A single command to wipe the slate clean.'", keyHint: "2G then 3dd" }
     ]
   },
-  // --- EPISODE 3: MASTERY ---
+  // --- CHAPTER 3: MASTERY ---
   11: {
     briefing: "The freight lift brought you to Core intake. Echo’s signed receipt says UPLOAD COMPLETE. Check whether the credentials authorize release.",
     initialText: ["// main.log — CORE INTAKE", "ECHO / UPLOAD COMPLETE / RELEASE PENDING / SIGNED: ECHO", "See credentials.cfg"],

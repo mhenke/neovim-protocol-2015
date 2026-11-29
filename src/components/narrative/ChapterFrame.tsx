@@ -3,14 +3,14 @@ import { TerminalLayout } from '../layout/TerminalLayout';
 import { GlitchText } from '../ui/GlitchText';
 import { StoryPanel } from '../ui/StoryPanel';
 
-interface EpisodeFrameProps {
+interface ChapterFrameProps {
   title: string;
   glitchColor: 'red' | 'blue' | 'green' | 'white';
   ruleClassName: string;
   children: React.ReactNode;
 }
 
-export const EpisodeFrame: React.FC<EpisodeFrameProps> = ({
+export const ChapterFrame: React.FC<ChapterFrameProps> = ({
   title,
   glitchColor,
   ruleClassName,

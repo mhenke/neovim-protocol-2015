@@ -22,7 +22,7 @@ Use this map after defining the encounter in [mission design](LEVEL.md). A skill
 | 6–10 | Efficiency | Text objects, search, visual selection, precise motion, counts |
 | 11–15 | Mastery | Splits, indentation, substitution, marks, combined editing |
 
-Selected Episode 2 missions (6–9) default to a timer; **Play without a timer** on their briefing completes the same objectives and advances the campaign. Episode 3 missions show a remaining keystroke budget. Tab and Shift+Tab do not spend it. Episode 1 has neither limit.
+Selected Chapter 2 missions (6–9) default to a timer; **Play without a timer** on their briefing completes the same objectives and advances the campaign. Chapter 3 missions show a remaining keystroke budget. Tab and Shift+Tab do not spend it. Chapter 1 has neither limit.
 
 ## Foundation → Efficiency → Mastery
 
