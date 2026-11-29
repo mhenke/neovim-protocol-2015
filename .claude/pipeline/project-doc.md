@@ -1,5 +1,5 @@
 # Project Documentation
-> Updated: 2026-11-29T21:29:38Z | Mode: DELTA (native tools)
+> Updated: 2026-11-29T22:20:44Z | Mode: DELTA (native tools)
 
 ## Tech Stack
 
@@ -46,7 +46,7 @@ Components are PascalCase `.tsx` files. Utilities are camelCase `.ts` files, gen
 
 Editor rules that do not depend on React or CodeMirror live in `utils/vimEditorRules.ts`, `utils/statusMetrics.ts`, and `utils/objectivePanels.ts` with colocated tests; `VimEditor.tsx`, `StatusBar.tsx`, and `EditorPanels.tsx` own only the integration and presentation.
 
-`GameContext.tsx` applies transitions and ticks the countdown during timed play. A Mission Submission files one case file entry through the pure `utils/caseFile.ts` helper, keyed by Mission number; `MissionComplete.tsx` shows the record in the debrief and replay replaces that Mission's entry. It also restores and saves a validated snapshot through `utils/sessionStorage.ts`, so editor buffers, tasks, cursor, and the case file survive a refresh within the same Mission Attempt. `utils/missions.ts` resets each attempt. The landing action opens Mission 1's briefing. `MissionIntro.tsx` carries the briefing with chapter artwork for Missions 1, 6, and 11; `EditorPanels.tsx` provides the collapsed Command Reference for all 15 missions. `VimEditor.tsx` connects editor events to validation, virtual files, and window policy. `EditorPanels.tsx` shows live checklist progress alongside draft feedback without taking editor focus. Later missions retain their current checklist and intercept. `StatusBar.tsx` shows the active limit.
+`GameContext.tsx` applies transitions and ticks the countdown during timed play. A Mission Submission files one case file entry through the pure `utils/caseFile.ts` helper, keyed by Mission number; `MissionComplete.tsx` shows the record in the debrief and replay replaces that Mission's entry. It also restores and saves a validated snapshot through `utils/sessionStorage.ts`, so editor buffers, tasks, cursor, and the case file survive a refresh within the same Mission Attempt. `utils/missions.ts` resets each attempt. The landing action opens Mission 1's briefing. `MissionIntro.tsx` carries the briefing with chapter artwork for Missions 1, 6, and 11; `EditorPanels.tsx` provides the collapsed Command Reference for all 15 missions. `VimEditor.tsx` connects editor events to validation, virtual files, and window policy. `EditorPanels.tsx` shows live checklist progress alongside draft feedback without taking editor focus. Later missions retain their current checklist and intercept. `StatusBar.tsx` shows the active limit, campaign progress, and a keyboard-accessible case-file dialog that reads the same filed entries without leaving the attempt; fixed-height message rails keep the editor layout stable. The finale replay button needs a second press and warns that filed evidence stays.
 
 ## Data Architecture
 
@@ -70,7 +70,7 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 - Overall coverage from `npm test` (c8): 100% statements and lines, 95.92% branches, 100% functions.
 - `node:test` examples and fast-check properties cover print-queue, handoff-register and sorting outcomes and their draft progress, ordered tasks, split commands, attempt transitions, early writes, mission limits, window routing, virtual-file operations, guided actions, and persisted attempt snapshots.
-- `npm run test:e2e` runs 16 Playwright tests against `http://localhost:3000/`: briefing presentation, chapter artwork geometry, the editor Command Reference, Mission 1 happy paths and rejection paths, case-file filing and refresh, all 15 mission briefings opening the editor, the Mission 5 → Chapter 2 handoff, and refresh/resume of a mid-Mission Attempt.
+- `npm run test:e2e` runs 17 Playwright tests against `http://localhost:3000/`: briefing presentation, chapter artwork geometry, the editor Command Reference, Mission 1 happy paths and rejection paths, case-file filing and refresh, the in-editor case-file dialog, all 15 mission briefings opening the editor, the Mission 5 → Chapter 2 handoff, and refresh/resume of a mid-Mission Attempt.
 - Editor chunk loading, keyboard focus, help windows, and rendered layout beyond Mission 1 still require browser verification.
 
 ## Entry Points
@@ -85,7 +85,7 @@ Delta after `c8da73d` (commits `b09a4db` and the complexity refactor):
 
 - Complexity: `VimEditor.tsx`, `StatusBar.tsx`, and `EditorPanels.tsx` now call tested pure helpers in `utils/{vimEditorRules,statusMetrics,objectivePanels}.ts`; Fallow's above-threshold functions fell from 27 to 25, with no behaviour or DOM changes.
 - Glossary alignment: `MissionIntro.tsx` copy, `.github/copilot-instructions.md`, and `.impeccable/design-{full.md,json}` use Chapter/Mission and `MISSION` wording.
-- Case file: filed once per Mission Submission from completed Task evidence and observed discoveries, stored with the validated session, shown in the Mission Debrief, and documented as a glossary term. The campaign intro and finale keep their canonical story; no missing case artwork is referenced.
+- Case file: filed once per Mission Submission from completed Task evidence and observed discoveries, stored with the validated session, shown in the Mission Debrief and an in-editor dialog, and documented as a glossary term. The campaign intro and finale keep their canonical story; no missing case artwork is referenced.
 
 Older delta across `c5031a2..` (commits `55d2ec9`, `c8da73d`):
 
