@@ -77,7 +77,7 @@ export const MissionComplete: React.FC<MissionCompleteProps> = ({
           </section>
         )}
 
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row">
+        <div className="mb-5 flex flex-wrap justify-center gap-3">
           <Button autoFocus onClick={onNext}>Next mission</Button>
           {onReplay && <Button variant="secondary" onClick={onReplay}>Replay mission</Button>}
         </div>

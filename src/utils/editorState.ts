@@ -67,7 +67,7 @@ export function updateGameState(
       ? { ...previous, cursor, mode, status: 'SUCCESS', message: '' }
       : { ...previous, cursor, mode, message: `${INCOMPLETE_WRITE} ${nextObjective}` };
   }
-  const message = objectiveAdvanced && previous.message.startsWith(INCOMPLETE_WRITE) ? '' : previous.message;
+  const message = objectiveAdvanced && typeof previous.message === 'string' && previous.message.startsWith(INCOMPLETE_WRITE) ? '' : previous.message;
   return { ...previous, cursor, mode, message };
 }
 

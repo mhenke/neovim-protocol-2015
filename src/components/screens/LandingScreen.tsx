@@ -1,12 +1,12 @@
 import React from 'react';
 import { useGame } from '../../contexts/GameContext';
-import { GameIntro } from '../narrative/GameIntro';
+import { SwitchboardScreen } from './SwitchboardScreen';
 
 export const LandingScreen: React.FC = () => {
   const { loadMission } = useGame();
 
   return (
-    <GameIntro
+    <SwitchboardScreen
       onStart={() => loadMission(0)}
     />
   );

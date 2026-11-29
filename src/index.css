@@ -408,16 +408,16 @@ body {
   border-color: var(--outline-variant);
 }
 
-/* Text Glow Effects */
-.text-glow-primary {
+/* Text Glow Effects (optional, requires .crt-effects on body) */
+.crt-effects .text-glow-primary {
   text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
 }
 
-.text-glow-tertiary {
+.crt-effects .text-glow-tertiary {
   text-shadow: 0 0 8px rgba(70, 241, 255, 0.6);
 }
 
-.text-glow-error {
+.crt-effects .text-glow-error {
   text-shadow: 0 0 8px rgba(255, 180, 171, 0.6);
 }
 

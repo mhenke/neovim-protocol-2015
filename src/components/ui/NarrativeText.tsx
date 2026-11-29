@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import { useCrtEffects } from '../../hooks/useCrtEffects';
 
 interface NarrativeTextProps {
   text: string;
@@ -24,8 +25,9 @@ export const NarrativeText: React.FC<NarrativeTextProps> = ({
   onComplete 
 }) => {
   const [index, setIndex] = useState(0);
+  const [crtEnabled] = useCrtEffects();
   const reduce = useSyncExternalStore(subscribeToMotion, () => reducedMotion().matches);
-  const complete = reveal || reduce || index >= text.length;
+  const complete = reveal || reduce || !crtEnabled || index >= text.length;
 
   useEffect(() => {
     if (complete) {

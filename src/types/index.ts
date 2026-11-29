@@ -125,12 +125,18 @@ export interface StaticMissionContent {
   tasks: TaskDefinition[];
 }
 
+export interface MissionMessageData {
+  classification: string;
+  explanation: string;
+  recovery?: string;
+}
+
 export interface GameState {
   attemptId: number;
   currentMissionIndex: number;
   mode: VimMode;
   cursor: Cursor;
-  message: string;
+  message: string | MissionMessageData;
   status: 'LANDING' | 'BOOT' | 'BRIEFING' | 'PLAYING' | 'SUCCESS' | 'GAMEOVER' | 'CHAPTER_COMPLETE';
   timeLeft: number | null;
   keystrokeCount: number;

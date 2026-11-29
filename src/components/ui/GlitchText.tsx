@@ -1,4 +1,5 @@
 import React from 'react';
+import { useCrtEffects } from '../../hooks/useCrtEffects';
 
 interface GlitchTextProps {
   text: string;
@@ -13,6 +14,7 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
   color = 'white',
   as: Tag = 'div',
 }) => {
+  const [crtEnabled] = useCrtEffects();
   const colorClasses = {
     red: 'text-error',
     blue: 'text-tertiary-container',
@@ -24,8 +26,12 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
   return (
     <Tag tabIndex={Tag === 'h1' ? -1 : undefined} className={`relative inline-block max-w-full [overflow-wrap:anywhere] font-headline font-bold tracking-widest ${colorClasses[color]} ${className}`}>
       {text}
-      <span aria-hidden="true" className="glitch-slice glitch-slice-top">{text}</span>
-      <span aria-hidden="true" className="glitch-slice glitch-slice-bottom">{text}</span>
+      {crtEnabled && (
+        <>
+          <span aria-hidden="true" className="glitch-slice glitch-slice-top">{text}</span>
+          <span aria-hidden="true" className="glitch-slice glitch-slice-bottom">{text}</span>
+        </>
+      )}
     </Tag>
   );
 };

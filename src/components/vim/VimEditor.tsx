@@ -12,7 +12,8 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { EditorState } from '@codemirror/state';
 import { getCM, Vim, vim } from '@replit/codemirror-vim';
 import { useGame } from '../../contexts/GameContext';
-import type { DraftOutcome, GuidedEdit, VimMode } from '../../types';
+import type { DraftOutcome, GuidedEdit, VimMode, MissionMessageData } from '../../types';
+import { MissionMessage } from '../ui/MissionMessage';
 import { validateTasks } from '../../utils/validateTasks';
 import { checkOpeningEdit } from '../../utils/openingPermissions';
 import {
@@ -206,14 +207,14 @@ export const VimEditor: React.FC = () => {
       publishSession();
     };
 
-    const report = (message: string) => setGameState(previous =>
+    const report = (message: string | MissionMessageData) => setGameState(previous =>
       previous.status === 'PLAYING' ? { ...previous, message } : previous,
     );
 
     const moveWindowFocus = (key: string, view: EditorView) => {
       if (!names.has(view)) return;
       const target = getWindowTarget(key, view, main, splitView.current);
-      if (!target) return report('NO WINDOW IN THAT DIRECTION');
+      if (!target) return report({ classification: "E37 // NO WINDOW", explanation: "There is no window in that direction.", recovery: "Use `:wincmd h` or `:wincmd l` to switch windows." });
       target.focus();
       sync(target, `:wincmd ${key}`);
     };
@@ -321,7 +322,7 @@ export const VimEditor: React.FC = () => {
               if (demonstrated) observed.add(demonstrated);
               proof = undefined;
               if (demonstrated === 'r') report('AETHELGARD RECORDS: Insert mode authorized. Restore the desk.');
-              else if (technique) setGameState(previous => previous.message.startsWith('AETHELGARD')
+              else if (technique) setGameState(previous => (typeof previous.message === 'string' && previous.message.startsWith('AETHELGARD'))
                 ? { ...previous, message: '' } : previous);
               for (const tx of update.transactions) {
                 if (tx.isUserEvent('undo')) observed.add('Undo');
@@ -413,7 +414,7 @@ export const VimEditor: React.FC = () => {
 
     const write = (view: EditorView, name: string, command = ':w') => {
       if (name === HELP_FILE) {
-        report("E45: 'readonly' option is set");
+        report({ classification: "E45 // READ-ONLY BUFFER", explanation: "This file cannot be modified. It is a reference document.", recovery: "Use `:q` to close this window." });
         return false;
       }
       files.write(name, view.state.doc.toString());
@@ -443,7 +444,7 @@ export const VimEditor: React.FC = () => {
       const force = argument === '!';
       switch (getQuitAction(name === HELP_FILE, view === main, splitView.current !== null)) {
         case 'close-help': return closeSplit(view, force ? ':q!' : ':q');
-        case 'reject-split': return report('CLOSE THE OTHER WINDOW FIRST');
+        case 'reject-split': return report({ classification: "E37 // SPLIT CONFLICT", explanation: "The other window must be closed before this action.", recovery: "Use `:q` in the other window first." });
         case 'close-split':
         case 'quit-main': return quitFile(view, name, force);
       }
@@ -470,18 +471,18 @@ export const VimEditor: React.FC = () => {
       const current = splitView.current;
       const action = getSplitAction(getSplitKind(current, names), 'help');
       if (action === 'focus') return current?.focus();
-      if (action === 'reject') return report('ONLY TWO WINDOWS ARE AVAILABLE');
+      if (action === 'reject') return report({ classification: "E36 // WINDOW LIMIT", explanation: "Only two windows can be open at once.", recovery: "Close one window with `:q` before opening another." });
       sync(view, `:help ${topic}`.trim());
       openSplit(HELP_FILE, helpTextFor(topic));
     });
     onEx('helpc', 'helpc', () => {
       const help = splitView.current;
-      if (!help || names.get(help) !== HELP_FILE) return report('NO HELP WINDOW TO CLOSE');
+      if (!help || names.get(help) !== HELP_FILE) return report({ classification: "E443 // NO HELP WINDOW", explanation: "There is no help window to close.", recovery: "Open help with `:help` first." });
       closeSplit(help, ':helpc');
     });
     onEx('edit', 'e', (view, currentName, name) => {
-      if (currentName === HELP_FILE) return report('CLOSE HELP WITH :q FIRST');
-      if (isOpenInOtherWindow(view, name)) return report('FILE IS ALREADY OPEN IN THE OTHER WINDOW');
+      if (currentName === HELP_FILE) return report({ classification: "E37 // HELP WINDOW ACTIVE", explanation: "Close the help window before editing files.", recovery: "Use `:q` to close the help window." });
+      if (isOpenInOtherWindow(view, name)) return report({ classification: "E37 // FILE ALREADY OPEN", explanation: "This file is already displayed in the other window.", recovery: "Switch to it with `Ctrl-w l` or close it first." });
       const result = files.open({ name, currentName, currentText: view.state.doc.toString() });
       if (result.kind === 'error') return report(result.message);
       if (name !== currentName) showFile(view, name, result.text);
@@ -491,9 +492,9 @@ export const VimEditor: React.FC = () => {
       const result = files.read(name);
       if (result.kind === 'error') return report(result.message);
       if (getSplitAction(getSplitKind(splitView.current, names), 'file') !== 'open') {
-        return report('ONLY TWO WINDOWS ARE AVAILABLE');
+        return report({ classification: "E36 // WINDOW LIMIT", explanation: "Only two windows can be open at once.", recovery: "Close one window with `:q` before opening another." });
       }
-      if (currentName === name) return report('FILE IS ALREADY OPEN IN THE OTHER WINDOW');
+      if (currentName === name) return report({ classification: "E37 // FILE ALREADY OPEN", explanation: "This file is already displayed in the other window.", recovery: "Switch to it with `Ctrl-w l` or close it first." });
       openSplit(name, result.text);
       sync(view, `:vs ${name}`);
     });
@@ -543,7 +544,7 @@ export const VimEditor: React.FC = () => {
           tabIndex={gameState.message ? 0 : undefined}
           className="h-[max(2.25rem,14dvh)] shrink-0 overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--tertiary-container)]"
         >
-          {gameState.message && <p className="mission-message break-words border border-outline bg-surface-container-low px-2 py-1 text-sm text-on-surface">{gameState.message}</p>}
+          {gameState.message && <div className="mission-message border border-outline bg-surface-container-low px-2 py-1"><MissionMessage message={gameState.message} /></div>}
         </div>
         {currentMission.inspectDraft
           ? <p role="status" className="h-[max(2.25rem,14dvh)] shrink-0 overflow-y-auto border-l-2 border-secondary px-2 text-sm text-secondary">{draft?.feedback}</p>

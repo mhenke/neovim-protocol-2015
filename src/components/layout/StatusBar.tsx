@@ -2,6 +2,7 @@ import React from 'react';
 import { useGame } from '../../contexts/GameContext';
 import { CURRICULUM } from '../../data/constants';
 import { statusMetrics } from '../../utils/statusMetrics';
+import { useCrtEffects } from '../../hooks/useCrtEffects';
 
 interface StatusBarProps {
   className?: string;
@@ -10,6 +11,7 @@ interface StatusBarProps {
 export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
   const { gameState, currentMission, caseFile } = useGame();
   const status = statusMetrics(gameState, currentMission?.config.maxKeystrokes);
+  const [crtEnabled, setCrtEnabled] = useCrtEffects();
   const dialog = React.useRef<HTMLDialogElement>(null);
   const missionId = currentMission?.config.id ?? 0;
   const chapter = currentMission?.config.chapter ?? 0;
@@ -38,7 +40,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
       </div>
       <div className="flex flex-wrap items-center gap-x-3">
         <div className="text-on-surface" aria-label="Campaign progress">
-          MISSION {missionId} / {CURRICULUM.length} · CHAPTER {chapter}
+          M{missionId}/{CURRICULUM.length}
         </div>
         <button
           type="button"
@@ -47,9 +49,15 @@ export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
         >
           Case file
         </button>
-        <div className="hidden sm:block text-on-surface">
-          STATUS: {status.statusLabel}
-        </div>
+        <button
+          type="button"
+          className="min-h-11 px-2 text-on-surface-variant hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)]"
+          onClick={() => setCrtEnabled(!crtEnabled)}
+          aria-pressed={crtEnabled}
+          title={crtEnabled ? 'Disable CRT effects' : 'Enable CRT effects'}
+        >
+          {crtEnabled ? 'CRT: ON' : 'CRT: OFF'}
+        </button>
       </div>
       <dialog
         ref={dialog}
@@ -58,7 +66,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
       >
         <h2 className="font-headline font-bold text-primary-container">ROOK / CASE FILE</h2>
         <p className="mt-1 font-mono text-xs text-tertiary-container">
-          MISSION {missionId} / {CURRICULUM.length} · CHAPTER {chapter}
+          MISSION {missionId} / {CURRICULUM.length} · CHAPTER {chapter} · {status.cursor} · {status.statusLabel}
         </p>
         <div className="mt-3 max-h-[50dvh] overflow-y-auto" role="region" aria-label="Recovered evidence">
           {caseFile.length === 0 ? (
@@ -77,6 +85,12 @@ export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
             </ol>
           )}
         </div>
+        {currentMission && (
+          <section className="mt-3 border-t border-outline pt-2" aria-label="Current lead">
+            <h3 className="font-label text-xs text-secondary">Current lead</h3>
+            <p className="font-mono text-xs text-on-surface-variant">{currentMission.config.objective}</p>
+          </section>
+        )}
         {currentMission && currentMission.config.newKeys.length > 0 && (
           <section className="mt-3 border-t border-outline pt-2" aria-label="Learned skills">
             <h3 className="font-label text-xs text-secondary">Learned skills</h3>
