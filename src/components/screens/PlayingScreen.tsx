@@ -6,7 +6,7 @@ import { GlitchText } from '../ui/GlitchText';
 import { VimEditor } from '../vim/VimEditor';
 
 export const PlayingScreen: React.FC = () => {
-  const { currentLevel } = useGame();
+  const { currentMission } = useGame();
 
   return (
     <TerminalLayout variant="editor" footer={<StatusBar />}>
@@ -18,7 +18,7 @@ export const PlayingScreen: React.FC = () => {
           <GlitchText as="h1" text="NEOVIM PROTOCOL: 2015" className="text-sm sm:text-xl" color="green" />
         </div>
         <p className="text-xs text-on-surface sm:text-sm">
-          {currentLevel?.config.chapterTitle} · Mission {currentLevel?.config.id}
+          {currentMission?.config.chapterTitle} · Mission {currentMission?.config.id}
         </p>
       </header>
 

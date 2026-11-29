@@ -1,5 +1,5 @@
 # Project Documentation
-> Updated: 2026-11-29T20:51:17Z | Mode: DELTA (native tools)
+> Updated: 2026-11-29T20:59:09Z | Mode: DELTA (native tools)
 
 ## Tech Stack
 
@@ -33,7 +33,7 @@ Client-only single-page game. React selects the campaign screen and manages timi
 | `src/services/` | Static narrative lookup. |
 | `e2e/`, `playwright.config.ts` | Browser tests for Mission 1 presentation, happy paths, and rejection paths; dev server runs at the URL root. |
 | `docs/`, `resources/` | Curriculum and narrative design, official Neovim reference copies, and provenance. |
-| `docs/neovim-protocol-artwork/` | Supplied chapter banners and mission stills. The app bundles the three chapter WebPs used by `LevelIntro.tsx` and the porter still used by `LevelComplete.tsx`; asset filenames retain their original `episode-*` names. |
+| `docs/neovim-protocol-artwork/` | Supplied chapter banners and mission stills. The app bundles the three chapter WebPs used by `MissionIntro.tsx` and the porter still used by `MissionComplete.tsx`; asset filenames retain their original `episode-*` names. |
 | `dist/`, `graphify-out/` | Ignored build output and local code graph. |
 
 ## Code Style Conventions
@@ -44,7 +44,7 @@ Components are PascalCase `.tsx` files. Utilities are camelCase `.ts` files, gen
 
 `App.tsx` maps campaign status to screens. It starts loading `PlayingScreen` and CodeMirror after the player leaves the landing screen; the playing route shows a loading state or a reload action if the editor chunk fails to load.
 
-`GameContext.tsx` applies transitions and ticks the countdown during timed play. It also restores and saves a validated snapshot through `utils/sessionStorage.ts`, so editor buffers, tasks, and cursor survive a refresh within the same Mission Attempt. `utils/levels.ts` resets each attempt. The landing action opens Mission 1's briefing. `LevelIntro.tsx` carries the briefing with chapter artwork for Missions 1, 6, and 11; `EditorPanels.tsx` provides the collapsed Command Reference for all 15 missions. `VimEditor.tsx` connects editor events to validation, virtual files, and window policy. `EditorPanels.tsx` shows live checklist progress alongside draft feedback without taking editor focus. Later missions retain their current checklist and intercept. `StatusBar.tsx` shows the active limit.
+`GameContext.tsx` applies transitions and ticks the countdown during timed play. It also restores and saves a validated snapshot through `utils/sessionStorage.ts`, so editor buffers, tasks, and cursor survive a refresh within the same Mission Attempt. `utils/missions.ts` resets each attempt. The landing action opens Mission 1's briefing. `MissionIntro.tsx` carries the briefing with chapter artwork for Missions 1, 6, and 11; `EditorPanels.tsx` provides the collapsed Command Reference for all 15 missions. `VimEditor.tsx` connects editor events to validation, virtual files, and window policy. `EditorPanels.tsx` shows live checklist progress alongside draft feedback without taking editor focus. Later missions retain their current checklist and intercept. `StatusBar.tsx` shows the active limit.
 
 ## Data Architecture
 
@@ -68,7 +68,7 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 - Overall coverage from `npm test` (c8): 99.83% statements and lines, 96.34% branches, 100% functions.
 - `node:test` examples and fast-check properties cover print-queue, handoff-register and sorting outcomes and their draft progress, ordered tasks, split commands, attempt transitions, early writes, mission limits, window routing, virtual-file operations, guided actions, and persisted attempt snapshots.
-- `npm run test:e2e` runs 10 Playwright tests against `http://localhost:3000/`: briefing presentation, chapter artwork, the editor Command Reference, Mission 1 happy paths, and rejection paths (early write, wrong note, wrong deletion, undo, Insert lock, retry, incomplete draft).
+- `npm run test:e2e` runs 11 Playwright tests against `http://localhost:3000/`: briefing presentation, chapter artwork, the editor Command Reference, Mission 1 happy paths, and rejection paths (early write, wrong note, wrong deletion, undo, Insert lock, retry, incomplete draft).
 - Editor chunk loading, keyboard focus, help windows, and rendered layout beyond Mission 1 still require browser verification.
 
 ## Entry Points
@@ -79,14 +79,14 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 ## Changed Files
 
-Delta against `8915361` (commit `670dd9b`):
+Delta across `670dd9b..` (commits `670dd9b`, `0e44881`, `cee9db4` and the current Mission rename):
 
-- Naming and state: `src/types/index.ts`, `src/data/{constants,constants_static}.ts`, `src/contexts/GameContext.tsx`, `src/App.tsx`, `src/services/narrativeService.ts`, `src/utils/{sessionStorage.ts,editorState.test.mjs}`, `src/components/layout/StatusBar.tsx`, and the renamed `src/components/{narrative/{ChapterComplete,ChapterFrame},screens/ChapterCompleteScreen}.tsx`. Episode terminology is now Chapter throughout the app.
-- Presentation: `src/components/narrative/LevelIntro.tsx`, `src/components/screens/BriefingScreen.tsx`, `src/components/vim/EditorPanels.tsx`, and `e2e/mission1.spec.ts`.
-- Guidance and tooling: `AGENTS.md`, `README.md`, `docs/{LEARNING_DESIGN,LEVEL}.md`, `.gitignore`, `index.html`, `package.json`, `package-lock.json`, and `playwright.config.ts`.
+- Naming and state: `src/types/index.ts`, `src/data/{constants,constants_static}.ts`, `src/contexts/GameContext.tsx`, `src/App.tsx`, `src/services/narrativeService.ts`, `src/utils/sessionStorage.ts`, `src/components/layout/StatusBar.tsx`, and the renamed `src/components/{narrative/{ChapterComplete,ChapterFrame},screens/ChapterCompleteScreen}.tsx`. Episode is now Chapter; Level is now Mission throughout the app.
+- Presentation: `src/components/narrative/MissionIntro.tsx`, `src/components/narrative/MissionComplete.tsx`, `src/components/screens/MissionCompleteScreen.tsx`, `src/components/screens/BriefingScreen.tsx`, `src/components/vim/EditorPanels.tsx`, and `e2e/mission1.spec.ts`. `src/utils/levels.ts` is now `src/utils/missions.ts`.
+- Guidance and tooling: `AGENTS.md`, `README.md`, `DESIGN.md`, `docs/{LEARNING_DESIGN,LEVEL,NEOVIM_BEHAVIOR_AUDIT}.md`, `.github/copilot-instructions.md`, `.gitignore`, `index.html`, `package.json`, `package-lock.json`, and `playwright.config.ts`.
 
-New `@playwright/test` dependency with an `e2e/` suite; no production framework swap, auth change, or data-store change. The dev/production base split is already recorded in `AGENTS.md`.
+New `@playwright/test` dependency with an `e2e/` suite; no production framework swap, auth change, or data-store change. `sessionStorage.ts` migrates legacy `level`/`EPISODE_COMPLETE` keys so existing resumes survive both renames. The dev/production base split is already recorded in `AGENTS.md`.
 
 ## Last Scanned
 
-2026-11-29T20:51:17Z
+2026-11-29T20:59:09Z

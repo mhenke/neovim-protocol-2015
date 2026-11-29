@@ -5,15 +5,15 @@ import { ChapterComplete } from '../narrative/ChapterComplete';
 import { GameComplete } from '../narrative/GameComplete';
 
 export const ChapterCompleteScreen: React.FC = () => {
-  const { currentLevel, loadLevel, setGameState } = useGame();
+  const { currentMission, loadMission, setGameState } = useGame();
 
-  const chapter = currentLevel?.config.chapter ?? 1;
+  const chapter = currentMission?.config.chapter ?? 1;
 
   if (chapter === 3) {
     return (
       <GameComplete
         onReplay={() => {
-          loadLevel(0);
+          loadMission(0);
         }}
         onMainMenu={() => {
           setGameState(prev => ({ ...prev, status: 'LANDING' }));
@@ -35,8 +35,8 @@ export const ChapterCompleteScreen: React.FC = () => {
       chapter={chapterCompleteData}
       character={chapterCompleteContent.character}
       onNext={() => {
-        if (currentLevel) {
-          loadLevel(currentLevel.config.id);
+        if (currentMission) {
+          loadMission(currentMission.config.id);
         }
       }}
     />

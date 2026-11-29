@@ -4,7 +4,7 @@ Adopt the role of a critical collaborator, not a supportive assistant. Your job 
 
 ## Project Overview
 - **Neovim Protocol: 2015** is a keyboard-driven terminal game teaching Neovim through a cyberpunk narrative and 15 static challenges.
-- The browser editor uses CodeMirror's Vim mode; level data lives in `src/data/constants_static.ts`.
+- The browser editor uses CodeMirror's Vim mode; mission data lives in `src/data/constants_static.ts`.
 - The game has no AI service or API-key requirement.
 
 ## Key Architecture & Files
@@ -13,7 +13,7 @@ Adopt the role of a critical collaborator, not a supportive assistant. Your job 
 - **src/components/vim/VimEditor.tsx**: CodeMirror integration; **src/utils/virtualFiles.ts** owns mission files and unsaved buffers.
 - **src/utils/validateTasks.ts**: Task completion logic.
 - **docs/NARRATIVE_DESIGN.md** and **docs/STORY_ARC.md**: Current narrative design.
-- **README.md**: High-level project and setup info.
+- **README.md**: High-mission project and setup info.
 
 ## Developer Workflows
 - **Install**: `npm install`
@@ -23,16 +23,16 @@ Adopt the role of a critical collaborator, not a supportive assistant. Your job 
 
 ## Project-Specific Conventions
 - **Vim Behavior**: Teach real Neovim editing actions. Document simulator differences in `docs/NEOVIM_BEHAVIOR_AUDIT.md`.
-- **Task Validation**: Each level/task has explicit validation logic; update both the logic and documentation when making changes.
+- **Task Validation**: Each mission/task has explicit validation logic; update both the logic and documentation when making changes.
 - **Documentation**: All curriculum or logic changes must be logged in `docs/TASK_VALIDATION.md` and/or `docs/NEOVIM_BEHAVIOR_AUDIT.md`.
 - **Keyboard Play**: Preserve keyboard focus and progression without a pointer.
 
 ## Integration & Data Flow
-- **Game State**: Managed in React state, with level/task progression driven by user keystrokes and validation logic.
+- **Game State**: Managed in React state, with mission/task progression driven by user keystrokes and validation logic.
 - **Content**: Static files and objectives ship with the app; no runtime content generation.
 
 ## Examples
-- To add a level: Update `src/data/constants.ts` and `src/data/constants_static.ts`, then document the validation in `docs/TASK_VALIDATION.md`.
+- To add a mission: Update `src/data/constants.ts` and `src/data/constants_static.ts`, then document the validation in `docs/TASK_VALIDATION.md`.
 - To change navigation or validation: update its behavior, regression tests, and audit documentation.
 
 ---

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Text } from '@codemirror/state';
 import { validateTasks } from './validateTasks.ts';
 import fc from 'fast-check';
-import { STATIC_LEVELS } from '../data/constants_static.ts';
+import { STATIC_MISSIONS } from '../data/constants_static.ts';
 
 const task = (type, value, extra = {}) => ({
   description: 'objective', type, completed: false, ...(value === undefined ? {} : { value }), ...extra,
@@ -56,7 +56,7 @@ test('contains and missing objectives agree with the current file contents', () 
 });
 
 test('the split lesson accepts the browser-safe Ex command only after opening the split', () => {
-  const mission = STATIC_LEVELS[11];
+  const mission = STATIC_MISSIONS[11];
   const objectives = mission.tasks.map(item => ({ ...item, completed: false }));
   const context = { ...snapshot, doc: Text.of(mission.initialText), cursor: { x: 0, y: 0 } };
 
@@ -81,15 +81,15 @@ test('already-satisfied buffer edits cascade once earlier objectives finish', ()
 });
 
 test('line yanks require the intended location', () => {
-  const primaryYank = { ...STATIC_LEVELS[4].tasks[0], completed: false };
-  const context = { ...snapshot, doc: Text.of(STATIC_LEVELS[4].initialText), keys: ['y', 'y'] };
+  const primaryYank = { ...STATIC_MISSIONS[4].tasks[0], completed: false };
+  const context = { ...snapshot, doc: Text.of(STATIC_MISSIONS[4].initialText), keys: ['y', 'y'] };
   assert.equal(validateTasks([primaryYank], { ...context, cursor: { x: 0, y: 2 } })[0].completed, false);
   assert.equal(validateTasks([primaryYank], { ...context, cursor: { x: 0, y: 1 } })[0].completed, true);
 });
 
 test('Visual objectives require the key and target', () => {
-  const visual = { ...STATIC_LEVELS[4].tasks[4], completed: false };
-  const context = { ...snapshot, doc: Text.of(STATIC_LEVELS[4].initialText), mode: 'VISUAL', keys: ['v'] };
+  const visual = { ...STATIC_MISSIONS[4].tasks[4], completed: false };
+  const context = { ...snapshot, doc: Text.of(STATIC_MISSIONS[4].initialText), mode: 'VISUAL', keys: ['v'] };
   assert.equal(validateTasks([visual], { ...context, cursor: { x: 0, y: 6 } })[0].completed, false);
   assert.equal(validateTasks([visual], { ...context, cursor: { x: 'signal: '.length, y: 6 } })[0].completed, true);
 });
@@ -123,13 +123,13 @@ test('cursor objectives accept every occurrence and reject positions outside the
   ), { seed: 20261134, numRuns: 200 });
 });
 
-const missionObjectives = id => STATIC_LEVELS[id].tasks.map(item => ({ ...item, completed: false }));
-const missionSnapshot = (id, lines = STATIC_LEVELS[id].initialText, extra = {}) => ({
+const missionObjectives = id => STATIC_MISSIONS[id].tasks.map(item => ({ ...item, completed: false }));
+const missionSnapshot = (id, lines = STATIC_MISSIONS[id].initialText, extra = {}) => ({
   doc: Text.of(lines), cursor: { x: 0, y: 0 }, mode: 'NORMAL', keys: [], ...extra,
 });
 
 test('relay configuration requires both copied keys in their labelled sections', () => {
-  const initial = STATIC_LEVELS[4].initialText;
+  const initial = STATIC_MISSIONS[4].initialText;
   let objectives = missionObjectives(4);
   const step = (lines, cursor, keys = []) => {
     objectives = validateTasks(objectives, missionSnapshot(4, lines, { cursor, keys }));
@@ -146,7 +146,7 @@ test('relay configuration requires both copied keys in their labelled sections',
 });
 
 test('firewall validation requires the policy itself to deny Watcher', () => {
-  const initial = STATIC_LEVELS[6].initialText;
+  const initial = STATIC_MISSIONS[6].initialText;
   const wrong = initial.map(line => line.replace('<temporary>', 'deny').replace('delete_me and_space', ''));
   assert.equal(validateTasks(missionObjectives(6), missionSnapshot(6, wrong))[0].completed, false);
   const fixed = initial.map(line => line.replace('"policy": "allow"', '"policy": "deny"').replace('delete_me and_space', ''));
@@ -155,14 +155,14 @@ test('firewall validation requires the policy itself to deny Watcher', () => {
 
 test('centering is credited only on the error signature', () => {
   const objectives = missionObjectives(7).slice(1, 2);
-  const context = missionSnapshot(7, STATIC_LEVELS[7].initialText, { keys: ['z', 'z'] });
+  const context = missionSnapshot(7, STATIC_MISSIONS[7].initialText, { keys: ['z', 'z'] });
   assert.equal(validateTasks(objectives, context)[0].completed, false);
   assert.equal(validateTasks(objectives, { ...context, cursor: { x: 7, y: 21 } })[0].completed, true);
 });
 
 test('bracket inspection requires the percent motion on the opening parenthesis', () => {
   const objective = missionObjectives(9)[1];
-  const context = missionSnapshot(9, STATIC_LEVELS[9].targetText, { keys: ['%'] });
+  const context = missionSnapshot(9, STATIC_MISSIONS[9].targetText, { keys: ['%'] });
   assert.equal(validateTasks([objective], { ...context, cursor: { x: 0, y: 0 }, keys: [] })[0].completed, false);
   assert.equal(validateTasks([objective], { ...context, cursor: { x: 'process'.length, y: 0 } })[0].completed, true);
 });
@@ -171,19 +171,19 @@ test('all hostile routines must be commented before the watchdog is disabled', (
   const partial = ['// security_daemon.js', '//   exec_purge();', 'exec_alert();', 'exec_lockdown();'];
   const objectives = missionObjectives(8);
   assert.equal(validateTasks(objectives, missionSnapshot(8, partial, { keys: ['V'] })).at(-1).completed, false);
-  assert.ok(validateTasks(missionObjectives(8), missionSnapshot(8, STATIC_LEVELS[8].targetText, { keys: ['V'] })).every(item => item.completed));
+  assert.ok(validateTasks(missionObjectives(8), missionSnapshot(8, STATIC_MISSIONS[8].targetText, { keys: ['V'] })).every(item => item.completed));
 });
 
 test('substitution preserves clean memory and produces both purged tokens', () => {
   const deleted = ['// memory_map.dat', 'TOKEN_CLEAN'];
   assert.equal(validateTasks(missionObjectives(13), missionSnapshot(13, deleted))[0].completed, false);
-  assert.equal(validateTasks(missionObjectives(13), missionSnapshot(13, STATIC_LEVELS[13].targetText))[0].completed, true);
+  assert.equal(validateTasks(missionObjectives(13), missionSnapshot(13, STATIC_MISSIONS[13].targetText))[0].completed, true);
 });
 
 test('the jump lesson requires marking, visiting the target, and returning', () => {
   let objectives = missionObjectives(14);
   const step = (y, keys = []) => {
-    objectives = validateTasks(objectives, missionSnapshot(14, STATIC_LEVELS[14].initialText, { cursor: { x: 0, y }, keys }));
+    objectives = validateTasks(objectives, missionSnapshot(14, STATIC_MISSIONS[14].initialText, { cursor: { x: 0, y }, keys }));
   };
   step(0, ['m', 'a']);
   assert.equal(objectives[0].completed, false);
@@ -198,7 +198,7 @@ test('the jump lesson requires marking, visiting the target, and returning', () 
 });
 
 test('the Final Gate requires Rook’s authorization and an active redirect for Echo', () => {
-  const final = STATIC_LEVELS[15].initialText.map(line => line
+  const final = STATIC_MISSIONS[15].initialText.map(line => line
     .replace('[LOCKED]', '[UNLOCKED]')
     .replace('KEY: [REDACTED]', 'KEY: 8c6f-a1e4-b3d8-2a9f')
     .replace('[NONE]', '[ROOK]'));

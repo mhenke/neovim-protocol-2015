@@ -12,7 +12,7 @@ Use this map after defining the encounter in [mission design](LEVEL.md). A skill
 
 ## Playable curriculum sequence
 
-| Levels | Focus | Practice |
+| Missions | Focus | Practice |
 | --- | --- | --- |
 | 1 | Repair the print queue | Guide `j`, assess `dd` on the failed job, require jumping to Rook’s field note with `:help rook` and closing help with `:helpc` or `:q`, then write with `:w`. Plain `:help` still opens the main contents. Offer `u` for recovery. |
 | 2 | Repair the handoff register | Assess `r` on the smudged operator, then unlock Insert mode and assess restoring the desk’s missing `&`. The original and cancelled booking are protected. |
@@ -54,28 +54,28 @@ This map follows the official [documentation index](https://neovim.io/doc/user/)
 
 | Topic | Coverage |
 | --- | --- |
-| [starting](https://neovim.io/doc/user/starting/#starting) | Level 1 introduces modes and help; the Neovim startup CLI is not simulated. |
-| [edit-files](https://neovim.io/doc/user/editing/#edit-files) | `:w` throughout; `:e` in level 5, using virtual files. |
-| [motion.txt](https://neovim.io/doc/user/motion/#motion.txt) | Navigation starts in level 1 and recurs throughout. |
+| [starting](https://neovim.io/doc/user/starting/#starting) | Mission 1 introduces modes and help; the Neovim startup CLI is not simulated. |
+| [edit-files](https://neovim.io/doc/user/editing/#edit-files) | `:w` throughout; `:e` in mission 5, using virtual files. |
+| [motion.txt](https://neovim.io/doc/user/motion/#motion.txt) | Navigation starts in mission 1 and recurs throughout. |
 | [scrolling](https://neovim.io/doc/user/scroll/#scrolling) | The local help lists `Ctrl-d` and `Ctrl-u`. |
-| [insert.txt](https://neovim.io/doc/user/insert/#insert.txt) | Level 2 unlocks Insert mode after the operator repair and teaches it by restoring the desk. |
-| [change.txt](https://neovim.io/doc/user/change/#change.txt) | Level 1 introduces line deletion; levels 2–3 practice replacement and deletion. |
-| [undo-redo](https://neovim.io/doc/user/undo/#undo-redo) | Level 3 practices `u` and `Ctrl-r`. |
-| [repeat.txt](https://neovim.io/doc/user/repeat/#repeat.txt) | Level 3 repeats an edit with `.`; scripting and debugging are not taught. |
-| [visual-mode](https://neovim.io/doc/user/visual/#visual-mode) | Characterwise selection starts in level 4; linewise selection follows in level 8. Visual Block is not a required playable lesson. |
-| [various](https://neovim.io/doc/user/various/#various) | Help and quitting are introduced in level 1; the chapter's full command set is not taught. |
+| [insert.txt](https://neovim.io/doc/user/insert/#insert.txt) | Mission 2 unlocks Insert mode after the operator repair and teaches it by restoring the desk. |
+| [change.txt](https://neovim.io/doc/user/change/#change.txt) | Mission 1 introduces line deletion; missions 2–3 practice replacement and deletion. |
+| [undo-redo](https://neovim.io/doc/user/undo/#undo-redo) | Mission 3 practices `u` and `Ctrl-r`. |
+| [repeat.txt](https://neovim.io/doc/user/repeat/#repeat.txt) | Mission 3 repeats an edit with `.`; scripting and debugging are not taught. |
+| [visual-mode](https://neovim.io/doc/user/visual/#visual-mode) | Characterwise selection starts in mission 4; linewise selection follows in mission 8. Visual Block is not a required playable lesson. |
+| [various](https://neovim.io/doc/user/various/#various) | Help and quitting are introduced in mission 1; the chapter's full command set is not taught. |
 | [crash-recovery](https://neovim.io/doc/user/recover/#crash-recovery) | Neovim swap-file recovery is not simulated; a browser reload restarts the campaign. |
 
 ### Advanced editing
 
 | Topic | Coverage |
 | --- | --- |
-| [cmdline](https://neovim.io/doc/user/cmdline/#cmdline) | Basic Ex commands start in level 1; advanced command-line editing is not taught. |
+| [cmdline](https://neovim.io/doc/user/cmdline/#cmdline) | Basic Ex commands start in mission 1; advanced command-line editing is not taught. |
 | [options](https://neovim.io/doc/user/options/#options) | Not taught. |
-| [pattern-searches](https://neovim.io/doc/user/pattern/#pattern-searches) | Search in level 7 and substitution in level 13; not a complete Vim-regexp course. |
+| [pattern-searches](https://neovim.io/doc/user/pattern/#pattern-searches) | Search in mission 7 and substitution in mission 13; not a complete Vim-regexp course. |
 | [key-mapping](https://neovim.io/doc/user/map/#key-mapping) | Not taught. |
 | [tags](https://neovim.io/doc/user/tagsrch/#tags) | Not taught. |
-| [windows](https://neovim.io/doc/user/windows/#windows) | A two-window split is practiced in level 11; virtual file opening starts in level 5. |
+| [windows](https://neovim.io/doc/user/windows/#windows) | A two-window split is practiced in mission 11; virtual file opening starts in mission 5. |
 | [tabpage](https://neovim.io/doc/user/tabpage/#tabpage) | Not taught. |
 | [spell](https://neovim.io/doc/user/spell/#spell) | Not taught. |
 | [diff](https://neovim.io/doc/user/diff/#diff) | Not taught. |

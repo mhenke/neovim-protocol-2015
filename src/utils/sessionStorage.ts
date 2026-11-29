@@ -5,7 +5,7 @@ const SESSION_KEY = 'neovim-protocol-2015-session-v1';
 const STATUSES = new Set(['LANDING', 'BOOT', 'BRIEFING', 'PLAYING', 'SUCCESS', 'GAMEOVER', 'CHAPTER_COMPLETE']);
 const MODES = new Set<string>(Object.values(VimMode));
 
-interface SavedLevel {
+interface SavedMission {
   id: number;
   tasks: Task[];
   observed?: string[];
@@ -14,7 +14,7 @@ interface SavedLevel {
 interface StoredSession {
   version: 1;
   gameState: GameState;
-  level: SavedLevel | null;
+  mission: SavedMission | null;
   editor: EditorSession | null;
 }
 
@@ -40,9 +40,9 @@ const isGameState = (value: unknown): value is GameState => {
   if (!isRecord(value)) return false;
   const cursor = value.cursor;
   return Number.isSafeInteger(value.attemptId)
-    && Number.isSafeInteger(value.currentLevelIndex)
-    && (value.currentLevelIndex as number) >= 0
-    && (value.currentLevelIndex as number) <= CURRICULUM.length
+    && Number.isSafeInteger(value.currentMissionIndex)
+    && (value.currentMissionIndex as number) >= 0
+    && (value.currentMissionIndex as number) <= CURRICULUM.length
     && MODES.has(String(value.mode))
     && STATUSES.has(String(value.status))
     && isRecord(cursor)
@@ -56,7 +56,7 @@ const isGameState = (value: unknown): value is GameState => {
 const isEditorSession = (value: unknown): value is EditorSession => {
   if (!isRecord(value) || !isRecord(value.files)) return false;
   return Number.isSafeInteger(value.attemptId)
-    && Number.isSafeInteger(value.levelId)
+    && Number.isSafeInteger(value.missionId)
     && isStringMap(value.files.saved)
     && isStringMap(value.files.buffers)
     && typeof value.mainFile === 'string'
@@ -75,23 +75,38 @@ const isEditorSession = (value: unknown): value is EditorSession => {
 
 const isStoredSession = (value: unknown): value is StoredSession => {
   if (!isRecord(value) || value.version !== 1 || !isGameState(value.gameState)) return false;
-  const { level, editor, gameState } = value;
-  if (level === null) return editor === null;
-  if (!isRecord(level) || !Number.isSafeInteger(level.id)
-    || !Array.isArray(level.tasks) || !level.tasks.every(isTask)
-    || (level.observed !== undefined && !isStringArray(level.observed))) return false;
-  const config = CURRICULUM[gameState.currentLevelIndex];
+  const { mission, editor, gameState } = value;
+  if (mission === null) return editor === null;
+  if (!isRecord(mission) || !Number.isSafeInteger(mission.id)
+    || !Array.isArray(mission.tasks) || !mission.tasks.every(isTask)
+    || (mission.observed !== undefined && !isStringArray(mission.observed))) return false;
+  const config = CURRICULUM[gameState.currentMissionIndex];
   return (editor === null || (isEditorSession(editor)
     && editor.attemptId === gameState.attemptId
-    && editor.levelId === level.id))
-    && (!config || editor === null || (isEditorSession(editor) && editor.levelId === config.id));
+    && editor.missionId === mission.id))
+    && (!config || editor === null || (isEditorSession(editor) && editor.missionId === config.id));
+};
+
+// v1 saves used level/episode keys; keep existing resumes working after the rename.
+const migrateSession = (value: unknown): unknown => {
+  if (!isRecord(value)) return value;
+  const gameState = isRecord(value.gameState) ? {
+    ...value.gameState,
+    currentMissionIndex: value.gameState.currentMissionIndex ?? value.gameState.currentLevelIndex,
+    status: value.gameState.status === 'EPISODE_COMPLETE' ? 'CHAPTER_COMPLETE' : value.gameState.status,
+  } : value.gameState;
+  const editor = isRecord(value.editor) ? {
+    ...value.editor,
+    missionId: value.editor.missionId ?? value.editor.levelId,
+  } : value.editor;
+  return { ...value, mission: value.mission ?? value.level, gameState, editor };
 };
 
 export function loadSession(): StoredSession | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
-    const saved: unknown = JSON.parse(raw);
+    const saved = migrateSession(JSON.parse(raw) as unknown);
     return isStoredSession(saved) ? saved : null;
   } catch {
     return null;

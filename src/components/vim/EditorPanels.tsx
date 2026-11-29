@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import type { DraftOutcome, Level } from '../../types';
+import type { DraftOutcome, Mission } from '../../types';
 
-export const MissionObjectives: React.FC<{ level: Level; draft: DraftOutcome | null }> = ({ level, draft }) => {
-  const { config, hints, tasks } = level;
+export const MissionObjectives: React.FC<{ mission: Mission; draft: DraftOutcome | null }> = ({ mission, draft }) => {
+  const { config, hints, tasks } = mission;
   const panel = useRef<HTMLElement>(null);
   const currentGuideStep = useRef<HTMLLIElement>(null);
   const guide = draft && [...draft.steps, {
@@ -56,7 +56,7 @@ export const MissionObjectives: React.FC<{ level: Level; draft: DraftOutcome | n
             })}
           </ol>
         </>
-      ) : !level.inspectDraft && (
+      ) : !mission.inspectDraft && (
         <>
           <div className={`border bg-surface-container-high p-2 ${activeTask ? 'border-[color:var(--secondary-container)] text-on-surface' : 'border-[color:var(--primary-container)] text-primary-container'}`}>
             {activeTask ? (

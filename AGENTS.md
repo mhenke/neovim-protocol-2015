@@ -15,7 +15,7 @@ Keep the 15-mission campaign deterministic, client-only, and playable by keyboar
 2. **Continuity:** Check the affected entry in the [mission map](docs/LEVEL.md). Distinguish playable behavior from proposals. Update the briefing, starting files, and debrief together when their facts change; check that the next Mission uses the lead Rook earned.
 3. **Learning:** Use the [learning progression](docs/LEARNING_DESIGN.md#foundation--efficiency--mastery) when changing a checklist or introducing a command. Explain new techniques on first use and leave familiar techniques as reminders. Mission 15 uses previously taught skills.
 4. **Validation:** Use [technical validation](docs/TASK_VALIDATION.md) when changing task evidence or submission. Accept equivalent solutions to Outcome Tasks; require a specific action only for an Action Task. Verify the Mission Outcome independently of checklist progress.
-5. **Content location:** Keep curriculum config in `src/data/constants.ts`, narrative and content in `src/data/constants_static.ts`, and flow in `src/App.tsx` + `GameContext`. `resolveLevelLoad` assembles them. Put per-level facts in data; reuse the shared intro, editor, and debrief screens instead of adding per-Mission screens.
+5. **Content location:** Keep curriculum config in `src/data/constants.ts`, narrative and content in `src/data/constants_static.ts`, and flow in `src/App.tsx` + `GameContext`. `resolveMissionLoad` assembles them. Put per-Mission facts in data; reuse the shared intro, editor, and debrief screens instead of adding per-Mission screens.
 
 ## Change the simulator or presentation
 

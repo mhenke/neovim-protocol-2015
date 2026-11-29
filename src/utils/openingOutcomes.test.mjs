@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fc from 'fast-check';
-import { STATIC_LEVELS } from '../data/constants_static.ts';
+import { STATIC_MISSIONS } from '../data/constants_static.ts';
 import { handoffRegister, previewArchive, previewHandoffRegister, previewPrintQueue } from './openingOutcomes.ts';
 import { checkOpeningEdit } from './openingPermissions.ts';
 
-const draft = id => STATIC_LEVELS[id].initialText.join('\n');
-const check = (id, text) => STATIC_LEVELS[id].inspectDraft(text);
+const draft = id => STATIC_MISSIONS[id].initialText.join('\n');
+const check = (id, text) => STATIC_MISSIONS[id].inspectDraft(text);
 const progress = (id, text) => check(id, text).steps.map(step => step.completed);
 
 test('opening permissions distinguish technique evidence, protected records, and free edits', () => {

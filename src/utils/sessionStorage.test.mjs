@@ -13,7 +13,7 @@ const session = {
   version: 1,
   gameState: {
     attemptId: 3,
-    currentLevelIndex: 0,
+    currentMissionIndex: 0,
     mode: 'NORMAL',
     cursor: { x: 2, y: 1 },
     message: '',
@@ -21,14 +21,14 @@ const session = {
     timeLeft: null,
     keystrokeCount: 12,
   },
-  level: {
+  mission: {
     id: 1,
     tasks: [{ type: 'contains', value: 'x', description: 'Removed the job.', completed: true }],
     observed: ['dd'],
   },
   editor: {
     attemptId: 3,
-    levelId: 1,
+    missionId: 1,
     files: { saved: { 'print.queue': '# queue' }, buffers: {} },
     mainFile: 'print.queue',
     mainText: '# queue',
@@ -47,6 +47,25 @@ test('session storage round-trips a playable attempt', () => {
   globalThis.localStorage = new MemoryStorage();
   saveSession(session);
   assert.deepEqual(loadSession(), session);
+});
+
+test('session storage resumes saves written with level and episode keys', () => {
+  globalThis.localStorage = new MemoryStorage();
+  const legacy = {
+    ...session,
+    gameState: { ...session.gameState, currentLevelIndex: session.gameState.currentMissionIndex, status: 'EPISODE_COMPLETE' },
+    level: session.mission,
+    editor: { ...session.editor, levelId: session.editor.missionId },
+  };
+  delete legacy.gameState.currentMissionIndex;
+  delete legacy.mission;
+  delete legacy.editor.missionId;
+  localStorage.setItem('neovim-protocol-2015-session-v1', JSON.stringify(legacy));
+  const restored = loadSession();
+  assert.equal(restored.mission.id, 1);
+  assert.equal(restored.gameState.currentMissionIndex, 0);
+  assert.equal(restored.gameState.status, 'CHAPTER_COMPLETE');
+  assert.equal(restored.editor.missionId, 1);
 });
 
 test('session storage ignores corrupt and mismatched attempts', () => {

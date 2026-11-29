@@ -132,7 +132,7 @@ Map: GLOSSARY.md
 Map: src/components/ui/Button.tsx
 Map: src/components/ui/StoryPanel.tsx
 Map: src/components/ui/CharacterPortrait.tsx
-Map: src/components/narrative/LevelIntro.tsx
+Map: src/components/narrative/MissionIntro.tsx
 Map: src/components/vim/EditorPanels.tsx
 Map: src/components/screens/PlayingScreen.tsx
 Full: .impeccable/design-full.md (read a section when you need its detail)

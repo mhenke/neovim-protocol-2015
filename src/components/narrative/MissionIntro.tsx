@@ -10,8 +10,8 @@ const chapterArtwork: Partial<Record<number, string>> = {
   11: new URL('../../../docs/neovim-protocol-artwork/webp/episodes/episode-03-the-core.webp', import.meta.url).href,
 };
 
-interface LevelIntroProps {
-  level: {
+interface MissionIntroProps {
+  mission: {
     number: number;
     title: string;
     chapter: string;
@@ -22,12 +22,12 @@ interface LevelIntroProps {
   onStart: (untimed: boolean) => void;
 }
 
-export const LevelIntro: React.FC<LevelIntroProps> = ({ 
-  level,
+export const MissionIntro: React.FC<MissionIntroProps> = ({ 
+  mission,
   timeLimit,
   onStart 
 }) => {
-  const artwork = chapterArtwork[level.number];
+  const artwork = chapterArtwork[mission.number];
 
   return (
     <TerminalLayout>
@@ -35,7 +35,7 @@ export const LevelIntro: React.FC<LevelIntroProps> = ({
         <div className="mb-4 text-center sm:mb-6">
           <GlitchText
             as="h1"
-            text={level.number % 5 === 1 ? `CHAPTER ${Math.ceil(level.number / 5)} · ${level.chapter}` : `MISSION ${level.number}`}
+            text={mission.number % 5 === 1 ? `CHAPTER ${Math.ceil(mission.number / 5)} · ${mission.chapter}` : `MISSION ${mission.number}`}
             className="text-2xl md:text-3xl"
             color="green"
           />
@@ -53,9 +53,9 @@ export const LevelIntro: React.FC<LevelIntroProps> = ({
         )}
 
         <div className="mb-4 border border-outline bg-surface-container-low p-3 sm:p-4">
-          <h2 className="mb-2 font-headline font-bold text-primary-container">{level.title}</h2>
-          <p className="font-medium">{level.objective}</p>
-          <p className="mt-2 text-sm text-on-surface-variant">{level.briefing}</p>
+          <h2 className="mb-2 font-headline font-bold text-primary-container">{mission.title}</h2>
+          <p className="font-medium">{mission.objective}</p>
+          <p className="mt-2 text-sm text-on-surface-variant">{mission.briefing}</p>
         </div>
 
 

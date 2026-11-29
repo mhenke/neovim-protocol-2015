@@ -25,8 +25,8 @@ interface StatusBarProps {
 }
 
 export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
-  const { gameState, currentLevel } = useGame();
-  const limit = currentLevel?.config.maxKeystrokes;
+  const { gameState, currentMission } = useGame();
+  const limit = currentMission?.config.maxKeystrokes;
   const remaining = limit === undefined ? null : Math.max(0, limit - gameState.keystrokeCount);
   const lowBudget = remaining !== null && remaining <= 5;
   const { timeLeft } = gameState;

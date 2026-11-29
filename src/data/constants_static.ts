@@ -1,8 +1,8 @@
-import type { StaticLevelContent } from '../types';
+import type { StaticMissionContent } from '../types';
 
 import { handoffRegister, previewArchive, previewHandoffRegister, previewPrintQueue, printQueue } from '../utils/openingOutcomes.ts';
 
-export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
+export const STATIC_MISSIONS: Record<number, StaticMissionContent> = {
   // --- CHAPTER 1: FOUNDATION ---
   1: {
     briefing: '“Are you there?” Three seconds later, you hear it in your own voice. Beside the switchboard, the desk printer flashes STALLED. A missing test page blocks a parcel slip from Echo’s line. The paused spooler allows removal of the failed job only. Save the repaired queue to restart it.',

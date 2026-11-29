@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { EditorSession, GameState, Level, GameContextType } from '../types';
-import { createInitialGameState, resolveLevelLoad } from '../utils/levels';
+import type { EditorSession, GameState, Mission, GameContextType } from '../types';
+import { createInitialGameState, resolveMissionLoad } from '../utils/missions';
 import { loadSession, saveSession } from '../utils/sessionStorage';
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -10,12 +10,12 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [gameState, setGameState] = useState<GameState>(() => savedSession?.gameState ?? createInitialGameState());
   const [editorSession, setEditorSession] = useState<EditorSession | null>(savedSession?.editor ?? null);
 
-  const [currentLevel, setCurrentLevel] = useState<Level | null>(() => {
-    const saved = savedSession?.level;
+  const [currentMission, setCurrentMission] = useState<Mission | null>(() => {
+    const saved = savedSession?.mission;
     if (!savedSession || !saved) return null;
-    const result = resolveLevelLoad(savedSession.gameState.currentLevelIndex);
-    return result.kind === 'ready' && result.level.id === saved.id
-      ? { ...result.level, tasks: saved.tasks, observed: saved.observed }
+    const result = resolveMissionLoad(savedSession.gameState.currentMissionIndex);
+    return result.kind === 'ready' && result.mission.id === saved.id
+      ? { ...result.mission, tasks: saved.tasks, observed: saved.observed }
       : null;
   });
 
@@ -23,14 +23,14 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     saveSession({
       version: 1,
       gameState,
-      level: currentLevel ? {
-        id: currentLevel.id,
-        tasks: currentLevel.tasks,
-        observed: currentLevel.observed,
+      mission: currentMission ? {
+        id: currentMission.id,
+        tasks: currentMission.tasks,
+        observed: currentMission.observed,
       } : null,
       editor: editorSession,
     });
-  }, [gameState, currentLevel, editorSession]);
+  }, [gameState, currentMission, editorSession]);
 
   const timerRunning = gameState.status === 'PLAYING' && gameState.timeLeft !== null;
   useEffect(() => {
@@ -47,9 +47,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => window.clearInterval(timer);
   }, [timerRunning]);
 
-  const loadLevel = (index: number, startUntimed = false) => {
+  const loadMission = (index: number, startUntimed = false) => {
     setEditorSession(null);
-    const result = resolveLevelLoad(index, startUntimed);
+    const result = resolveMissionLoad(index, startUntimed);
     if (result.kind !== 'ready') {
       setGameState(previous => ({
         ...previous,
@@ -58,19 +58,19 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }));
       return;
     }
-    const { level, state } = result;
-    setCurrentLevel(level);
+    const { mission, state } = result;
+    setCurrentMission(mission);
     setGameState(previous => ({ ...state, attemptId: previous.attemptId + 1 }));
   };
 
   const contextValue = {
     gameState,
     setGameState,
-    currentLevel,
-    setCurrentLevel,
+    currentMission,
+    setCurrentMission,
     editorSession,
     setEditorSession,
-    loadLevel,
+    loadMission,
   };
 
   return (

@@ -30,7 +30,7 @@ interface Cursor {
   y: number;
 }
 
-export interface LevelConfig {
+export interface MissionConfig {
   id: number;
   chapter: number;
   chapterTitle: string;
@@ -73,9 +73,9 @@ type TaskDefinition<K extends keyof TaskPayloads = keyof TaskPayloads> = {
 export type Task<K extends keyof TaskPayloads = keyof TaskPayloads> =
   TaskDefinition<K> & { completed: boolean };
 
-export interface Level extends Omit<StaticLevelContent, 'tasks'> {
+export interface Mission extends Omit<StaticMissionContent, 'tasks'> {
   id: number;
-  config: LevelConfig;
+  config: MissionConfig;
   tasks: Task[];
   observed?: string[];
 }
@@ -94,7 +94,7 @@ export interface DraftOutcome {
 
 export interface EditorSession {
   attemptId: number;
-  levelId: number;
+  missionId: number;
   files: { saved: Record<string, string>; buffers: Record<string, string> };
   mainFile: string;
   mainText: string;
@@ -108,7 +108,7 @@ export interface EditorSession {
   tasks: Task[];
 }
 
-export interface StaticLevelContent {
+export interface StaticMissionContent {
   briefing: string;
   initialText: string[];
   inspectDraft?: (text: string) => DraftOutcome;
@@ -121,7 +121,7 @@ export interface StaticLevelContent {
 
 export interface GameState {
   attemptId: number;
-  currentLevelIndex: number;
+  currentMissionIndex: number;
   mode: VimMode;
   cursor: Cursor;
   message: string;
@@ -133,9 +133,9 @@ export interface GameState {
 export interface GameContextType {
   gameState: GameState;
   setGameState: React.Dispatch<React.SetStateAction<GameState>>;
-  currentLevel: Level | null;
-  setCurrentLevel: React.Dispatch<React.SetStateAction<Level | null>>;
+  currentMission: Mission | null;
+  setCurrentMission: React.Dispatch<React.SetStateAction<Mission | null>>;
   editorSession: EditorSession | null;
   setEditorSession: React.Dispatch<React.SetStateAction<EditorSession | null>>;
-  loadLevel: (index: number, startUntimed?: boolean) => void;
+  loadMission: (index: number, startUntimed?: boolean) => void;
 }

@@ -58,7 +58,7 @@ test.describe('Briefing and editor presentation', () => {
 });
 
 test.describe('Mission 1 happy paths', () => {
-  test('help is the first task, then dd + :w passes the level', async ({ page }) => {
+  test('help is the first task, then dd + :w passes the mission', async ({ page }) => {
     await reachMission1Editor(page);
 
     await expect(progress(page)).toHaveText('0 of 4');

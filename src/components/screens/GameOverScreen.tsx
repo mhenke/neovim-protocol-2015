@@ -5,7 +5,7 @@ import { GlitchText } from '../ui/GlitchText';
 import { Button } from '../ui/Button';
 
 export const GameOverScreen: React.FC = () => {
-  const { gameState, loadLevel } = useGame();
+  const { gameState, loadMission } = useGame();
   const timedOut = gameState.timeLeft === 0;
 
   return (
@@ -18,11 +18,11 @@ export const GameOverScreen: React.FC = () => {
           </p>
         )}
         <div className="flex flex-col justify-center gap-3 sm:flex-row">
-          <Button autoFocus aria-describedby={timedOut ? 'timeout-recovery' : undefined} onClick={() => loadLevel(gameState.currentLevelIndex)}>
-            Retry level
+          <Button autoFocus aria-describedby={timedOut ? 'timeout-recovery' : undefined} onClick={() => loadMission(gameState.currentMissionIndex)}>
+            Retry mission
           </Button>
           {timedOut && (
-            <Button variant="secondary" aria-describedby="timeout-recovery" onClick={() => loadLevel(gameState.currentLevelIndex, true)}>
+            <Button variant="secondary" aria-describedby="timeout-recovery" onClick={() => loadMission(gameState.currentMissionIndex, true)}>
               Play without a timer
             </Button>
           )}

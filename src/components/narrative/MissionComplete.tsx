@@ -4,8 +4,8 @@ import { GlitchText } from '../ui/GlitchText';
 import { Button } from '../ui/Button';
 import { StoryPanel } from '../ui/StoryPanel';
 
-interface LevelCompleteProps {
-  level: {
+interface MissionCompleteProps {
+  mission: {
     number: number;
     title: string;
     reviewKeys: string[];
@@ -20,14 +20,14 @@ interface LevelCompleteProps {
   onReplay?: () => void;
 }
 
-export const LevelComplete: React.FC<LevelCompleteProps> = ({ 
-  level,
+export const MissionComplete: React.FC<MissionCompleteProps> = ({ 
+  mission,
   stats,
   loreReveal,
   onNext,
   onReplay
 }) => {
-  const artwork = level.number === 2
+  const artwork = mission.number === 2
     ? new URL('../../../docs/neovim-protocol-artwork/webp/missions/mission-02-missing-parcel.webp', import.meta.url).href
     : undefined;
 
@@ -37,11 +37,11 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
         <div className="mb-5 space-y-2">
           <GlitchText
             as="h1"
-            text={`MISSION ${level.number} COMPLETE`}
+            text={`MISSION ${mission.number} COMPLETE`}
             className="text-2xl md:text-3xl font-headline font-black"
             color="green"
           />
-          <p className="text-on-surface">Filed: <code className="font-mono [overflow-wrap:anywhere]">{level.title}</code></p>
+          <p className="text-on-surface">Filed: <code className="font-mono [overflow-wrap:anywhere]">{mission.title}</code></p>
         </div>
 
         {artwork && (
@@ -64,10 +64,10 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
         </div>
 
         <div className="space-y-2 border-t border-outline pt-4">
-          {level.observed && <p className="text-sm text-secondary">Observed this attempt: {level.observed.join(' · ')}</p>}
+          {mission.observed && <p className="text-sm text-secondary">Observed this attempt: {mission.observed.join(' · ')}</p>}
           <h2 className="font-headline font-bold text-on-surface">Commands to review</h2>
           <ul className="flex flex-wrap gap-2" aria-label="Commands to review">
-            {level.reviewKeys.map(key => (
+            {mission.reviewKeys.map(key => (
               <li key={key} className="border border-outline px-2 py-1 text-sm text-primary-container">
                 <kbd className="font-mono">{key}</kbd>
               </li>

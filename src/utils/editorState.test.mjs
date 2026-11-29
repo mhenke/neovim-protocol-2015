@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fc from 'fast-check';
 import { EditorState } from '@codemirror/state';
-import { STATIC_LEVELS } from '../data/constants_static.ts';
+import { STATIC_MISSIONS } from '../data/constants_static.ts';
 import { validateTasks } from './validateTasks.ts';
 import {
   getEditorSnapshot,
@@ -33,12 +33,12 @@ test('normal-mode recording keeps command keys but ignores text entry and modifi
 });
 
 test('starting Visual on the last character of ECHO credits the selection', () => {
-  const level = STATIC_LEVELS[4];
-  const doc = level.initialText.join('\n');
+  const mission = STATIC_MISSIONS[4];
+  const doc = mission.initialText.join('\n');
   const end = doc.indexOf('ECHO') + 'ECHO'.length;
   const state = EditorState.create({ doc, selection: { anchor: end - 1, head: end } });
   const snapshot = getEditorSnapshot({ state }, { line: 6, ch: 11 });
-  const objective = { ...level.tasks[4], completed: false };
+  const objective = { ...mission.tasks[4], completed: false };
 
   assert.equal(validateTasks([objective], { ...snapshot, mode: 'VISUAL', keys: ['v'] })[0].completed, true);
 });

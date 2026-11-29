@@ -2,7 +2,7 @@ import React from 'react';
 import { GameProvider, useGame } from './contexts/GameContext';
 import { LandingScreen } from './components/screens/LandingScreen';
 import { BriefingScreen } from './components/screens/BriefingScreen';
-import { LevelCompleteScreen } from './components/screens/LevelCompleteScreen';
+import { MissionCompleteScreen } from './components/screens/MissionCompleteScreen';
 import { ChapterCompleteScreen } from './components/screens/ChapterCompleteScreen';
 import { GameOverScreen } from './components/screens/GameOverScreen';
 import type { PlayingScreen } from './components/screens/PlayingScreen';
@@ -15,7 +15,7 @@ type EditorLoad =
   | { kind: 'error' };
 
 const AppContent: React.FC = () => {
-  const { gameState, currentLevel } = useGame();
+  const { gameState, currentMission } = useGame();
   const startedAt = React.useRef<number | null>(null);
   const [editor, setEditor] = React.useState<EditorLoad>({ kind: 'loading' });
   const campaignStarted = gameState.status !== 'LANDING';
@@ -32,11 +32,11 @@ const AppContent: React.FC = () => {
 
   React.useEffect(() => {
     if (gameState.status === 'PLAYING') startedAt.current = Date.now();
-  }, [gameState.status, currentLevel?.id]);
+  }, [gameState.status, currentMission?.id]);
 
-  const levelScreens: Partial<Record<typeof gameState.status, React.ReactNode>> = currentLevel ? {
-    BRIEFING: <BriefingScreen level={currentLevel} />,
-    SUCCESS: <LevelCompleteScreen level={currentLevel} startedAt={startedAt.current} />,
+  const missionScreens: Partial<Record<typeof gameState.status, React.ReactNode>> = currentMission ? {
+    BRIEFING: <BriefingScreen mission={currentMission} />,
+    SUCCESS: <MissionCompleteScreen mission={currentMission} startedAt={startedAt.current} />,
   } : {};
   const screens: Partial<Record<typeof gameState.status, React.ReactNode>> = {
     LANDING: <LandingScreen />,
@@ -54,7 +54,7 @@ const AppContent: React.FC = () => {
         </div>
       </TerminalLayout>
     ),
-    ...levelScreens,
+    ...missionScreens,
   };
   return screens[gameState.status] ?? screens.PLAYING;
 };

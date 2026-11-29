@@ -1,8 +1,8 @@
 
-import type { LevelConfig } from '../types';
+import type { MissionConfig } from '../types';
 
 
-export const CURRICULUM: LevelConfig[] = [
+export const CURRICULUM: MissionConfig[] = [
   // --- CHAPTER 1: THE BREACH (Foundation) ---
   {
     id: 1, chapter: 1, chapterTitle: "THE BREACH",

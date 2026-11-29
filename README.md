@@ -32,7 +32,7 @@ The game uses 15 static, hand-authored challenges. No AI service or API key is r
 ### Design documents
 
 - [Gameplay design](docs/GAMEPLAY_DESIGN.md)
-- [Levels and objectives](docs/LEVEL.md)
+- [Missions and objectives](docs/LEVEL.md)
 - [Learning design](docs/LEARNING_DESIGN.md)
 - [Narrative design](docs/NARRATIVE_DESIGN.md)
 - [Story arc](docs/STORY_ARC.md) — contains spoilers
@@ -78,7 +78,7 @@ npm run knip                     # Unused files, dependencies, and exports
 npm run fallow                   # Code health, duplication, and dead code
 npm run graphify                 # Build an offline, code-only graph
 npm run graphify:update          # Refresh the graph after edits
-npm run graphify:query -- "How are levels validated?"
+npm run graphify:query -- "How are missions validated?"
 ```
 
 Graphify requires `uv tool install graphifyy==0.9.103`. Its generated `graphify-out/` directory is local and ignored by Git. Knip and Fallow report existing findings without modifying files and exit nonzero when findings remain.

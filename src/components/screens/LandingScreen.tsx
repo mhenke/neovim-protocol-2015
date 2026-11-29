@@ -3,11 +3,11 @@ import { useGame } from '../../contexts/GameContext';
 import { GameIntro } from '../narrative/GameIntro';
 
 export const LandingScreen: React.FC = () => {
-  const { loadLevel } = useGame();
+  const { loadMission } = useGame();
 
   return (
     <GameIntro
-      onStart={() => loadLevel(0)}
+      onStart={() => loadMission(0)}
     />
   );
 };
