@@ -19,7 +19,7 @@ Keep the 15-mission campaign deterministic, client-only, and playable by keyboar
 ## Change the simulator or presentation
 
 - **Vim commands, files, or windows:** CodeMirror owns Vim input; `VimEditor.tsx` integrates it with React. Keep mission loading, validation, virtual files, and window policy in `src/utils/`. Preserve unsaved buffers across file switches. Resolve Ex file arguments only within the mission’s virtual file set, never as host paths or shell commands. Consult the [behavior audit](docs/NEOVIM_BEHAVIOR_AUDIT.md) for simulator differences; verify current behavior in CodeMirror before acting on a historical finding.
-- **Screens, layout, or focus:** Read [DESIGN.md](DESIGN.md). `App.tsx` selects screens. Screen components own presentation and actions. `GameContext` owns campaign transitions and timing. Keep keyboard focus visible when entering a mission, opening help, or closing a split.
+- **Screens, layout, or focus:** Read [DESIGN.md](DESIGN.md). `App.tsx` selects screens. Screen components own presentation and actions. `GameContext` owns campaign transitions, timing, and the validated snapshot that resumes the current Mission Attempt after refresh. Keep keyboard focus visible when entering a mission, opening help, or closing a split.
 - **Narrative:** Read [narrative design](docs/NARRATIVE_DESIGN.md) for dialogue, evidence delivery, and pacing. Check the [story arc](docs/STORY_ARC.md) before moving or adding a reveal.
 - **Cinematic artwork:** Check [placement and spoilers](docs/NARRATIVE_DESIGN.md#cinematic-artwork) before adding or moving a still. Use existing narrative screens and keep keyboard controls immediately available.
 - **Neovim reference assets:** Cite the official source in the [reference inventory](resources/neovim-reference/SOURCES.md). Check redistribution rights separately.
@@ -28,7 +28,7 @@ Keep the 15-mission campaign deterministic, client-only, and playable by keyboar
 ## Check and publish
 
 - **Application changes:** Run the affected `node:test` files. Use `npm test` for curriculum-wide changes. Run `npx tsc --noEmit` and `npm run build`. Add a focused regression test for new edge cases. Use `package.json` for the supported Node version.
-- **Editor or screen changes:** Play the changed flow with real keyboard input. Check relevant cases: `:w` before and after objective completion, undo that reopens an Outcome Task, read-only help and focus, dirty quit, split routing, retries, and Chapter boundaries. For a redesigned Mission, also try a plausible wrong solution and an alternative valid one.
+- **Editor or screen changes:** Play the changed flow with real keyboard input. Check relevant cases: `:w` before and after objective completion, undo that reopens an Outcome Task, read-only help and focus, dirty quit, split routing, retries, and Chapter boundaries. For a redesigned Mission, also try a plausible wrong solution and an alternative valid one. For resume changes, refresh mid-Mission and verify restored buffers, tasks, cursor, and that a retry starts fresh.
 - **Source changes:** Refresh the local graph with `npm run graphify:update`.
 - **Structural changes:** Run Knip and Fallow. Report retained findings without suppressing them.
-- **Deployment:** Read [README.md](README.md) for the Pages workflow and preview snapshot.
+- **Deployment:** Read [README.md](README.md) for the Pages workflow and preview snapshot. `vite.config.ts` pins the `/neovim-protocol-2015/` base path for dev and Pages; check built asset URLs keep that prefix.
