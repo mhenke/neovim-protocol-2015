@@ -541,12 +541,12 @@ export const VimEditor: React.FC = () => {
           role="status"
           aria-atomic="true"
           tabIndex={gameState.message ? 0 : undefined}
-          className="max-h-[max(2.25rem,14dvh)] shrink-0 overflow-y-auto empty:sr-only focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--tertiary-container)]"
+          className="h-[max(2.25rem,14dvh)] shrink-0 overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--tertiary-container)]"
         >
           {gameState.message && <p className="mission-message break-words border border-outline bg-surface-container-low px-2 py-1 text-sm text-on-surface">{gameState.message}</p>}
         </div>
         {currentMission.inspectDraft
-          ? <p role="status" className="shrink-0 border-l-2 border-secondary px-2 text-sm text-secondary">{draft?.feedback}</p>
+          ? <p role="status" className="h-[max(2.25rem,14dvh)] shrink-0 overflow-y-auto border-l-2 border-secondary px-2 text-sm text-secondary">{draft?.feedback}</p>
           : <SignalIntercept intercept={intercept} />}
       </div>
       <dialog

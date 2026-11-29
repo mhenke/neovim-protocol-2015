@@ -17,6 +17,7 @@ export const GameComplete: React.FC<GameCompleteProps> = ({
 }) => {
   const content = narrativeService.gameComplete;
   const [revealed, setRevealed] = React.useState(false);
+  const [confirmReplay, setConfirmReplay] = React.useState(false);
   
   return (
     <TerminalLayout>
@@ -71,14 +72,19 @@ export const GameComplete: React.FC<GameCompleteProps> = ({
             >
               Reveal transmission
             </Button>
-            <Button 
+            <Button
               variant="secondary"
-              autoFocus
-              onClick={onReplay}
+              aria-describedby={confirmReplay ? 'replay-warning' : undefined}
+              onClick={() => confirmReplay ? onReplay() : setConfirmReplay(true)}
               className="px-6 py-2 font-headline font-bold"
             >
-              REPLAY CAMPAIGN
+              {confirmReplay ? 'CONFIRM REPLAY FROM MISSION 1' : 'REPLAY CAMPAIGN'}
             </Button>
+            {confirmReplay && (
+              <p id="replay-warning" role="alert" className="w-full text-center text-sm text-error">
+                This restarts at Mission 1. Filed case evidence stays. Press again to confirm.
+              </p>
+            )}
             <Button 
               onClick={onMainMenu}
               className="px-6 py-2 font-headline font-bold"
