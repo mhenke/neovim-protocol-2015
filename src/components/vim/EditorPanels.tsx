@@ -1,17 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import type { DraftOutcome, Mission } from '../../types';
+import { activeChecklistTask, checklistProgress, guidedChecklist } from '../../utils/objectivePanels';
 
 export const MissionObjectives: React.FC<{ mission: Mission; draft: DraftOutcome | null }> = ({ mission, draft }) => {
   const { config, hints, tasks } = mission;
   const panel = useRef<HTMLElement>(null);
   const currentGuideStep = useRef<HTMLLIElement>(null);
-  const guide = draft && [...draft.steps, {
-    description: 'Save the repaired file.',
-    keyHint: 'Press Esc for Normal mode, type :w, then press Enter.',
-    completed: false,
-  }];
-  const guideIndex = guide?.findIndex(step => !step.completed);
-  const completedSteps = guide?.filter(step => step.completed).length ?? 0;
+  const guide = guidedChecklist(draft?.steps);
+  const { index: guideIndex, completed: completedSteps } = checklistProgress(guide);
   useEffect(() => {
     const container = panel.current;
     const current = currentGuideStep.current;
@@ -22,8 +18,7 @@ export const MissionObjectives: React.FC<{ mission: Mission; draft: DraftOutcome
     else if (step.bottom > visible.bottom) container.scrollTop += step.bottom - visible.bottom;
   }, [guideIndex]);
 
-  const activeIndex = tasks.findIndex(task => !task.completed);
-  const activeTask = tasks[activeIndex];
+  const { index: activeIndex, task: activeTask } = activeChecklistTask(tasks);
   return (
     <aside ref={panel} aria-label="Mission guidance" tabIndex={0} className={`mission-objectives ${guide ? 'max-h-[36dvh]' : 'max-h-[28dvh]'} shrink-0 overflow-auto border border-outline p-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)] sm:p-3 lg:w-80 lg:self-start`}>
       <h2 className="mb-2 font-headline font-bold text-primary-container">{config.objective}</h2>

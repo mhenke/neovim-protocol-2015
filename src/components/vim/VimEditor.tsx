@@ -12,7 +12,7 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { EditorState } from '@codemirror/state';
 import { getCM, Vim, vim } from '@replit/codemirror-vim';
 import { useGame } from '../../contexts/GameContext';
-import type { DraftOutcome, GuidedEdit, Task, VimMode } from '../../types';
+import type { DraftOutcome, GuidedEdit, VimMode } from '../../types';
 import { validateTasks } from '../../utils/validateTasks';
 import { checkOpeningEdit } from '../../utils/openingPermissions';
 import {
@@ -35,6 +35,13 @@ import {
 } from '../../utils/editorState';
 import { VirtualFiles } from '../../utils/virtualFiles';
 import { getQuitAction, getSplitAction, getSplitKind, getWindowTarget, HELP_FILE } from '../../utils/windowCommands';
+import {
+  completionIntercept,
+  executedEdit,
+  guidedDraftSteps,
+  modeRestrictionMessage,
+  observationLabel as labelForObservation,
+} from '../../utils/vimEditorRules';
 import { Button } from '../ui/Button';
 import { EditorWindows, MissionObjectives, SignalIntercept } from './EditorPanels';
 
@@ -69,13 +76,6 @@ function handleDialogEvent(cm: VimAdapter, onNotify: (text: string) => void) {
   }
   const text = cm.state.dialog?.querySelector('.cm-vim-message')?.textContent;
   if (text) onNotify(text);
-}
-
-function getLatestLoreFragment(tasks: Task[]): string | undefined {
-  for (let i = tasks.length - 1; i >= 0; i--) {
-    if (tasks[i].loreFragment) return tasks[i].loreFragment;
-  }
-  return undefined;
 }
 
 type MissionEx = (view: EditorView, file: string, argument: string) => void;
@@ -118,7 +118,6 @@ export const VimEditor: React.FC = () => {
 
     let pendingWindowCommand = false;
     const guideActions = mission.config.guideActions ?? [];
-    const guideLabels = new Map(guideActions.map(action => [action.id, action.observed]));
     const initialFiles = {
       [mission.config.filename]: mission.initialText.join('\n'),
       ...mission.files,
@@ -144,18 +143,10 @@ export const VimEditor: React.FC = () => {
       if (!outcome) return;
       currentDraft = {
         ...outcome,
-        steps: [...guideActions.map(action => ({
-          description: action.description,
-          keyHint: guideHint(action, guideProgress),
-          completed: observed.has(action.id),
-        })), ...outcome.steps],
+        steps: guidedDraftSteps(guideActions, action => guideHint(action, guideProgress), observed, outcome.steps),
       };
       setDraft(currentDraft);
     };
-
-    const observationLabel = (value: string) => value === 'insert'
-      ? 'Desk restored in Insert mode'
-      : guideLabels.get(value) ?? value;
 
     const publishMode = (view: EditorView) => {
       if (!names.has(view)) return;
@@ -193,7 +184,7 @@ export const VimEditor: React.FC = () => {
         if (mode === 'INSERT') observed.add('Insert mode');
         if (command) observed.add(command);
         if (command === ':w' && outcome?.ready && !missingEdit && !missingAction) {
-          setCurrentMission({ ...mission, observed: [...observed].map(observationLabel) });
+          setCurrentMission({ ...mission, observed: [...observed].map(value => labelForObservation(guideActions, value)) });
         }
       }
       const nextObjective = nextObjectiveFor(command, outcome, tasks, missingEdit, missingAction);
@@ -210,13 +201,7 @@ export const VimEditor: React.FC = () => {
         const completed = newlyCompletedTasks(objectives, tasks);
         objectives = tasks;
         setCurrentMission({ ...mission, tasks });
-        const summary = `Step complete: ${completed.map(task => task.description).join(' ')}`;
-        const latestFragment = getLatestLoreFragment(completed);
-        setIntercept(previous => ({
-          id: (previous?.id ?? 0) + 1,
-          text: latestFragment ?? summary,
-          announcement: latestFragment ? `${summary} — ${latestFragment}` : summary,
-        }));
+        setIntercept(previous => completionIntercept(completed, previous?.id ?? 0));
       }
       publishSession();
     };
@@ -310,16 +295,18 @@ export const VimEditor: React.FC = () => {
             const vimState = cm?.state.vim;
             const edit = vimState?.lastEditInputState;
             const action = vimState?.lastEditActionCommand;
-            let executed: GuidedEdit | 'insert' | undefined;
-            if (technique === 'r' && vimState?.insertMode && !cm?.state.overwrite && transaction.isUserEvent('input.type')) {
-              executed = 'insert';
-            } else if (cm?.curOp?.isVimOp && normalMode && edit && edit !== previousEdit) {
-              if (technique === 'r' && action && action.action === 'replace') executed = 'r';
-              if (edit.operator === 'delete') {
-                if (technique === 'dd' && inputKey === 'd' && edit.motion === 'expandToLine') executed = 'dd';
-                if (technique === 'x' && inputKey === 'x' && edit.motion === 'moveByCharacters') executed = 'x';
-              }
-            }
+            const executed = executedEdit({
+              technique,
+              insertMode: !!vimState?.insertMode,
+              overwrite: !!cm?.state.overwrite,
+              replaceAction: !!action && action.action === 'replace',
+              edit: edit && { operator: String(edit.operator), motion: String(edit.motion) },
+              sameAsPrevious: edit === previousEdit,
+              typedText: transaction.isUserEvent('input.type'),
+              insideVimOp: !!cm?.curOp?.isVimOp,
+              normalMode,
+              inputKey,
+            });
             const permission = checkOpeningEdit(technique, before.toString(), after.toString(), executed, observed);
             if (permission.kind === 'deny') {
               queueMicrotask(() => report(permission.message));
@@ -361,14 +348,7 @@ export const VimEditor: React.FC = () => {
       });
       const adapter = cm;
       adapter?.on('vim-mode-change', ({ mode }: { mode: string }) => {
-        const insertLocked = technique === 'dd' || (technique === 'r' && !observed.has('r'));
-        const message = (mode === 'insert' || mode === 'replace') && insertLocked
-          ? technique === 'dd'
-            ? 'AETHELGARD SPOOL: text insertion is locked. Use dd in Normal mode to remove the failed job.'
-            : 'AETHELGARD RECORDS: Insert mode unlocks after the operator correction. Use r on the zero.'
-          : technique && mode === 'visual'
-            ? 'AETHELGARD: Visual mode is not authorized at this station. Continue in Normal mode.'
-            : undefined;
+        const message = modeRestrictionMessage(technique, mode, observed);
         if (message) queueMicrotask(() => {
           Vim.handleKey(adapter, '<Esc>', 'user');
           report(message);

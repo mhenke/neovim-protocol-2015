@@ -1,5 +1,5 @@
 # Project Documentation
-> Updated: 2026-11-29T21:14:01Z | Mode: DELTA (native tools)
+> Updated: 2026-11-29T21:23:11Z | Mode: DELTA (native tools)
 
 ## Tech Stack
 
@@ -44,6 +44,8 @@ Components are PascalCase `.tsx` files. Utilities are camelCase `.ts` files, gen
 
 `App.tsx` maps campaign status to screens. It starts loading `PlayingScreen` and CodeMirror after the player leaves the landing screen; the playing route shows a loading state or a reload action if the editor chunk fails to load.
 
+Editor rules that do not depend on React or CodeMirror live in `utils/vimEditorRules.ts`, `utils/statusMetrics.ts`, and `utils/objectivePanels.ts` with colocated tests; `VimEditor.tsx`, `StatusBar.tsx`, and `EditorPanels.tsx` own only the integration and presentation.
+
 `GameContext.tsx` applies transitions and ticks the countdown during timed play. It also restores and saves a validated snapshot through `utils/sessionStorage.ts`, so editor buffers, tasks, and cursor survive a refresh within the same Mission Attempt. `utils/missions.ts` resets each attempt. The landing action opens Mission 1's briefing. `MissionIntro.tsx` carries the briefing with chapter artwork for Missions 1, 6, and 11; `EditorPanels.tsx` provides the collapsed Command Reference for all 15 missions. `VimEditor.tsx` connects editor events to validation, virtual files, and window policy. `EditorPanels.tsx` shows live checklist progress alongside draft feedback without taking editor focus. Later missions retain their current checklist and intercept. `StatusBar.tsx` shows the active limit.
 
 ## Data Architecture
@@ -66,7 +68,7 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 ## Test Coverage
 
-- Overall coverage from `npm test` (c8): 99.83% statements and lines, 95.54% branches, 100% functions.
+- Overall coverage from `npm test` (c8): 99.85% statements and lines, 96% branches, 100% functions.
 - `node:test` examples and fast-check properties cover print-queue, handoff-register and sorting outcomes and their draft progress, ordered tasks, split commands, attempt transitions, early writes, mission limits, window routing, virtual-file operations, guided actions, and persisted attempt snapshots.
 - `npm run test:e2e` runs 15 Playwright tests against `http://localhost:3000/`: briefing presentation, chapter artwork geometry, the editor Command Reference, Mission 1 happy paths and rejection paths, all 15 mission briefings opening the editor, the Mission 5 → Chapter 2 handoff, and refresh/resume of a mid-Mission Attempt.
 - Editor chunk loading, keyboard focus, help windows, and rendered layout beyond Mission 1 still require browser verification.
@@ -79,7 +81,12 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 ## Changed Files
 
-Delta across `c5031a2..` (commits `55d2ec9`, `c8da73d`, and the current working tree):
+Delta after `c8da73d` (commits `b09a4db` and the complexity refactor):
+
+- Complexity: `VimEditor.tsx`, `StatusBar.tsx`, and `EditorPanels.tsx` now call tested pure helpers in `utils/{vimEditorRules,statusMetrics,objectivePanels}.ts`; Fallow's above-threshold functions fell from 27 to 25, with no behaviour or DOM changes.
+- Glossary alignment: `MissionIntro.tsx` copy, `.github/copilot-instructions.md`, and `.impeccable/design-{full.md,json}` use Chapter/Mission and `MISSION` wording.
+
+Older delta across `c5031a2..` (commits `55d2ec9`, `c8da73d`):
 
 - Browser coverage: new `e2e/campaign.spec.ts` covers all 15 briefings, the Mission 5 → Chapter 2 handoff, refresh/resume, and banner geometry; `.claude/pipeline/project-doc.md` records the result.
 - Housekeeping: `recon2.tmp.cjs`, `recon3.tmp.cjs`, and `recon4.tmp.cjs` were deleted; no runtime code depended on them.
@@ -89,4 +96,4 @@ The earlier Episode → Chapter and Level → Mission renames are recorded in th
 
 ## Last Scanned
 
-2026-11-29T21:14:01Z
+2026-11-29T21:23:11Z
