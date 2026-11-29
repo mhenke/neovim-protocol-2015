@@ -16,7 +16,6 @@ export const BriefingScreen: React.FC<BriefingScreenProps> = ({ level }) => {
     chapter: level.config.episodeTitle,
     objective: level.config.objective,
     briefing: level.briefing,
-    skills: level.hints
   };
 
   return (

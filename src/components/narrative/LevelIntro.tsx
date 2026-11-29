@@ -17,7 +17,6 @@ interface LevelIntroProps {
     chapter: string;
     objective: string;
     briefing: string;
-    skills: string[];
   };
   timeLimit?: number;
   onStart: (untimed: boolean) => void;
@@ -49,7 +48,7 @@ export const LevelIntro: React.FC<LevelIntroProps> = ({
             alt=""
             width={1672}
             height={941}
-            className="mb-4 hidden h-28 w-full border border-outline object-cover [@media(min-height:600px)]:block sm:h-40"
+            className="mb-4 aspect-[16/9] w-full border border-outline object-cover"
           />
         )}
 
@@ -73,15 +72,6 @@ export const LevelIntro: React.FC<LevelIntroProps> = ({
             )}
           </div>
         </div>
-
-        {level.skills.length > 0 && (
-          <section className="border-t border-outline pt-3 text-sm">
-            <h2 className="font-label font-semibold text-secondary">Command reference</h2>
-            <ul className="mt-2 list-disc space-y-2 pl-5">
-              {level.skills.map(skill => <li key={skill}>{skill}</li>)}
-            </ul>
-          </section>
-        )}
       </StoryPanel>
     </TerminalLayout>
   );

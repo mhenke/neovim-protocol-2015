@@ -55,10 +55,6 @@ export const MissionObjectives: React.FC<{ level: Level; draft: DraftOutcome | n
               );
             })}
           </ol>
-          <section className="mt-2 border-t border-outline pt-2" aria-label="Command reference">
-            <h3 className="mb-1 text-xs font-semibold text-secondary">Command reference</h3>
-            {hints.slice(1).map(hint => <p className="mb-2" key={hint}>{hint}</p>)}
-          </section>
         </>
       ) : !level.inspectDraft && (
         <>
@@ -86,6 +82,14 @@ export const MissionObjectives: React.FC<{ level: Level; draft: DraftOutcome | n
             </ol>
           </details>
         </>
+      )}
+      {hints.length > 0 && (
+        <details className="mt-2 border-t border-outline pt-2">
+          <summary className="min-h-11 cursor-pointer py-2 text-xs font-semibold text-secondary hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)]">Command reference</summary>
+          <ul className="mb-2 list-disc space-y-2 pl-5">
+            {hints.map(hint => <li key={hint}>{hint}</li>)}
+          </ul>
+        </details>
       )}
     </aside>
   );
