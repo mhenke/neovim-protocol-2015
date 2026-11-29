@@ -1,5 +1,5 @@
 import { CURRICULUM } from '../data/constants.ts';
-import { VimMode, type EditorSession, type GameState, type Task } from '../types/index.ts';
+import { VimMode, type CaseFileEntry, type EditorSession, type GameState, type Task } from '../types/index.ts';
 
 const SESSION_KEY = 'neovim-protocol-2015-session-v1';
 const STATUSES = new Set(['LANDING', 'BOOT', 'BRIEFING', 'PLAYING', 'SUCCESS', 'GAMEOVER', 'CHAPTER_COMPLETE']);
@@ -16,6 +16,7 @@ interface StoredSession {
   gameState: GameState;
   mission: SavedMission | null;
   editor: EditorSession | null;
+  caseFile?: CaseFileEntry[];
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -29,6 +30,11 @@ const isStringArray = (value: unknown): value is string[] =>
 
 const isTask = (value: unknown): value is Task =>
   isRecord(value) && typeof value.type === 'string' && typeof value.description === 'string' && typeof value.completed === 'boolean';
+
+const isCaseFileEntry = (value: unknown): value is CaseFileEntry =>
+  isRecord(value) && Number.isSafeInteger(value.missionId)
+  && typeof value.objective === 'string'
+  && isStringArray(value.evidence);
 
 const isDraftOutcome = (value: unknown): value is EditorSession['draft'] =>
   value === null || (isRecord(value)
@@ -75,6 +81,8 @@ const isEditorSession = (value: unknown): value is EditorSession => {
 
 const isStoredSession = (value: unknown): value is StoredSession => {
   if (!isRecord(value) || value.version !== 1 || !isGameState(value.gameState)) return false;
+  if (value.caseFile !== undefined
+    && (!Array.isArray(value.caseFile) || !value.caseFile.every(isCaseFileEntry))) return false;
   const { mission, editor, gameState } = value;
   if (mission === null) return editor === null;
   if (!isRecord(mission) || !Number.isSafeInteger(mission.id)
@@ -107,7 +115,10 @@ export function loadSession(): StoredSession | null {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const saved = migrateSession(JSON.parse(raw) as unknown);
-    return isStoredSession(saved) ? saved : null;
+    if (!isRecord(saved)) return null;
+    const normalized = { ...saved };
+    if (!Array.isArray(saved.caseFile) || !saved.caseFile.every(isCaseFileEntry)) delete normalized.caseFile;
+    return isStoredSession(normalized) ? normalized : null;
   } catch {
     return null;
   }

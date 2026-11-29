@@ -92,6 +92,12 @@ export interface DraftOutcome {
   steps: GuideStep[];
 }
 
+export interface CaseFileEntry {
+  missionId: number;
+  objective: string;
+  evidence: string[];
+}
+
 export interface EditorSession {
   attemptId: number;
   missionId: number;
@@ -137,5 +143,6 @@ export interface GameContextType {
   setCurrentMission: React.Dispatch<React.SetStateAction<Mission | null>>;
   editorSession: EditorSession | null;
   setEditorSession: React.Dispatch<React.SetStateAction<EditorSession | null>>;
+  caseFile: CaseFileEntry[];
   loadMission: (index: number, startUntimed?: boolean) => void;
 }

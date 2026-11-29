@@ -21,6 +21,12 @@ Each handoff starts with something the player just recovered or changed. The nex
 | The Trace | A transfer that still works lets Rook follow a fault to its source. The resulting report contains a route the freight lift can use. | The porter's shift note and lift recording are testimony and clues. Keep Echo's fate open. |
 | The Core | Compare signed intake and release authority. The clean memory sketch gives Rook a reason and a starting point to establish a return route. The gate's release receipt and Echo's response confirm the result. | Confirm the upload in Mission 11. Save Echo's direct response for the return channel after release. |
 
+### Case File
+
+The case file is **Rook**'s record of recovered evidence. Each **Mission Submission** files one entry with the **Mission** number, its **Mission Objective**, and the evidence observed during the **Mission Attempt**. The entry is shown in that **Mission Debrief**, where the player can review the campaign so far before the next handoff. Replaying a Mission replaces its entry; retries before a submission do not add one.
+
+Evidence comes from the **Signal Intercepts** recorded by completed **Tasks** and the discoveries observed in the attempt. Do not add a live answer from **Echo** to the case file before the first explicit confirmation in Mission 11, and do not show the case file at the campaign title, where no evidence has been recovered. The chapter banners and existing mission stills are the only artwork; the case file is text on the debrief screen.
+
 The table describes proposed continuity where the [mission review](LEVEL.md) calls for changes. Preserve the existing Chapter boundaries and the carbon's return in the final exchange.
 
 ## Pace the encounters

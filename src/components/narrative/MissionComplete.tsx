@@ -1,4 +1,5 @@
 import React from 'react';
+import type { CaseFileEntry } from '../../types';
 import { TerminalLayout } from '../layout/TerminalLayout';
 import { GlitchText } from '../ui/GlitchText';
 import { Button } from '../ui/Button';
@@ -12,6 +13,7 @@ interface MissionCompleteProps {
     observed?: string[];
   };
   loreReveal: string;
+  caseFile?: CaseFileEntry[];
   stats: {
     time: number;
     keystrokes: number;
@@ -20,10 +22,11 @@ interface MissionCompleteProps {
   onReplay?: () => void;
 }
 
-export const MissionComplete: React.FC<MissionCompleteProps> = ({ 
+export const MissionComplete: React.FC<MissionCompleteProps> = ({
   mission,
   stats,
   loreReveal,
+  caseFile,
   onNext,
   onReplay
 }) => {
@@ -57,6 +60,22 @@ export const MissionComplete: React.FC<MissionCompleteProps> = ({
         <section aria-label="Mission outcome" className="mb-5 border border-outline bg-surface-container-low p-3 text-on-surface">
           {loreReveal}
         </section>
+
+        {caseFile && caseFile.length > 0 && (
+          <section aria-label="Case file" className="mb-5 border border-outline bg-surface-container-low p-3 text-on-surface">
+            <h2 className="font-headline font-bold">Case file</h2>
+            <ol className="mt-2 space-y-1 text-sm">
+              {caseFile.map(entry => (
+                <li key={entry.missionId}>
+                  <span className="font-mono text-primary-container">MISSION {entry.missionId}</span> — {entry.objective}
+                  {entry.evidence.length > 0 && (
+                    <span className="text-on-surface-variant"> · {entry.evidence.join(' · ')}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         <div className="mb-5 flex flex-col gap-3 sm:flex-row">
           <Button autoFocus onClick={onNext}>Next mission</Button>

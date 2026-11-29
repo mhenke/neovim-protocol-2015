@@ -140,3 +140,7 @@ Missions 1–3 now show the Foundation walkthrough. Extend the visible task form
 - **Consequence and lead:** Distinguish a stale attempt, an authorization failure, and an unavailable route. A valid submission produces the release receipt and opens the return channel. Echo hears the carbon Rook kept.
 - **Dramatic beat:** The stale attempt can still go first and return the release to the old path. The repaired write produces a receipt, then the return light comes on. The paper crackles. Echo recognizes it before saying Rook’s name, giving Rook an answer no system status could supply.
 - **Verdict:** Preserve Rook's responsibility for the release and the final exchange. Replace unlocking by transcription with a transaction whose outcome depends on the work of the Chapter.
+
+## Case File
+
+One entry is filed on each **Mission Submission**, keyed by Mission number. It records the Mission Objective and the evidence observed during the attempt, and appears in the Mission Debrief. Replaying that Mission replaces the entry. The record persists across refreshes and gives the player campaign progress without a score. See [narrative design](NARRATIVE_DESIGN.md#case-file) for the evidence rules and reveal limits.

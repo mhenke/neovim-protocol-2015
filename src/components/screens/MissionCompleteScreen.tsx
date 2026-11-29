@@ -9,7 +9,7 @@ interface MissionCompleteScreenProps {
 }
 
 export const MissionCompleteScreen: React.FC<MissionCompleteScreenProps> = ({ mission, startedAt }) => {
-  const { gameState, loadMission, setGameState } = useGame();
+  const { gameState, caseFile, loadMission, setGameState } = useGame();
 
   return (
     <MissionComplete
@@ -20,6 +20,7 @@ export const MissionCompleteScreen: React.FC<MissionCompleteScreenProps> = ({ mi
         reviewKeys: mission.config.newKeys
       }}
       loreReveal={mission.loreReveal}
+      caseFile={caseFile}
       stats={{
         time: startedAt ? Math.floor((Date.now() - startedAt) / 1000) : 0,
         keystrokes: gameState.keystrokeCount

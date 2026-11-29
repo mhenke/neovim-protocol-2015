@@ -80,6 +80,21 @@ test.describe('Mission 1 happy paths', () => {
     await expect(page.getByText(/The printer starts up/i)).toBeVisible();
   });
 
+  test('a submitted mission is filed in the case file and survives refresh', async ({ page }) => {
+    await reachMission1Editor(page);
+    await readRookNote(page);
+    await removeFailedJob(page);
+    await save(page);
+
+    const caseFile = page.getByRole('region', { name: 'Case file' });
+    await expect(caseFile).toContainText('MISSION 1');
+    await expect(caseFile).toContainText('Clear the stalled print queue');
+    await expect(caseFile).toContainText('Rook’s field note');
+
+    await page.reload();
+    await expect(page.getByRole('region', { name: 'Case file' })).toContainText('MISSION 1');
+  });
+
   test('closing help with :helpc instead of :q also passes', async ({ page }) => {
     await reachMission1Editor(page);
     await readRookNote(page, ':helpc');

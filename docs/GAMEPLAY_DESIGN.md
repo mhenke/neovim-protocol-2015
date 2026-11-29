@@ -28,6 +28,16 @@ Give each mission roughly three to five meaningful tasks. Show progress, highlig
 
 Teach according to what is new to the player. **Foundation** walks through basic commands. **Efficiency** shows why a new technique saves work in a real file and offers a place to practice it; familiar commands can move to optional help. **Mastery** asks players to choose and combine tools. The final release is a cumulative challenge with no new commands. See the [learning progression](LEARNING_DESIGN.md#foundation--efficiency--mastery).
 
+### Color Roles
+
+The game uses semantic color coding to distinguish system actors and status:
+
+- **Primary (Green):** Rook, the active editor, authorized operations. Distinguish system status, active objectives, and completed tasks.
+- **Secondary (Amber):** Supporting actions, warnings, and restricted operations. Distinguish warnings and restricted operations.
+- **Tertiary (Cyan):** Echo, recovered transmissions, system communication. Distinguish recovered evidence and system communication.
+- **Neutral (Wine-black):** Instructions, evidence, and supporting information.
+- **Error (Red):** Failures and rejected operations. Distinguish system failures and rejected operations.
+
 ## Make the work worth doing
 
 Operational authenticity is the floor. Each mission must also change what Rook can do, what Rook believes, or what Rook owes someone. If its only reward is the next broken file, revise the handoff. Alternate pressure with quiet encounters; a conversation or a read-only discovery can be the right follow-up to a close call.
@@ -38,4 +48,8 @@ Open and close Chapters with a distinct image and a playable next action or a co
 
 ## Playtest decision
 
-Start cold at the title and play with the keyboard. Record the first surprising response, the first decision the hint did not make for the player, and the first consequence visible outside a congratulations message. Ask the player what they want to try next and why. If their only reason is “the objective told me to,” revise the obstacle or the response before adding dialogue. A scripted keyboard check can establish that a consequence happens; a first-time player is needed to judge whether it makes sense and creates curiosity.
+Start cold at the title and play with the keyboard. Record the first surprising response, the first decision the hint did not make for the player, and the first consequence visible outside a congratulations message. Ask the player what they want to try next and why. If their only reason is "the objective told me to," revise the obstacle or the response before adding dialogue. A scripted keyboard check can establish that a consequence happens; a first-time player is needed to judge whether it makes sense and creates curiosity.
+
+## Case File
+
+A **Mission Submission** files one case file entry with the Mission number, Mission Objective, and evidence observed in the attempt. The record appears in the Mission Debrief for review before the next handoff; a replay replaces that Mission's entry. It tracks campaign continuity without becoming a score or a mastery check.

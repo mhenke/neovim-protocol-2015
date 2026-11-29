@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { EditorSession, GameState, Mission, GameContextType } from '../types';
+import type { CaseFileEntry, EditorSession, GameState, Mission, GameContextType } from '../types';
+import { fileMission } from '../utils/caseFile';
 import { createInitialGameState, resolveMissionLoad } from '../utils/missions';
 import { loadSession, saveSession } from '../utils/sessionStorage';
 
@@ -9,6 +10,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const savedSession = React.useMemo(loadSession, []);
   const [gameState, setGameState] = useState<GameState>(() => savedSession?.gameState ?? createInitialGameState());
   const [editorSession, setEditorSession] = useState<EditorSession | null>(savedSession?.editor ?? null);
+  const [caseFile, setCaseFile] = useState<CaseFileEntry[]>(() => savedSession?.caseFile ?? []);
+  const filedAttempt = React.useRef<number | null>(null);
 
   const [currentMission, setCurrentMission] = useState<Mission | null>(() => {
     const saved = savedSession?.mission;
@@ -18,6 +21,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ? { ...result.mission, tasks: saved.tasks, observed: saved.observed }
       : null;
   });
+
+  // A Mission Submission files the evidence once per attempt; replay replaces that Mission's entry.
+  useEffect(() => {
+    if (gameState.status !== 'SUCCESS' || !currentMission || filedAttempt.current === gameState.attemptId) return;
+    filedAttempt.current = gameState.attemptId;
+    setCaseFile(previous => fileMission(previous, currentMission));
+  }, [gameState.status, gameState.attemptId, currentMission]);
 
   useEffect(() => {
     saveSession({
@@ -29,8 +39,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         observed: currentMission.observed,
       } : null,
       editor: editorSession,
+      caseFile,
     });
-  }, [gameState, currentMission, editorSession]);
+  }, [gameState, currentMission, editorSession, caseFile]);
 
   const timerRunning = gameState.status === 'PLAYING' && gameState.timeLeft !== null;
   useEffect(() => {
@@ -70,6 +81,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCurrentMission,
     editorSession,
     setEditorSession,
+    caseFile,
     loadMission,
   };
 

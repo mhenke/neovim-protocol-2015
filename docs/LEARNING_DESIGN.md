@@ -34,6 +34,16 @@ The [mission review](LEVEL.md) owns the proposed encounters. The playable table 
 | The Trace · 6–10 | **Efficiency:** text objects and operators on a policy or worker call; search across relevant log events; repeat on equivalent daemon edits; counts on a contiguous damaged block; substitution on repeated damage with intact records to preserve. | Explain and assess each newly required technique at its first useful operation. Make hints optional for familiar commands and give the player another useful edit to apply the new technique. |
 | The Core · 11–15 | **Mastery:** combine those tools across buffers; use splits to compare evidence, marks or jump history to relate distant records, and previously taught editing techniques to prepare the release. | Judge outcomes and let the player choose the tools. Make previously taught capabilities available, with only artifact-specific evidence protection. Mission 15 introduces no command and requires a release that preserves Echo, respects the scope of authorization, and reaches the verified return channel. |
 
+### Color Roles in Gameplay
+
+The game uses semantic color coding to provide visual feedback about system state and player progress:
+
+- **Primary (Green):** Rook, the active editor, authorized operations. Used for highlighting completed objectives and successful operations.
+- **Secondary (Amber):** Supporting actions, warnings, and restricted operations. Used for hint disclosures and warning states.
+- **Tertiary (Cyan):** Echo, recovered transmissions, system communication. Used for displaying recovered evidence and connection status.
+- **Neutral (Wine-black):** Instructions, evidence, and supporting information. Used for body text and neutral displays.
+- **Error (Red):** Failures and rejected operations. Used for error messages and failed operation feedback.
+
 **Opening lesson audit.** Mission 1 assesses `dd` and the `:help rook` / `:helpc` round trip, and keeps Insert mode locked; preserving legitimate jobs is an Outcome Task. Mission 2 assesses `r` on the operator, then unlocks insertion and appending for the desk Action Task. Preserving the records is an Outcome Task. Mission 3 keeps Insert mode available and assesses `x` on the primary spool; fallback and policy edits accept equivalent solutions. Redo and repeat are available there for practice. Visual mode unlocks at Mission 4. Undo and redo are recovery tools, not compulsory mistakes. The game labels these restrictions as Aethelgard policy, separate from the normal capabilities of Neovim.
 
 **Efficiency examples.** In Mission 6, `ci"` replaces a policy value while keeping its quotes. Mission 7 uses `/` and repeat search to correlate events at different places in the log. In Mission 8, `.` can repeat the same edit on several lines. In Mission 9, a text object such as `di(` can remove the broken contents of a call while preserving its parentheses, if that is the repair the artifact needs. In Mission 10, a counted delete handles a known bad block and substitution repairs repeated damage only where it occurs. Reuse those tools in the Core.

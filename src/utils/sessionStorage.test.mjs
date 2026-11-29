@@ -41,12 +41,26 @@ const session = {
     outcome: { ready: false, feedback: '', steps: [] },
     tasks: [{ type: 'contains', value: 'x', description: 'Removed the job.', completed: true }],
   },
+  caseFile: [{ missionId: 1, objective: 'Clear the stalled print queue.', evidence: ['Rook’s field note'] }],
 };
 
 test('session storage round-trips a playable attempt', () => {
   globalThis.localStorage = new MemoryStorage();
   saveSession(session);
   assert.deepEqual(loadSession(), session);
+});
+
+test('session storage accepts old saves and ignores a malformed case file', () => {
+  globalThis.localStorage = new MemoryStorage();
+  const { caseFile, ...withoutCaseFile } = session;
+  saveSession(withoutCaseFile);
+  assert.deepEqual(loadSession(), withoutCaseFile);
+
+  localStorage.setItem('neovim-protocol-2015-session-v1', JSON.stringify({
+    ...session,
+    caseFile: { id: 'mission-1', description: 'Not an array' },
+  }));
+  assert.deepEqual(loadSession(), withoutCaseFile);
 });
 
 test('session storage resumes saves written with level and episode keys', () => {
@@ -66,6 +80,14 @@ test('session storage resumes saves written with level and episode keys', () => 
   assert.equal(restored.gameState.currentMissionIndex, 0);
   assert.equal(restored.gameState.status, 'CHAPTER_COMPLETE');
   assert.equal(restored.editor.missionId, 1);
+});
+
+test('session storage keeps playing when storage writes are blocked', () => {
+  globalThis.localStorage = {
+    getItem: () => null,
+    setItem: () => { throw new Error('storage blocked'); },
+  };
+  assert.doesNotThrow(() => saveSession(session));
 });
 
 test('session storage ignores corrupt and mismatched attempts', () => {

@@ -55,6 +55,10 @@ _Avoid_: Save, draft preview, task completion
 The account of the **Mission Outcome** after a **Mission Submission**, with a **Lore Reveal** and an opportunity to review editing techniques. It is not proof of mastery.
 _Avoid_: Mastery report
 
+**Case File**:
+**Rook**'s record of evidence recovered in completed **Missions**, filed once on each **Mission Submission** and reviewed in the **Mission Debrief**. It persists across refreshes and replaces an entry when that Mission is replayed. It is not a score.
+_Avoid_: Inventory, achievement list
+
 **Operational Artifact**:
 A document a person or machine in Aethelgard actually uses. A print queue tells the spooler what to print; a signed intake record gives **Rook** evidence to weigh against another source.
 _Avoid_: Answer field, exercise file

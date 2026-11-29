@@ -9,7 +9,9 @@ colors:
   secondary: "#ffd393"
   secondary-container: "#fdaf00"
   on-secondary: "#432c00"
+  tertiary: "#46f1ff"
   tertiary-container: "#46f1ff"
+  on-tertiary: "#00363a"
   surface: "#1f0e18"
   surface-container-lowest: "#190913"
   surface-container-low: "#281620"
@@ -114,11 +116,12 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Neovim Protocol: 2015
-Colors: primary: primary #00ff41; secondary: secondary #ffd393; tertiary: tertiary-container #46f1ff; neutral: surface #1f0e18; error: error #ffb4ab; primary: primary-fixed #72ff70 (+10 more in the sidecar)
+Colors: primary: primary #00ff41; secondary: secondary #ffd393; tertiary: tertiary #46f1ff; neutral: surface #1f0e18; error: error #ffb4ab; primary: primary-fixed #72ff70 (+10 more in the sidecar)
 Fonts: Space Grotesk (display, headline, label); Inter (body); Fira Code (mono)
 Spacing: s-2 8px, s-3 12px, s-4 16px, s-6 24px, s-8 32px
 Radius: square 0px
 North Star: "The CRT mission terminal"
+Campaign Progress: Case file records evidence from each Mission Submission; players review it in the Mission Debrief.
 Don't:
 - Don't make the player memorize the briefing or wait for a transmission to finish before using the controls.
 - Don't add permanent screen motion, duplicate CRT layers, or animate button labels.
@@ -127,6 +130,16 @@ Do:
 - Do keep Tab access and a visible focus indicator for every action outside the editing buffer.
 - Do reserve the full transmission frame before typing and allow vertical scrolling on short screens.
 - Do pair color with text or a state marker for progress and errors.
+
+## Color Roles
+
+The game uses semantic color coding to distinguish system actors and status:
+
+- **Primary (Green):** Rook, the active editor, authorized operations. Used for active objectives, completed task highlights, and the player's primary actions.
+- **Secondary (Amber):** Supporting actions, optional reveals, and warnings. Used for secondary buttons, hint disclosures, and warning states.
+- **Tertiary (Cyan):** Echo, recovered transmissions, system communication, and keyboard focus. Used for transmission titles, focus indicators, and connection status.
+- **Neutral (Wine-black):** Instructions, evidence, and supporting information. Used for body text, borders, and neutral displays.
+- **Error (Red):** Failures and rejected operations. Used for error messages and failed operation feedback.
 Map: src/index.css
 Map: GLOSSARY.md
 Map: src/components/ui/Button.tsx
