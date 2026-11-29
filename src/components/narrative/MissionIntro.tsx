@@ -62,7 +62,7 @@ export const MissionIntro: React.FC<MissionIntroProps> = ({
         <div className="mb-4 text-center">
           {timeLimit !== undefined && (
             <p className="mb-3 text-sm text-on-surface-variant">
-              Timed challenge: {timeLimit} seconds. Both options advance the campaign.
+              Mission Limit: {timeLimit} seconds. Both options advance the campaign.
             </p>
           )}
           <div className="flex flex-wrap justify-center gap-3">

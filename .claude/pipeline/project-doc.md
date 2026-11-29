@@ -1,5 +1,5 @@
 # Project Documentation
-> Updated: 2026-11-29T21:09:58Z | Mode: DELTA (native tools)
+> Updated: 2026-11-29T21:14:01Z | Mode: DELTA (native tools)
 
 ## Tech Stack
 
@@ -66,7 +66,7 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 ## Test Coverage
 
-- Overall coverage from `npm test` (c8): 99.83% statements and lines, 96.34% branches, 100% functions.
+- Overall coverage from `npm test` (c8): 99.83% statements and lines, 95.54% branches, 100% functions.
 - `node:test` examples and fast-check properties cover print-queue, handoff-register and sorting outcomes and their draft progress, ordered tasks, split commands, attempt transitions, early writes, mission limits, window routing, virtual-file operations, guided actions, and persisted attempt snapshots.
 - `npm run test:e2e` runs 15 Playwright tests against `http://localhost:3000/`: briefing presentation, chapter artwork geometry, the editor Command Reference, Mission 1 happy paths and rejection paths, all 15 mission briefings opening the editor, the Mission 5 → Chapter 2 handoff, and refresh/resume of a mid-Mission Attempt.
 - Editor chunk loading, keyboard focus, help windows, and rendered layout beyond Mission 1 still require browser verification.
@@ -79,14 +79,14 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 ## Changed Files
 
-Delta across `670dd9b..` (commits `670dd9b`, `0e44881`, `cee9db4` and the current Mission rename):
+Delta across `c5031a2..` (commits `55d2ec9`, `c8da73d`, and the current working tree):
 
-- Naming and state: `src/types/index.ts`, `src/data/{constants,constants_static}.ts`, `src/contexts/GameContext.tsx`, `src/App.tsx`, `src/services/narrativeService.ts`, `src/utils/sessionStorage.ts`, `src/components/layout/StatusBar.tsx`, and the renamed `src/components/{narrative/{ChapterComplete,ChapterFrame},screens/ChapterCompleteScreen}.tsx`. Episode is now Chapter; Level is now Mission throughout the app.
-- Presentation: `src/components/narrative/MissionIntro.tsx`, `src/components/narrative/MissionComplete.tsx`, `src/components/screens/MissionCompleteScreen.tsx`, `src/components/screens/BriefingScreen.tsx`, `src/components/vim/EditorPanels.tsx`, `e2e/mission1.spec.ts`, and `e2e/campaign.spec.ts`. `src/utils/levels.ts` is now `src/utils/missions.ts`.
-- Guidance and tooling: `AGENTS.md`, `README.md`, `DESIGN.md`, `docs/{LEARNING_DESIGN,LEVEL,NEOVIM_BEHAVIOR_AUDIT}.md`, `.github/copilot-instructions.md`, `.gitignore`, `index.html`, `package.json`, `package-lock.json`, and `playwright.config.ts`.
+- Browser coverage: new `e2e/campaign.spec.ts` covers all 15 briefings, the Mission 5 → Chapter 2 handoff, refresh/resume, and banner geometry; `.claude/pipeline/project-doc.md` records the result.
+- Housekeeping: `recon2.tmp.cjs`, `recon3.tmp.cjs`, and `recon4.tmp.cjs` were deleted; no runtime code depended on them.
+- Glossary alignment: `MissionIntro.tsx` now says "Mission Limit" instead of "Timed challenge"; `.github/copilot-instructions.md` says "static mission content"; `.impeccable/design-full.md` and `.impeccable/design.json` use Chapter/Mission wording and the `MISSION` display prefix.
 
-New `@playwright/test` dependency with an `e2e/` suite; no production framework swap, auth change, or data-store change. `sessionStorage.ts` migrates legacy `level`/`EPISODE_COMPLETE` keys so existing resumes survive both renames. The dev/production base split is already recorded in `AGENTS.md`.
+The earlier Episode → Chapter and Level → Mission renames are recorded in the architecture sections above. No new framework, directory pattern, auth, or session pattern; `sessionStorage.ts` still migrates legacy `level`/`EPISODE_COMPLETE` keys. AGENTS.md unchanged.
 
 ## Last Scanned
 
-2026-11-29T21:09:58Z
+2026-11-29T21:14:01Z

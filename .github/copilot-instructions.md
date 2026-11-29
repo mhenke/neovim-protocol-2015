@@ -9,7 +9,7 @@ Adopt the role of a critical collaborator, not a supportive assistant. Your job 
 
 ## Key Architecture & Files
 - **src/main.tsx** and **src/App.tsx**: React entry point and screen transitions.
-- **src/data/constants.ts** and **src/data/constants_static.ts**: Curriculum metadata and static challenge data.
+- **src/data/constants.ts** and **src/data/constants_static.ts**: Curriculum metadata and static mission content.
 - **src/components/vim/VimEditor.tsx**: CodeMirror integration; **src/utils/virtualFiles.ts** owns mission files and unsaved buffers.
 - **src/utils/validateTasks.ts**: Task completion logic.
 - **docs/NARRATIVE_DESIGN.md** and **docs/STORY_ARC.md**: Current narrative design.

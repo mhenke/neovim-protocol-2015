@@ -236,7 +236,7 @@
       },
       "headline": {
         "displayName": "Mission headline",
-        "purpose": "Episode and level headings."
+        "purpose": "Chapter and mission headings."
       },
       "body": {
         "displayName": "Reading text",

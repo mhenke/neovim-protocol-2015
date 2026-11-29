@@ -143,7 +143,7 @@ At heights of 360 px or less, use the compact monospace step for editor text and
 
 ## Layout
 
-- **Boot and story:** Center a full-width frame capped at 48 rem. Briefings and level results cap at 42 rem. The shell scrolls vertically when the frame does not fit. When focusing the action would scroll past opening text, start at the heading instead; Tab reaches the action.
+- **Boot and story:** Center a full-width frame capped at 48 rem. Briefings and mission debriefs cap at 42 rem. The shell scrolls vertically when the frame does not fit. When focusing the action would scroll past opening text, start at the heading instead; Tab reaches the action.
 - **Transmission text:** Put full text in the layout from the first frame. The visual typing layer overlays it without changing the frame’s width or height. At 768 px, character portraits can sit beside the text; below that, they stack above it.
 - **Editor:** Objectives scroll independently above the buffer on narrow screens and sit beside it from 1024 px. At heights of 360 px or less, use the side rail only when the viewport is at least 32 rem wide. Give every pane at least 8 rem of height. Stack help above the active file, and let the workspace scroll vertically if both panes and surrounding UI do not fit. Long code lines may scroll horizontally inside their pane, never at page level.
 
@@ -165,7 +165,7 @@ With `prefers-reduced-motion: reduce`, show transmissions immediately, omit the 
 
 Keep transmissions terse and in-world. Use plain sentences for instructions, uppercase for terminal headings and button labels, and verb phrases that name the action, such as **Reveal transmission**.
 
-Use **mission**, **objective**, and **help window** as defined in `GLOSSARY.md`. Preserve the existing `LEVEL` display prefix. Write commands literally (`:help rook`, `:w`) and name the key that runs them (**Enter**). Error feedback should say what stopped progress and what the player can do next.
+Use **mission**, **objective**, and **help window** as defined in `GLOSSARY.md`. Preserve the existing `MISSION` display prefix. Write commands literally (`:help rook`, `:w`) and name the key that runs them (**Enter**). Error feedback should say what stopped progress and what the player can do next.
 
 ## Components
 
