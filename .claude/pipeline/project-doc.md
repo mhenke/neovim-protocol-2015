@@ -1,5 +1,5 @@
 # Project Documentation
-> Updated: 2026-11-29T20:59:09Z | Mode: DELTA (native tools)
+> Updated: 2026-11-29T21:09:58Z | Mode: DELTA (native tools)
 
 ## Tech Stack
 
@@ -31,7 +31,7 @@ Client-only single-page game. React selects the campaign screen and manages timi
 | `src/data/` | Mission sequence (`constants.ts`) and static mission content (`constants_static.ts`). |
 | `src/utils/` | Mission loading, objective validation, virtual file and window policy, and colocated tests. |
 | `src/services/` | Static narrative lookup. |
-| `e2e/`, `playwright.config.ts` | Browser tests for Mission 1 presentation, happy paths, and rejection paths; dev server runs at the URL root. |
+| `e2e/`, `playwright.config.ts` | Browser tests for mission presentation, happy and rejection paths, campaign handoffs, and refresh/resume; dev server runs at the URL root. |
 | `docs/`, `resources/` | Curriculum and narrative design, official Neovim reference copies, and provenance. |
 | `docs/neovim-protocol-artwork/` | Supplied chapter banners and mission stills. The app bundles the three chapter WebPs used by `MissionIntro.tsx` and the porter still used by `MissionComplete.tsx`; asset filenames retain their original `episode-*` names. |
 | `dist/`, `graphify-out/` | Ignored build output and local code graph. |
@@ -68,7 +68,7 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 
 - Overall coverage from `npm test` (c8): 99.83% statements and lines, 96.34% branches, 100% functions.
 - `node:test` examples and fast-check properties cover print-queue, handoff-register and sorting outcomes and their draft progress, ordered tasks, split commands, attempt transitions, early writes, mission limits, window routing, virtual-file operations, guided actions, and persisted attempt snapshots.
-- `npm run test:e2e` runs 11 Playwright tests against `http://localhost:3000/`: briefing presentation, chapter artwork, the editor Command Reference, Mission 1 happy paths, and rejection paths (early write, wrong note, wrong deletion, undo, Insert lock, retry, incomplete draft).
+- `npm run test:e2e` runs 15 Playwright tests against `http://localhost:3000/`: briefing presentation, chapter artwork geometry, the editor Command Reference, Mission 1 happy paths and rejection paths, all 15 mission briefings opening the editor, the Mission 5 → Chapter 2 handoff, and refresh/resume of a mid-Mission Attempt.
 - Editor chunk loading, keyboard focus, help windows, and rendered layout beyond Mission 1 still require browser verification.
 
 ## Entry Points
@@ -82,11 +82,11 @@ No application API or backend. The HTML entry requests Google Fonts; gameplay do
 Delta across `670dd9b..` (commits `670dd9b`, `0e44881`, `cee9db4` and the current Mission rename):
 
 - Naming and state: `src/types/index.ts`, `src/data/{constants,constants_static}.ts`, `src/contexts/GameContext.tsx`, `src/App.tsx`, `src/services/narrativeService.ts`, `src/utils/sessionStorage.ts`, `src/components/layout/StatusBar.tsx`, and the renamed `src/components/{narrative/{ChapterComplete,ChapterFrame},screens/ChapterCompleteScreen}.tsx`. Episode is now Chapter; Level is now Mission throughout the app.
-- Presentation: `src/components/narrative/MissionIntro.tsx`, `src/components/narrative/MissionComplete.tsx`, `src/components/screens/MissionCompleteScreen.tsx`, `src/components/screens/BriefingScreen.tsx`, `src/components/vim/EditorPanels.tsx`, and `e2e/mission1.spec.ts`. `src/utils/levels.ts` is now `src/utils/missions.ts`.
+- Presentation: `src/components/narrative/MissionIntro.tsx`, `src/components/narrative/MissionComplete.tsx`, `src/components/screens/MissionCompleteScreen.tsx`, `src/components/screens/BriefingScreen.tsx`, `src/components/vim/EditorPanels.tsx`, `e2e/mission1.spec.ts`, and `e2e/campaign.spec.ts`. `src/utils/levels.ts` is now `src/utils/missions.ts`.
 - Guidance and tooling: `AGENTS.md`, `README.md`, `DESIGN.md`, `docs/{LEARNING_DESIGN,LEVEL,NEOVIM_BEHAVIOR_AUDIT}.md`, `.github/copilot-instructions.md`, `.gitignore`, `index.html`, `package.json`, `package-lock.json`, and `playwright.config.ts`.
 
 New `@playwright/test` dependency with an `e2e/` suite; no production framework swap, auth change, or data-store change. `sessionStorage.ts` migrates legacy `level`/`EPISODE_COMPLETE` keys so existing resumes survive both renames. The dev/production base split is already recorded in `AGENTS.md`.
 
 ## Last Scanned
 
-2026-11-29T20:59:09Z
+2026-11-29T21:09:58Z
