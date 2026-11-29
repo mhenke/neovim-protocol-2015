@@ -6,10 +6,10 @@ export const CURRICULUM: LevelConfig[] = [
   // --- EPISODE 1: THE BREACH (Foundation) ---
   {
     id: 1, episode: 1, episodeTitle: "THE BREACH",
-    filename: "signal_trace.log",
-    objective: "Contact the night porter for a lead on Echo.",
-    newKeys: [':help', ':q', 'i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'Ctrl-d', ':w'],
-    mechanics: ['help', 'insert_mode', 'nav_basic', 'nav_word', 'file_operations']
+    filename: "print.queue",
+    objective: "Clear the stalled print queue without losing either document.",
+    newKeys: ['j', 'dd', 'u', ':w', 'i', 'Esc', ':help', ':q'],
+    mechanics: ['nav_basic', 'line_manipulation', 'undo_redo', 'file_operations', 'insert_mode', 'help']
   },
   {
     id: 2, episode: 1, episodeTitle: "THE BREACH",
@@ -123,4 +123,3 @@ export const CURRICULUM: LevelConfig[] = [
     maxKeystrokes: 60,
   }
 ];
-

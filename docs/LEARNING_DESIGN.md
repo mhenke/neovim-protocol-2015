@@ -8,11 +8,11 @@ Use this map after defining the encounter in [mission design](LEVEL.md). A skill
 - Keep editing help available inside the mission. A hint can name a command without making it a condition of success.
 - Treat undo and redo as tools for testing ideas. Reversing a correct edit is useful practice, not a compulsory ritual.
 
-## Curriculum sequence
+## Playable curriculum sequence
 
 | Levels | Focus | Practice |
 | --- | --- | --- |
-| 1 | Address the relay | Guide append/Insert, `Esc`, and `:w`; leave the relay choice independent. Offer `:help` / `:q` and navigation (`h/j/k/l`, `w`, scrolling) for reading the tape. |
+| 1 | Repair the print queue | Start in Normal mode. Guide `j`, `dd`, and `:w` to remove the failed job and restart the spooler. Offer `u` for mistakes, `i` / `Esc` to comment out the job instead, and `:help` / `:q`. |
 | 2 | Repair the claim | Demonstrate `r` on the smudged name. Show blank `DESK:` and `AT:` fields so the accepted ticket's required values are visible; append them in any order without changing the carbon copies. |
 | 3 | Test a sorting rule | Offer `x` on the first doubled digit; apply or repeat the repair independently. Compare `u` / `Ctrl-r` results. `dd` and `cw` can remove an exception or change its disposition. |
 | 4 | Yank, put, and Visual mode | Copy lines and selected characters using the unnamed register |
@@ -21,6 +21,18 @@ Use this map after defining the encounter in [mission design](LEVEL.md). A skill
 | 11–15 | Mastery | Splits, indentation, substitution, marks, combined editing |
 
 Selected Episode 2 missions (6–9) default to a timer; **Play without a timer** on their briefing completes the same objectives and advances the campaign. Episode 3 missions show a remaining keystroke budget. Tab and Shift+Tab do not spend it. Episode 1 has neither limit.
+
+## Proposed remap after the campaign review
+
+The [mission review](LEVEL.md) owns the proposed encounters. The table above and the reference coverage below describe the playable game. Use this remap when a revised encounter is ready to build; drop a technique from the required route if the artifact no longer needs it.
+
+| Chapter | Guided practice | Player chooses the method |
+| --- | --- | --- |
+| The Breach · 1–5 | Queue repair (`j`, `dd`, `:w`, undo or commenting); record correction (`r`, Insert); sorter changes (`x`, `cw`, repeat); restoring records (`yy`, `p`, Visual selection); following a continuation (`:e`). | Recover without losing good jobs or records, choose a safe sorting policy, and follow the available route. No forced paste direction or save of an unchanged manifest. |
+| The Trace · 6–10 | Text objects in a policy, search across relevant log entries, linewise edits in a daemon, delimiter matching in a processing call, counts and paragraph motions in a damaged report. | Use any method that preserves the working transfer and the intact report. Centering, dummy cleanup and formatting gestures do not gate progress. |
+| The Core · 11–15 | Splits for comparison, joining a broken record, targeted substitution, and marks or jump history for evidence separated in one file. | Combine earlier skills to repair the release transaction and verify its result. No fixed window-focus order, forced return jump, or prescribed final keystroke sequence. |
+
+Recheck timers and keystroke budgets against equivalent valid solutions after each redesign. Leave room for reading, one plausible mistake, and recovery.
 
 ## Assessment and feedback
 
@@ -37,9 +49,9 @@ This map follows the official [documentation index](https://neovim.io/doc/user/)
 | [starting](https://neovim.io/doc/user/starting/#starting) | Level 1 introduces modes and help; the Neovim startup CLI is not simulated. |
 | [edit-files](https://neovim.io/doc/user/editing/#edit-files) | `:w` throughout; `:e` in level 5, using virtual files. |
 | [motion.txt](https://neovim.io/doc/user/motion/#motion.txt) | Navigation starts in level 1 and recurs throughout. |
-| [scrolling](https://neovim.io/doc/user/scroll/#scrolling) | Level 1 introduces `Ctrl-d` and `Ctrl-u`. |
-| [insert.txt](https://neovim.io/doc/user/insert/#insert.txt) | Levels 1–2 introduce Insert mode and appending. |
-| [change.txt](https://neovim.io/doc/user/change/#change.txt) | Levels 2–3 practice replacement and deletion. |
+| [scrolling](https://neovim.io/doc/user/scroll/#scrolling) | The local help lists `Ctrl-d` and `Ctrl-u`. |
+| [insert.txt](https://neovim.io/doc/user/insert/#insert.txt) | Level 1 offers Insert mode as an alternate repair; level 2 practices appending. |
+| [change.txt](https://neovim.io/doc/user/change/#change.txt) | Level 1 introduces line deletion; levels 2–3 practice replacement and deletion. |
 | [undo-redo](https://neovim.io/doc/user/undo/#undo-redo) | Level 3 practices `u` and `Ctrl-r`. |
 | [repeat.txt](https://neovim.io/doc/user/repeat/#repeat.txt) | Level 3 repeats an edit with `.`; scripting and debugging are not taught. |
 | [visual-mode](https://neovim.io/doc/user/visual/#visual-mode) | Characterwise selection starts in level 4; line/block selection follows in level 8. |

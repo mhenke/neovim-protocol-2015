@@ -32,7 +32,7 @@ const HELP_TEXT = [
   '',
   'NVIM(1) — ROOK’S FIELD COPY // LOCAL MANUAL (READ-ONLY)',
   '',
-  '  FROM and TO identify each message. PLAYBACK is a recording, not a reply.',
+  '  Normal mode: dd removes a line, u undoes the last change.',
   '  “I asked the porter why he saves the carbons. ‘People come back,’ he said.” — Echo',
   '  Type :q and press Enter to return to the file.',
   '',

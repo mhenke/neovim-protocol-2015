@@ -1,11 +1,12 @@
 import type { DraftOutcome } from '../types';
 
-export const relayTape = [
-  'TIME     RELAY   FROM     TO   MESSAGE',
-  '18:04:09 NODE-04 ROOK     ECHO ticket 41',
-  '18:04:10 NODE-04 PORTER   ROOK ticket 41',
-  '18:06:00 NODE-09 ROOK     ECHO Are you there?',
-  '18:06:03 NODE-09 PLAYBACK ROOK Are you there?',
+const failedPrintJob = 'test-page.prn';
+const pendingPrintJobs = ['parcel-slip-41.prn', 'shift-roster.prn'];
+
+export const printQueue = [
+  '# One document per line. # marks a comment.',
+  failedPrintJob,
+  ...pendingPrintJobs,
 ];
 export const intakeTape = [
   'TIME      TICKET  OPERATOR  DESK     STATUS',
@@ -13,13 +14,16 @@ export const intakeTape = [
   '18:04:52  41      ECHO      R&D      ACCEPTED',
 ];
 
-export function queryRelay(text: string): DraftOutcome {
-  const requests = text.split('\n').filter(line => /^RELAY\s*:/i.test(line));
-  if (requests.length !== 1) return { ready: false, feedback: 'The switchboard takes one RELAY address at a time.' };
-  const node = requests[0].split(':').slice(1).join(':').trim().toUpperCase();
-  if (!node) return { ready: false, feedback: 'ECHO > Are you there? Same words. Same breath. Three seconds late.' };
-  if (node === 'NODE-04') return { ready: true, feedback: 'Return channel found. Write to collect the waiting ticket.' };
-  return { ready: false, feedback: node === 'NODE-09' ? 'Playback spool. It can repeat your voice, but it cannot take a message.' : 'No return channel selected. Put one relay address after RELAY:.' };
+export function previewPrintQueue(text: string): DraftOutcome {
+  const jobs = text.split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+  const waitingJobs = jobs.filter(job => job !== failedPrintJob);
+  if (waitingJobs.length !== pendingPrintJobs.length || pendingPrintJobs.some((job, index) => waitingJobs[index] !== job)) {
+    return { ready: false, feedback: 'Queue not restarted. Restore the parcel slip and shift roster in their original order.' };
+  }
+  if (jobs.includes(failedPrintJob)) {
+    return { ready: false, feedback: 'Printer stalled: test-page.prn is missing. The jobs behind it are still waiting.' };
+  }
+  return { ready: true, feedback: 'Printer paused. Both documents are ready to print when you write the repaired queue.' };
 }
 
 export function fileReceipt(text: string): DraftOutcome {

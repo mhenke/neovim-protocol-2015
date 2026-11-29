@@ -10,12 +10,28 @@ At a Chapter boundary, carry forward something the player recovered. Let a perso
 
 ## Design a Mission before mapping a skill
 
+### Operational Authenticity Principle
+
+Every required edit must have a believable purpose beyond satisfying a validator. The file must represent an artifact a person or machine in the story actually uses. Changing the artifact must produce a corresponding, observable consequence. This is a requirement for every mission.
+
+Read-only investigation also qualifies: Rook needs the evidence to make a decision, and that decision changes what they do next. Never require writing an unchanged file, transcribing a known answer into a field, or performing a motion whose only effect is checking off a lesson. If a quiz box could replace the editor without changing the experience, redesign the encounter.
+
+Before approving a mission, explain why Rook opens the file, what needs inspection or repair, what the action accomplishes, why an editor helps, what changes on screen, and why Rook wants to continue. Use the [stalled printer](LEVEL.md#1--the-stalled-printer--keep) as the benchmark: an ordinary artifact, a real reason to fix it, a safe mistake, and visible output that becomes the next lead.
+
 1. Name what Rook wants now, why it matters personally, and the obstacle the player can act on. Give the player something to try before asking them to compare records.
 2. Work through two plausible attempts. What can the player see or hear after each? A wrong guess should distinguish possibilities or expose a risk; a correct one should change what is available, protected, or believed. Let that change supply the reason to continue.
 3. Choose the Neovim technique that makes the action easier. Teach an unfamiliar operation on a safe, reversible edit. Then leave a related decision to the player, with help still available. Distinguish the world outcome from evidence that the player used the technique.
 
 Keep the mission goal visible in the briefing and beside the editor. Show the next action without giving away a clue. Use the debrief to show what changed and give Rook a reason to follow the next lead.
 
+## Make the work worth doing
+
+Operational authenticity is the floor. Each mission must also change what Rook can do, what Rook believes, or what Rook owes someone. If its only reward is the next broken file, revise the handoff. Alternate pressure with quiet encounters; a conversation or a read-only discovery can be the right follow-up to a close call.
+
+Build reversals from evidence the player exposed. The earlier reading should make sense at the time and remain legible afterward. Escalate what could be lost, from a piece of paper to a route and then to Echo's ability to leave. Keep that pressure in the fiction unless a timer is genuinely useful to the lesson.
+
+Open and close Chapters with a distinct image and a playable next action or a consequence the player earned. An existing briefing or debrief can carry the moment. Never require waiting for artwork, animation, or a transmission to finish.
+
 ## Playtest decision
 
-Start cold at the title and play with the keyboard. Record the first surprising response, the first decision the hint did not make for the player, and the first consequence visible outside a congratulations message. Ask the player what they want to try next and why. If their only reason is “the objective told me to,” revise the obstacle or the response before adding dialogue. A passing validator establishes correctness; it cannot establish curiosity.
+Start cold at the title and play with the keyboard. Record the first surprising response, the first decision the hint did not make for the player, and the first consequence visible outside a congratulations message. Ask the player what they want to try next and why. If their only reason is “the objective told me to,” revise the obstacle or the response before adding dialogue. A scripted keyboard check can establish that a consequence happens; a first-time player is needed to judge whether it makes sense and creates curiosity.

@@ -9,16 +9,19 @@ Keep the 15-mission campaign deterministic, client-only, and playable by keyboar
 - **Product scope or input requirements:** Read [PRODUCT.md](PRODUCT.md).
 - **Domain names:** Use [GLOSSARY.md](GLOSSARY.md) for campaign and editor terms.
 
-## Change
+## Change a Mission
 
-- **Gameplay:** For an opening, Chapter transition, or Mission redesign, start with [gameplay design](docs/GAMEPLAY_DESIGN.md). Establish Rook’s decision and its visible consequence before selecting a command to teach.
-- **Mission design:** Use [the mission map](docs/LEVEL.md) for placement and continuity. Change the affected briefing, starting files, and debrief together so the next Mission picks up what Rook discovered.
-- **Learning:** Use [learning design](docs/LEARNING_DESIGN.md) to map skills to the encounter. Guide the first use; let the player choose the method on the next problem.
-- **Validation:** Use [technical validation](docs/TASK_VALIDATION.md) for evidence and edge cases. Accept equivalent solutions to an outcome. Require a particular action only when the Mission explicitly teaches and assesses that action; credit a technique only when observed.
+1. **Gameplay:** Before changing an objective, required action, outcome, or Chapter transition, read [gameplay design](docs/GAMEPLAY_DESIGN.md). Define what Rook needs, which artifact Rook uses, what changes visibly, and why that result matters before choosing a command to teach.
+2. **Continuity:** Check the affected entry in the [mission map](docs/LEVEL.md). Distinguish playable behavior from proposals. Update the briefing, starting files, and debrief together when their facts change; check that the next Mission uses the lead Rook earned.
+3. **Learning and validation:** Map changed skills with [learning design](docs/LEARNING_DESIGN.md). For changed completion rules, use [technical validation](docs/TASK_VALIDATION.md). Accept equivalent solutions; require a specific action only when the Mission explicitly assesses it. Record observed technique separately from the Mission Outcome.
+
+## Change the simulator or presentation
+
 - **Vim commands, files, or windows:** CodeMirror owns Vim input; `VimEditor.tsx` integrates it with React. Keep mission loading, validation, virtual files, and window policy in `src/utils/`. Preserve unsaved buffers across file switches. Resolve Ex file arguments only within the mission’s virtual file set, never as host paths or shell commands. Consult the [behavior audit](docs/NEOVIM_BEHAVIOR_AUDIT.md) for simulator differences; verify current behavior in CodeMirror before acting on a historical finding.
 - **Screens, layout, or focus:** Read [DESIGN.md](DESIGN.md). `App.tsx` selects screens. Screen components own presentation and actions. `GameContext` owns campaign transitions and timing. Keep keyboard focus visible when entering a mission, opening help, or closing a split.
-- **Narrative:** Use [narrative design](docs/NARRATIVE_DESIGN.md) for voices and how evidence reaches the player. Use [the story arc](docs/STORY_ARC.md) to check what Rook can know at each reveal.
-- **Reference assets:** Cite the official source in [the reference inventory](resources/neovim-reference/SOURCES.md). Check redistribution rights separately.
+- **Narrative:** Read [narrative design](docs/NARRATIVE_DESIGN.md) for dialogue, evidence delivery, and pacing. Check the [story arc](docs/STORY_ARC.md) before moving or adding a reveal.
+- **Cinematic artwork:** Check [placement and spoilers](docs/NARRATIVE_DESIGN.md#cinematic-artwork) before adding or moving a still. Use existing narrative screens and keep keyboard controls immediately available.
+- **Neovim reference assets:** Cite the official source in the [reference inventory](resources/neovim-reference/SOURCES.md). Check redistribution rights separately.
 - **Shared TypeScript modules:** Use named exports. Give distinct result variants an explicit discriminant.
 
 ## Check and publish

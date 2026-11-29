@@ -23,17 +23,29 @@ One try at a **Mission**, including Rook's edits and discoveries. Retrying begin
 What **Rook** wants to change or discover in a **Mission**.
 _Avoid_: Task, checklist item
 
+**Mission Outcome**:
+The change or discovery that fulfills the **Mission Objective**. For example, the printer produces the queued documents, or **Rook** finds evidence that establishes a usable route.
+_Avoid_: Task completion, skill demonstration
+
+**Draft Preview**:
+Feedback about what a working edit would do if used. A ready **Draft Preview** does not establish a **Mission Outcome**.
+_Avoid_: Submission, success
+
 **Task**:
 A required action in a **Mission** that explicitly asks for the action itself. A suggested editing technique is not a **Task**.
 _Avoid_: Objective, subtask
 
 **Mission Submission**:
-A write that ends a **Mission Attempt** because the solution meets the **Mission Objective**. An earlier write saves the **Virtual File** without ending the attempt.
-_Avoid_: Save, task completion
+The successful action that confirms a **Mission Outcome** and ends the **Mission Attempt**. A save that leaves the objective unmet is not a **Mission Submission**.
+_Avoid_: Save, draft preview, task completion
 
 **Mission Debrief**:
-The account of what changed after a **Mission Submission**, with a **Lore Reveal** and an opportunity to review editing techniques. It is not proof of mastery.
+The account of the **Mission Outcome** after a **Mission Submission**, with a **Lore Reveal** and an opportunity to review editing techniques. It is not proof of mastery.
 _Avoid_: Mastery report
+
+**Operational Artifact**:
+A document a person or machine in Aethelgard actually uses. A print queue tells the spooler what to print; a signed intake record gives **Rook** evidence to weigh against another source.
+_Avoid_: Answer field, exercise file
 
 **Virtual File**:
 A named document that exists only within a **Mission Attempt**, never on the player's host filesystem.
@@ -56,8 +68,12 @@ An optional time or keystroke budget for a **Mission Attempt**. Timed missions a
 _Avoid_: Threat meter, score
 
 **Lore Reveal**:
-A fixed recovered transmission shown after completing a **Mission** to advance the investigation.
+A story discovery presented in a **Mission Debrief**, such as evidence the player recovered, a machine's response, or someone's testimony.
 _Avoid_: Signal intercept, generated dialogue
+
+**Investigation Lead**:
+Evidence that gives **Rook** a reason to take a specific next step. Ticket 41 is a lead when it gives Rook something to bring to the porter.
+_Avoid_: Next objective, hint
 
 **Signal Intercept**:
 A short piece of recovered evidence encountered while working on a **Mission**.

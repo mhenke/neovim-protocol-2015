@@ -5,24 +5,20 @@ import { STATIC_LEVELS } from '../data/constants_static.ts';
 const draft = id => STATIC_LEVELS[id].initialText.join('\n');
 const check = (id, text) => STATIC_LEVELS[id].inspectDraft(text);
 
-test('the replay can be queried but only the answering relay returns a receipt', () => {
-  const request = draft(1);
-  assert.match(request, /NODE-04\s+PORTER\s+ROOK\s+ticket 41/);
-  assert.match(request, /NODE-09\s+PLAYBACK\s+ROOK\s+Are you there\?/);
-  assert.equal(check(1, request).ready, false);
-  assert.match(check(1, request.replace('RELAY: ', 'RELAY: NODE-09')).feedback, /playback/i);
-  assert.equal(check(1, request.replace('RELAY: ', 'RELAY: NODE-04')).ready, true);
+test('a missing document stalls the printer; deleting or commenting its job clears the queue', () => {
+  const queue = draft(1);
+  assert.equal(check(1, queue).ready, false);
+  assert.match(check(1, queue).feedback, /printer stalled/i);
+  assert.equal(check(1, queue.replace('test-page.prn\n', '')).ready, true);
+  assert.equal(check(1, queue.replace('test-page.prn', '# test-page.prn')).ready, true);
 });
 
-test('the switchboard log is chronological, singly stated, and defines its vocabulary', () => {
-  const request = draft(1);
-  const times = request.split('\n').filter(line => /^\d\d:\d\d:\d\d/.test(line)).map(line => line.slice(0, 8));
-  assert.deepEqual(times, ['18:04:09', '18:04:10', '18:06:00', '18:06:03']);
-  assert.equal(request.match(/Are you there\?/g).length, 2);
-  assert.doesNotMatch(request, /end of playback/);
-  assert.match(request, /RELAY = machine address/);
-  assert.match(request, /FROM \/ TO = sender and recipient/);
-  assert.match(request, /PLAYBACK = a recording, not a reply/);
+test('recovery preserves the existing print jobs in order', () => {
+  const repaired = draft(1).replace('test-page.prn\n', '');
+  assert.match(check(1, draft(1).replace('parcel-slip-41.prn\n', '')).feedback, /restore the parcel slip/i);
+  assert.equal(check(1, '').ready, false);
+  assert.equal(check(1, 'shift-roster.prn\nparcel-slip-41.prn').ready, false);
+  assert.equal(check(1, repaired + '\nshift-roster.prn').ready, false);
 });
 
 test('the accepted slip can be repaired in any edit order but not by rewriting the archive', () => {

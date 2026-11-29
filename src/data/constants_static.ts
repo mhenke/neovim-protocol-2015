@@ -1,30 +1,24 @@
 import type { StaticLevelContent } from '../types';
 
-import { fileReceipt, intakeTape, previewArchive, queryRelay, relayTape } from '../utils/openingOutcomes.ts';
+import { fileReceipt, intakeTape, previewArchive, previewPrintQueue, printQueue } from '../utils/openingOutcomes.ts';
 
 export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
   // --- EPISODE 1: FOUNDATION ---
   1: {
-    briefing: "Echo’s line played your words back three seconds later. The night porter runs Aethelgard’s parcel desk. He sent a real reply earlier. Use that reply to reach him.",
-    initialText: [
-      'RELAY: ', '',
-      ...relayTape,
-      'LEGEND  RELAY = machine address',
-      '        FROM / TO = sender and recipient',
-      '        PLAYBACK = a recording, not a reply',
-    ],
-    targetText: [], tasks: [], inspectDraft: queryRelay,
-    loreReveal: 'NODE-04 returns ticket 41. Echo circled the intake stamp: “Where does a parcel go after the book says delivered? Keep the carbon, Rook. I want to ask the person who signed.”',
+    briefing: '“Are you there?” Three seconds later, you hear it in your own voice. Beside the switchboard, the desk printer flashes STALLED. There’s a parcel slip queued from Echo’s line, stuck behind a missing test page. The spooler has paused and opened its queue for repair. Save the repaired queue to restart the printer.',
+    initialText: printQueue,
+    targetText: [], tasks: [], inspectDraft: previewPrintQueue,
+    loreReveal: 'The printer starts up. Out come the parcel slip and the shift roster. The slip reads: TICKET 41 / OPERATOR: ECHO / ACCEPTED. Take it to the night porter and ask who signed for the parcel.',
     hints: [
-      'PORTER runs Aethelgard’s parcel desk at night. Find his earlier reply to ROOK. On RELAY:, press Shift+A and type that row’s RELAY address.',
-      'PLAYBACK repeats your own words. It cannot take a message for the porter.',
-      'Press Esc for Normal mode. Use j and k to move down and up. Press gg to return to the first line.',
+      'The editor starts in Normal mode, where keys act on the file. Press j to move down to the failed test page, then dd to remove that line. Leave the parcel slip and shift roster queued.',
+      'In Normal mode, k moves up and u undoes a change. Try undoing if you remove a document by mistake.',
+      'You can also comment out a job. From the start of its line, press i for Insert mode, type #, then press Esc to return to Normal mode.',
       'Type :help and press Enter to read Echo’s field note. Close it with :q and Enter.',
     ],
   },
 
   2: {
-    briefing: 'The porter can check the handoff if your claim matches his record. You’re the collector. OPERATOR is the name on the ticket.',
+    briefing: 'You bring the printed slip for ticket 41 to the night porter. He can check the handoff if your claim matches his record. You’re the collector. OPERATOR is the name on the ticket.',
     initialText: [...intakeTape, '--- CLAIM SLIP ---', 'OPERATOR: ECH0', 'DESK: ', 'AT: '],
     targetText: [], tasks: [], inspectDraft: fileReceipt,
     loreReveal: 'PORTER / CLAIM 41: “They took the parcel upstairs. Left me the lid.” Inside the lid is an archive tag. Its disposal box is already ticked.',
@@ -251,4 +245,3 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
     ]
   }
 };
-

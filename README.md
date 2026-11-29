@@ -14,16 +14,16 @@ The game uses 15 static, hand-authored challenges. No AI service or API key is r
 ## ⚡ Features
 
 *   **Vim Simulation**: A browser-based Vim editor supporting Normal, Insert, Visual, and Command modes.
-*   **Connected missions**: Follow a relay ticket from the switchboard to a night porter and a disposal tray. The opening three missions check what your edits accomplish, not the keys you choose.
+*   **Connected missions**: Recover a parcel slip from a stalled printer, take it to the night porter, and save its receipt from disposal. The opening three missions check what your edits accomplish, not the keys you choose.
 *   **Three Chapters**: The Breach, The Trace, and The Core. Selected missions in The Trace offer timed or untimed play; The Core shows a remaining keystroke budget.
 *   **Retro UI**: Static CRT scanlines and a short title effect. Reduced Motion skips decorative animation and shows complete transmissions immediately.
 
 ## 🕹️ Controls & Mechanics
 
 ### The Core Loop
-1. **Call Echo.** The switchboard puts Rook straight through to the editor. Listen to what comes back.
-2. **Investigate.** Inspect the traffic and put a relay address after `RELAY:`. Editing help stays beside the buffer; `:help` opens Echo's local field note and `:q` closes it.
-3. **Send.** Press `Esc`, type `:w`, then press Enter. An early write saves without ending the attempt.
+1. **Call Echo.** Your own voice comes back. Beside the switchboard, a stalled printer still has documents waiting.
+2. **Repair.** Remove the failed job from `print.queue` and leave the waiting documents queued. Editing help stays beside the buffer; `:help` opens Echo's local field note and `:q` closes it.
+3. **Write.** Press `Esc`, type `:w`, then press Enter. The spooler restarts once the queue is safe to print. An early write saves without ending the attempt.
    Files and progress are held in memory; reloading the page restarts the campaign.
 
 
