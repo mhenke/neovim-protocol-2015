@@ -20,7 +20,7 @@ A fixed, 15-mission investigation. The first Chapter begins with a call; later C
 
 ## Operating Context
 
-Ghost calls Echo, follows the response into the editor, and writes working solutions with `:w`. The game runs in a browser without an account, API key, or runtime AI service. Files and progress are held in memory; reloading restarts the campaign.
+Rook calls Echo, follows the response into the editor, and writes working solutions with `:w`. The game runs in a browser without an account, API key, or runtime AI service. Files and progress are held in memory; reloading restarts the campaign.
 
 ## Capabilities and Constraints
 
@@ -29,7 +29,7 @@ Ghost calls Echo, follows the response into the editor, and writes working solut
 
 ## Brand Commitments
 
-Neovim Protocol: 2015 uses a fixed cyberpunk investigation. Ghost searches for the missing Echo. Preserve the staged reveals; do not spoil the conclusion in the introduction.
+Neovim Protocol: 2015 uses a fixed cyberpunk investigation. Rook searches for the missing Echo. Preserve the staged reveals; do not spoil the conclusion in the introduction.
 
 ## Evidence on Hand
 

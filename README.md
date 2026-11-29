@@ -3,7 +3,7 @@
 
 > "The mouse is disabled. The GUI is gone. Welcome to the breach."
 
-**Neovim Protocol: 2015** is a retro-futuristic terminal game that teaches Neovim muscle memory through a cyberpunk narrative. You play Ghost, an operative searching the Aethelgard Biologics mainframe for a missing partner, Echo.
+**Neovim Protocol: 2015** is a retro-futuristic terminal game that teaches Neovim muscle memory through a cyberpunk narrative. You play Rook, an operative searching the Aethelgard Biologics mainframe for a missing partner, Echo.
 
 The game uses 15 static, hand-authored challenges. No AI service or API key is required.
 
@@ -21,7 +21,7 @@ The game uses 15 static, hand-authored challenges. No AI service or API key is r
 ## 🕹️ Controls & Mechanics
 
 ### The Core Loop
-1. **Call Echo.** The switchboard puts Ghost straight through to the editor. Listen to what comes back.
+1. **Call Echo.** The switchboard puts Rook straight through to the editor. Listen to what comes back.
 2. **Investigate.** Inspect the traffic and put an address after `ASK:`. Editing help stays beside the buffer; `:help` opens Echo's local field note and `:q` closes it.
 3. **Send.** Press `Esc`, type `:w`, then press Enter. An early write saves without ending the attempt.
    Files and progress are held in memory; reloading the page restarts the campaign.

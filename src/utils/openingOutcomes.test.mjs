@@ -7,8 +7,8 @@ const check = (id, text) => STATIC_LEVELS[id].inspectDraft(text);
 
 test('the replay can be queried but only the answering relay returns a receipt', () => {
   const request = draft(1);
-  assert.match(request, /NODE-04\s+PORTER\s+GHOST\s+ticket 41/);
-  assert.match(request, /NODE-09\s+PLAYBACK\s+ECHO\s+Are you there\?/);
+  assert.match(request, /NODE-04\s+PORTER\s+ROOK\s+ticket 41/);
+  assert.match(request, /NODE-09\s+PLAYBACK\s+ROOK\s+Are you there\?/);
   assert.equal(check(1, request).ready, false);
   assert.match(check(1, request.replace('ASK: ', 'ASK: NODE-09')).feedback, /playback/i);
   assert.equal(check(1, request.replace('ASK: ', 'ASK: NODE-04')).ready, true);
@@ -18,7 +18,8 @@ test('the accepted slip can be repaired in any edit order but not by rewriting t
   assert.match(draft(2), /^AT:\s*$/m);
   const fix = draft(2).replace('DESK: ', 'DESK: R&D').replace('AT: ', 'AT: 18:04:52').replace('OPERATOR: ECH0', 'OPERATOR: ECHO');
   assert.equal(check(2, fix).ready, true);
-  assert.equal(check(2, fix.replace('AT: 18:04:52\nDESK: R&D', 'DESK: R&D\nAT: 18:04:52')).ready, true);
+  assert.equal(check(2, fix.replace('DESK: R&D\nAT: 18:04:52', 'AT: 18:04:52\nDESK: R&D')).ready, true);
+  assert.equal(check(2, fix.replace('OPERATOR: ECHO', 'OPERATOR: ROOK')).ready, false);
   assert.equal(check(2, fix.replace('AT: 18:04:52','AT: 18:04:11')).ready, false);
   assert.equal(check(2, fix.replace('CANCELLED','ACCEPTED')).ready, false);
   assert.equal(check(2, fix.replace('DESK: R&D','DESK:')).ready, false);

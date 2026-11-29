@@ -1,6 +1,6 @@
 # Technical validation
 
-Choose the evidence after the [mission](LEVEL.md) is defined. Check the effect Ghost needs; check the operation only when using it is itself the exercise.
+Choose the evidence after the [mission](LEVEL.md) is defined. Check the effect Rook needs; check the operation only when using it is itself the exercise.
 
 ## Submission
 
@@ -9,7 +9,7 @@ A write saves the current virtual file. `:w` also asks the game to submit. If th
 | Opening encounter | Accept | Reject or distinguish |
 | --- | --- | --- |
 | Callback | One ASK field addressed to the answering relay | A playback address supplies no receipt. Merely moving onto the evidence is not a query. |
-| Claim | Preserve the carbon copies; give the operator, accepted timestamp, and destination on the slip | Cancelled handoff, rewritten source, missing or duplicate fields. Field order and editing technique are immaterial. |
+| Claim | Preserve the carbon copies; give the ticket operator (ECHO), accepted timestamp, and destination on the slip | Collector's name (ROOK), cancelled handoff, rewritten source, missing or duplicate fields. Field order and editing technique are immaterial. |
 | Night sort | Both paths hold ticket 41; ordinary tickets are discarded | A primary-only fix, blanket hold, contradictory duplicate settings. A targeted hold exception and a repaired default can both work. |
 
 `openingOutcomes.ts` evaluates the current draft. Observed modes, commands and history events come from the attempt. Suggested keys are review material, not a proficiency score.
@@ -18,7 +18,7 @@ A write saves the current virtual file. `:w` also asks the game to submit. If th
 
 Missions 4–15 use `validateTasks.ts`: test from the first incomplete task; earlier completions remain recorded. Text already in place may satisfy the next text check. For an explicitly assessed motion or command, use evidence from the correct context: an executed Ex command, a Normal-mode key suffix, an inclusive Vim cursor, or movement into the requested window. Typing `:w` as file text is not a write; a yank notification is not a command prompt.
 
-Make every required outcome visible in the buffer or current objective. Validate the whole promised result: both relay keys, all three disabled routines, both purged tokens plus the clean token, the outward jump and return, and every Final Gate layer. Do not accept a partial edit merely because its first line or one substring matches.
+Make every required outcome visible in the buffer or current objective. Validate the whole promised result: both relay keys, all three disabled routines, both purged tokens plus the clean token, the outward jump and return, and every Final Gate layer, including Rook's authorization to release Echo. Do not accept a partial edit merely because its first line or one substring matches.
 
 ## Verification
 

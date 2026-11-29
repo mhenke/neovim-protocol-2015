@@ -1,18 +1,20 @@
 # Gameplay design
 
-Use this reference to decide what the player does, what the machine does in response, and why Ghost takes the next step. Design priorities are gameplay 40%, narrative 30%, learning 30%: a way to settle trade-offs, not a division of screen time. If a command checklist or a longer briefing makes the investigation worse, change the encounter first; then find a better place to teach the skill.
+Use this reference to decide what the player does, what the machine does in response, and why Rook takes the next step. Design priorities are gameplay 40%, narrative 30%, learning 30%: a way to settle trade-offs, not a division of screen time. If a command checklist or a longer briefing makes the investigation worse, change the encounter first; then find a better place to teach the skill.
 
 ## First contact and Chapter openings
 
-Give the player an action in the first minute. Let its response raise a specific question about Echo that Ghost can investigate immediately. For example: Ghost calls Echo; the line answers in Ghost's own voice. Calling again is a plausible instinct. Give that choice a revealing response rather than another paragraph about the relay. A returned voice is evidence about the line, not proof that Echo is alive or speaking.
+Give the player an action in the first minute. Let its response raise a specific question about Echo that Rook can investigate immediately. For example: Rook calls Echo; the line answers in Rook's own voice. Calling again is a plausible instinct. Give that choice a revealing response rather than another paragraph about the relay. A returned voice is evidence about the line, not proof that Echo is alive or speaking.
 
 At a Chapter boundary, carry forward something the player recovered. Let a person or machine react to it in a way that changes the player's next decision. A title can orient the player; an extra acknowledgement screen cannot substitute for that reaction.
 
 ## Design a Mission before mapping a skill
 
-1. Name what Ghost wants now, why it matters personally, and the obstacle the player can act on. Give the player something to try before asking them to compare records.
+1. Name what Rook wants now, why it matters personally, and the obstacle the player can act on. Give the player something to try before asking them to compare records.
 2. Work through two plausible attempts. What can the player see or hear after each? A wrong guess should distinguish possibilities or expose a risk; a correct one should change what is available, protected, or believed. Let that change supply the reason to continue.
 3. Choose the Neovim technique that makes the action easier. Teach an unfamiliar operation on a safe, reversible edit. Then leave a related decision to the player, with help still available. Distinguish the world outcome from evidence that the player used the technique.
+
+Keep the mission goal visible in the briefing and beside the editor. Show the next action without giving away a clue. Use the debrief to show what changed and give Rook a reason to follow the next lead.
 
 ## Playtest decision
 

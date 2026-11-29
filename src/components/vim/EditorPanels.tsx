@@ -1,37 +1,49 @@
 import React from 'react';
-import type { Task } from '../../types';
+import type { Level } from '../../types';
 
-export const MissionObjectives: React.FC<{ tasks: Task[] }> = ({ tasks }) => {
+export const MissionObjectives: React.FC<{ level: Level }> = ({ level }) => {
+  const { config, hints, inspectDraft, tasks } = level;
   const activeIndex = tasks.findIndex(task => !task.completed);
   const activeTask = tasks[activeIndex];
   return (
-    <aside aria-label="Mission objectives" tabIndex={0} className="mission-objectives relative max-h-[min(12rem,28dvh)] shrink-0 overflow-auto border border-outline p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)] sm:p-3 lg:w-80">
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2">
-        <h2 className="font-headline font-bold text-primary-container">MISSION OBJECTIVES</h2>
-        {activeTask && <span className="font-mono text-xs text-on-surface-variant">Objective {activeIndex + 1} of {tasks.length}</span>}
-      </div>
-      <div className={`border bg-surface-container-high p-2 text-sm ${activeTask ? 'border-[color:var(--secondary-container)] text-on-surface' : 'border-[color:var(--primary-container)] text-primary-container'}`}>
-        {activeTask ? (
-          <>
-            <p className="font-medium">{activeTask.description}</p>
-            {activeTask.keyHint && <p className="mt-1 text-xs text-secondary">Hint: <kbd className="font-mono">{activeTask.keyHint}</kbd></p>}
-          </>
-        ) : (
-          <p>All objectives complete. Type <kbd className="font-mono">:w</kbd> and press Enter.</p>
-        )}
-      </div>
-      <details className="mt-1 text-sm">
-        <summary className="min-h-11 cursor-pointer py-3 text-on-surface-variant hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)]">Full checklist</summary>
-        <ol className="space-y-2 px-2 pb-2">
-          {tasks.map((task, index) => (
-            <li key={index} aria-current={index === activeIndex ? 'step' : undefined} className={task.completed ? 'text-primary-container' : 'text-on-surface-variant'}>
-              <span aria-hidden="true" className="font-mono">{task.completed ? '[x]' : '[ ]'}</span>
-              <span className="sr-only">{task.completed ? 'Complete:' : index === activeIndex ? 'Current:' : 'Upcoming:'}</span>
-              {' '}{task.description}
-            </li>
-          ))}
-        </ol>
-      </details>
+    <aside aria-label="Mission guidance" tabIndex={0} className="mission-objectives max-h-[28dvh] shrink-0 overflow-auto border border-outline p-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)] sm:p-3 lg:w-80">
+      <h2 className="mb-2 font-headline font-bold text-primary-container">{config.objective}</h2>
+      {inspectDraft ? (
+        <>
+          <p>{hints[0]}</p>
+          <p className="mt-1 text-xs text-on-surface-variant">When ready, press Esc, then <kbd className="font-mono">:w</kbd> and Enter.</p>
+          <details className="mt-1">
+            <summary className="min-h-11 cursor-pointer py-3 text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)]">Editing help</summary>
+            {hints.slice(1).map(hint => <p className="mb-2" key={hint}>{hint}</p>)}
+          </details>
+        </>
+      ) : (
+        <>
+          <div className={`border bg-surface-container-high p-2 ${activeTask ? 'border-[color:var(--secondary-container)] text-on-surface' : 'border-[color:var(--primary-container)] text-primary-container'}`}>
+            {activeTask ? (
+              <>
+                <p className="font-mono text-xs text-on-surface-variant">Step {activeIndex + 1} of {tasks.length}</p>
+                <p className="font-medium">{activeTask.description}</p>
+                {activeTask.keyHint && <p className="mt-1 text-xs text-secondary">Hint: <kbd className="font-mono">{activeTask.keyHint}</kbd></p>}
+              </>
+            ) : (
+              <p>All steps complete. Type <kbd className="font-mono">:w</kbd> and press Enter to submit.</p>
+            )}
+          </div>
+          <details className="mt-1">
+            <summary className="min-h-11 cursor-pointer py-3 text-on-surface-variant hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)]">Full checklist</summary>
+            <ol className="space-y-2 px-2 pb-2">
+              {tasks.map((task, index) => (
+                <li key={index} aria-current={index === activeIndex ? 'step' : undefined} className={task.completed ? 'text-primary-container' : 'text-on-surface-variant'}>
+                  <span aria-hidden="true" className="font-mono">{task.completed ? '[x]' : '[ ]'}</span>
+                  <span className="sr-only">{task.completed ? 'Complete:' : index === activeIndex ? 'Current:' : 'Upcoming:'}</span>
+                  {' '}{task.description}
+                </li>
+              ))}
+            </ol>
+          </details>
+        </>
+      )}
     </aside>
   );
 };
@@ -78,7 +90,7 @@ export const EditorWindows: React.FC<EditorWindowsProps> = ({
 
 const STANDBY_INTERCEPT = {
   id: 0,
-  text: 'Listening on perimeter channel. Complete the active objective to decode the next fragment.',
+  text: 'Finish the current step to read the next intercept.',
 };
 
 const INTERCEPT_STYLE = {

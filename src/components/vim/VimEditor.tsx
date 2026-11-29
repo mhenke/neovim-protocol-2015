@@ -30,10 +30,10 @@ import { EditorWindows, MissionObjectives, SignalIntercept } from './EditorPanel
 const HELP_TEXT = [
   'ECHO’S POCKET NOTEBOOK',
   '',
-  'NVIM(1) — GHOST FIELD PROTOCOL // LOCAL MANUAL (READ-ONLY)',
+  'NVIM(1) — ROOK’S FIELD COPY // LOCAL MANUAL (READ-ONLY)',
   '',
   '  FROM and TO identify each message. PLAYBACK is a recording, not a reply.',
-  '  “If the porter answers, keep the ticket. He never gives out two.” — Echo',
+  '  “I asked the porter why he saves the carbons. ‘People come back,’ he said.” — Echo',
   '  Type :q and press Enter to return to the file.',
   '',
   'QUICK REFERENCE (SIMULATOR SUBSET)',
@@ -168,7 +168,7 @@ export const VimEditor: React.FC = () => {
       const completed = tasks.filter((task, index) => task.completed && !objectives[index].completed);
       objectives = tasks;
       setCurrentLevel({ ...level, tasks });
-      const summary = `Objective complete: ${completed.map(task => task.description).join(' ')}`;
+      const summary = `Step complete: ${completed.map(task => task.description).join(' ')}`;
       const latestFragment = getLatestLoreFragment(completed);
       setIntercept(previous => ({
         id: (previous?.id ?? 0) + 1,
@@ -415,15 +415,7 @@ export const VimEditor: React.FC = () => {
       <div role="status" className="sr-only">
         {notification && <span key={notification.id}>{notification.text}</span>}
       </div>
-      {currentLevel.inspectDraft ? (
-        <aside aria-label="Field notes" tabIndex={0} className="mission-objectives max-h-[28dvh] shrink-0 overflow-auto border border-outline p-2 text-sm sm:p-3 lg:w-80">
-          <h2 className="font-headline font-bold text-primary-container">{currentLevel.config.objective}</h2>
-          <p className="mt-2">{currentLevel.hints[0]}</p>
-          <details className="mt-1"><summary className="cursor-pointer py-2 text-secondary">Editing help</summary>
-            {currentLevel.hints.slice(1).map(hint => <p className="mb-2" key={hint}>{hint}</p>)}
-          </details>
-        </aside>
-      ) : <MissionObjectives tasks={currentLevel.tasks} />}
+      <MissionObjectives level={currentLevel} />
       <div className="mission-buffer-stack flex min-w-0 flex-col gap-2">
         <EditorWindows
           fileName={fileName}

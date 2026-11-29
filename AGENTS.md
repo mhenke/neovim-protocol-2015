@@ -11,13 +11,13 @@ Keep the 15-mission campaign deterministic, client-only, and playable by keyboar
 
 ## Change
 
-- **Gameplay:** For an opening, Chapter transition, or Mission redesign, start with [gameplay design](docs/GAMEPLAY_DESIGN.md). Establish Ghost’s decision and its visible consequence before selecting a command to teach.
-- **Mission design:** Use [the mission map](docs/LEVEL.md) for placement and continuity. Change the affected briefing, starting files, and debrief together so the next Mission picks up what Ghost discovered.
+- **Gameplay:** For an opening, Chapter transition, or Mission redesign, start with [gameplay design](docs/GAMEPLAY_DESIGN.md). Establish Rook’s decision and its visible consequence before selecting a command to teach.
+- **Mission design:** Use [the mission map](docs/LEVEL.md) for placement and continuity. Change the affected briefing, starting files, and debrief together so the next Mission picks up what Rook discovered.
 - **Learning:** Use [learning design](docs/LEARNING_DESIGN.md) to map skills to the encounter. Guide the first use; let the player choose the method on the next problem.
 - **Validation:** Use [technical validation](docs/TASK_VALIDATION.md) for evidence and edge cases. Accept equivalent solutions to an outcome. Require a particular action only when the Mission explicitly teaches and assesses that action; credit a technique only when observed.
 - **Vim commands, files, or windows:** CodeMirror owns Vim input; `VimEditor.tsx` integrates it with React. Keep mission loading, validation, virtual files, and window policy in `src/utils/`. Preserve unsaved buffers across file switches. Resolve Ex file arguments only within the mission’s virtual file set, never as host paths or shell commands. Consult the [behavior audit](docs/NEOVIM_BEHAVIOR_AUDIT.md) for simulator differences; verify current behavior in CodeMirror before acting on a historical finding.
 - **Screens, layout, or focus:** Read [DESIGN.md](DESIGN.md). `App.tsx` selects screens. Screen components own presentation and actions. `GameContext` owns campaign transitions and timing. Keep keyboard focus visible when entering a mission, opening help, or closing a split.
-- **Narrative:** Use [narrative design](docs/NARRATIVE_DESIGN.md) for voices and how evidence reaches the player. Use [the story arc](docs/STORY_ARC.md) to check what Ghost can know at each reveal.
+- **Narrative:** Use [narrative design](docs/NARRATIVE_DESIGN.md) for voices and how evidence reaches the player. Use [the story arc](docs/STORY_ARC.md) to check what Rook can know at each reveal.
 - **Reference assets:** Cite the official source in [the reference inventory](resources/neovim-reference/SOURCES.md). Check redistribution rights separately.
 - **Shared TypeScript modules:** Use named exports. Give distinct result variants an explicit discriminant.
 

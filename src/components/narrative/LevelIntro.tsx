@@ -10,6 +10,7 @@ interface LevelIntroProps {
     title: string;
     chapter: string;
     objective: string;
+    briefing: string;
     skills: string[];
   };
   timeLimit?: number;
@@ -37,7 +38,8 @@ export const LevelIntro: React.FC<LevelIntroProps> = ({
 
         <div className="mb-4 border border-outline bg-surface-container-low p-3 sm:p-4">
           <h2 className="mb-2 font-headline font-bold text-primary-container">{level.title}</h2>
-          <p>{level.objective}</p>
+          <p className="font-medium">{level.objective}</p>
+          <p className="mt-2 text-sm text-on-surface-variant">{level.briefing}</p>
         </div>
 
 

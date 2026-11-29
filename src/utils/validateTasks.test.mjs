@@ -197,12 +197,14 @@ test('the jump lesson requires marking, visiting the target, and returning', () 
   assert.ok(objectives.every(item => item.completed));
 });
 
-test('the Final Gate cannot complete with its redirect inactive', () => {
+test('the Final Gate requires Rook’s authorization and an active redirect for Echo', () => {
   const final = STATIC_LEVELS[15].initialText.map(line => line
     .replace('[LOCKED]', '[UNLOCKED]')
     .replace('KEY: [REDACTED]', 'KEY: 8c6f-a1e4-b3d8-2a9f')
-    .replace('[NONE]', '[GHOST]'));
+    .replace('[NONE]', '[ROOK]'));
   assert.equal(validateTasks(missionObjectives(15), missionSnapshot(15, final)).at(-1).completed, false);
   const open = final.map(line => line.replace('[inactive]', '[active]'));
+  const wrongSigner = open.map(line => line.replace('[ROOK]', '[ECHO]'));
+  assert.equal(validateTasks(missionObjectives(15), missionSnapshot(15, wrongSigner)).at(-1).completed, false);
   assert.ok(validateTasks(missionObjectives(15), missionSnapshot(15, open)).every(item => item.completed));
 });

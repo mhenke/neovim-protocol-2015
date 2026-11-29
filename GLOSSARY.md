@@ -1,15 +1,15 @@
 # Neovim Protocol Domain
 
-Ghost investigates Echo's disappearance through the files left on Aethelgard's machines.
+Rook investigates Echo's disappearance through the files left on Aethelgard's machines.
 
 ## Language
 
 **Campaign**:
-The complete progression through all three **Chapters**, from Ghost's arrival to Echo's release.
+The complete progression through all three **Chapters**, from Rook's arrival to Echo's release.
 _Avoid_: Playthrough, session
 
 **Chapter**:
-One of three narrative and learning acts containing five **Missions**; together, the chapters trace Ghost's search from Echo's disappearance to their release.
+One of three narrative and learning acts containing five **Missions**; together, the chapters trace Rook's search from Echo's disappearance to their release.
 _Avoid_: Episode, act
 
 **Mission**:
@@ -17,10 +17,10 @@ A playable step in the investigation with a **Mission Objective**, starting **Vi
 _Avoid_: Level, challenge
 
 **Mission Attempt**:
-One try at a **Mission**, including Ghost's edits and discoveries. Retrying begins a fresh attempt.
+One try at a **Mission**, including Rook's edits and discoveries. Retrying begins a fresh attempt.
 
 **Mission Objective**:
-What **Ghost** wants to change or discover in a **Mission**.
+What **Rook** wants to change or discover in a **Mission**.
 _Avoid_: Task, checklist item
 
 **Task**:
@@ -63,12 +63,12 @@ _Avoid_: Signal intercept, generated dialogue
 A short piece of recovered evidence encountered while working on a **Mission**.
 _Avoid_: Lore fragment, toast, dialog
 
-**Ghost**:
-The player-controlled operative searching the Aethelgard mainframe for **Echo**.
+**Rook**:
+The player-controlled operative searching the Aethelgard mainframe for **Echo**. Rook keeps records and finds uses for what others discard.
 _Avoid_: Hacker, user character
 
 **Echo**:
-**Ghost**'s missing partner, whose uploaded consciousness is revealed in the third **Chapter**.
+**Rook**'s missing partner, who leaves questions in the margins of ordinary records. Their uploaded consciousness is revealed in the third **Chapter**.
 _Avoid_: Chatbot, generated character
 
 **Neovim Simulator**:

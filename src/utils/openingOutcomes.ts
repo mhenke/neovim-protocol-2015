@@ -2,14 +2,15 @@ import type { DraftOutcome } from '../types';
 
 export const relayTape = [
   'TIME      RELAY    FROM      TO       MESSAGE',
-  '18:04:09  NODE-04  GHOST     ECHO     ticket 41',
-  '18:04:10  NODE-04  PORTER    GHOST    ticket 41',
-  '18:06:00  NODE-09  GHOST     ECHO     Are you there?',
-  '18:06:03  NODE-09  PLAYBACK  ECHO     Are you there?',
+  '18:04:09  NODE-04  ROOK      ECHO     ticket 41',
+  '18:04:10  NODE-04  PORTER    ROOK     ticket 41',
+  '18:06:00  NODE-09  ROOK      ECHO     Are you there?',
+  '18:06:03  NODE-09  PLAYBACK  ROOK     Are you there?',
 ];
 export const intakeTape = [
-  '18:04:11   14   ECHO   Records   CANCELLED',
-  '18:04:52   41   ECHO   R&D       ACCEPTED',
+  'TIME      TICKET  OPERATOR  DESK     STATUS',
+  '18:04:11  14      ECHO      Records  CANCELLED',
+  '18:04:52  41      ECHO      R&D      ACCEPTED',
 ];
 
 export function queryRelay(text: string): DraftOutcome {
@@ -25,7 +26,7 @@ export function fileReceipt(text: string): DraftOutcome {
   const original = intakeTape.join('\n') + '\n--- CLAIM SLIP ---\n';
   if (!text.startsWith(original)) return { ready: false, feedback: 'The carbon copy has changed. Undo the change to the tape; only the claim slip is yours.' };
   const lines = text.slice(original.length).trim().split('\n').map(line => line.trim());
-  if (!lines.some(line => /^OPERATOR:\s*ECHO$/i.test(line))) return { ready: false, feedback: 'PORTER: “That last letter looks like a zero. Whose parcel am I fetching?”' };
+  if (!lines.some(line => /^OPERATOR:\s*ECHO$/i.test(line))) return { ready: false, feedback: 'PORTER: “Look at the accepted ticket. I need the name under OPERATOR, not the name of the person collecting it.”' };
   if (lines.length !== 3 || !lines.some(line => /^AT:\s*18:04:52$/i.test(line)) || !lines.some(line => /^DESK:\s*R&D$/i.test(line))) return { ready: false, feedback: 'PORTER: “Give me the AT: time and the DESK: from the accepted stamp. I’m not sending you after a cancelled booking.”' };
   return { ready: true, feedback: 'PORTER: “Wait there. I still have the lid.” Write to claim it.' };
 }

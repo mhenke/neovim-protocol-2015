@@ -25,7 +25,7 @@ export const narrativeService: NarrativeContent = {
     title: "NEOVIM PROTOCOL: 2015",
     subtitle: "CHAPTER 1 · THE BREACH",
     description: "Aethelgard switchboard / 18:06 / 2015\nOne line lit. The label is in your partner’s handwriting.",
-    instructions: "You’re Ghost. Echo has been missing for three days. The line hasn’t rung once. Tonight it does."
+    instructions: "You’re Rook. Your partner Echo has been missing for three days. Their line lights up. You write down the time before you call."
   },
 
   episodeComplete: (episode: number) => {
@@ -54,7 +54,7 @@ export const narrativeService: NarrativeContent = {
         nextEpisodeTitle: "MISSION COMPLETE",
         character: {
           name: "ECHO",
-          message: "Thank you, Ghost. I'm finally free from the mainframe. Your skills have saved us both. Until we meet again in the digital realm..."
+          message: "Rook, I’m out. Stay on the line with me a little longer."
         }
       }
     };
@@ -64,7 +64,7 @@ export const narrativeService: NarrativeContent = {
 
   gameComplete: {
     title: "MISSION COMPLETE",
-    message: "The final gate opens. Back at the switchboard, the return light comes on.",
-    characterMessage: "Ghost? You kept the carbon. I knew you would."
+    message: "Back at the switchboard, the return light comes on. Rook unfolds ticket 41. The paper crackles against the mouthpiece.",
+    characterMessage: "You kept the carbon, Rook. I can hear it. I was afraid I’d forgotten what your end of the line sounds like."
   }
 };
