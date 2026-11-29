@@ -26,7 +26,10 @@ async function seedBriefing(page: Page, index: number, status: 'BRIEFING' | 'SUC
 
 async function openMissionOneEditor(page: Page): Promise<void> {
   await page.goto('.', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /CALL ECHO/i }).focus();
+  await page.getByRole('button', { name: /Initiate contact/i }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: /Continue to briefing/i })).toBeVisible({ timeout: 10000 });
+  await page.getByRole('button', { name: /Continue to briefing/i }).focus();
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: /Open editor/i }).focus();
   await page.keyboard.press('Enter');
@@ -94,8 +97,9 @@ test.describe('Campaign flow', () => {
 
   test('chapter banner stays visible and 16:9 at tall and short viewports', async ({ page }) => {
     await page.goto('.', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: /CALL ECHO/i }).focus();
+    await page.getByRole('button', { name: /Initiate contact/i }).focus();
     await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: /Continue to briefing/i })).toBeVisible({ timeout: 10000 });
 
     for (const viewport of [{ width: 778, height: 860 }, { width: 1280, height: 720 }]) {
       await page.setViewportSize(viewport);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { TerminalLayout } from '../layout/TerminalLayout';
 import { GlitchText } from '../ui/GlitchText';
 import { Button } from '../ui/Button';
@@ -10,11 +10,19 @@ interface SwitchboardScreenProps {
 
 type Phase = 'idle' | 'calling' | 'response' | 'printer' | 'ready';
 
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export const SwitchboardScreen: React.FC<SwitchboardScreenProps> = ({ onStart }) => {
   const [phase, setPhase] = useState<Phase>('idle');
   const artwork = new URL('../../../docs/neovim-protocol-artwork/webp/episodes/episode-01-the-breach.webp', import.meta.url).href;
+  const skipRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    if (prefersReducedMotion()) {
+      if (phase !== 'idle' && phase !== 'ready') setPhase('ready');
+      return;
+    }
     if (phase === 'calling') {
       const t = setTimeout(() => setPhase('response'), 1200);
       return () => clearTimeout(t);
@@ -29,8 +37,10 @@ export const SwitchboardScreen: React.FC<SwitchboardScreenProps> = ({ onStart })
     }
   }, [phase]);
 
+  const skip = () => setPhase('ready');
+
   const initiateCall = () => {
-    if (phase === 'idle') setPhase('calling');
+    if (phase === 'idle') setPhase(prefersReducedMotion() ? 'ready' : 'calling');
   };
 
   useEffect(() => {
@@ -38,11 +48,16 @@ export const SwitchboardScreen: React.FC<SwitchboardScreenProps> = ({ onStart })
       if (phase === 'idle' && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         initiateCall();
+      } else if (phase !== 'idle' && phase !== 'ready' && (e.key === 'Escape' || e.key === ' ')) {
+        e.preventDefault();
+        skip();
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [phase]);
+
+  const showSkip = phase !== 'idle' && phase !== 'ready';
 
   return (
     <TerminalLayout>
@@ -125,8 +140,21 @@ export const SwitchboardScreen: React.FC<SwitchboardScreenProps> = ({ onStart })
               The paused spooler allows removal of the failed job only. Save the repaired queue to restart it.
             </p>
             <Button autoFocus onClick={onStart}>
-              Open editor
+              Continue to briefing
             </Button>
+          </div>
+        )}
+
+        {showSkip && (
+          <div className="text-center">
+            <button
+              ref={skipRef}
+              type="button"
+              className="min-h-11 px-3 text-xs text-on-surface-variant hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)]"
+              onClick={skip}
+            >
+              Skip (Esc)
+            </button>
           </div>
         )}
       </StoryPanel>

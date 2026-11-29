@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useState, useRef, useSyncExternalStore } from 'react';
 import { useCrtEffects } from '../../hooks/useCrtEffects';
 
 interface NarrativeTextProps {
@@ -28,16 +28,18 @@ export const NarrativeText: React.FC<NarrativeTextProps> = ({
   const [crtEnabled] = useCrtEffects();
   const reduce = useSyncExternalStore(subscribeToMotion, () => reducedMotion().matches);
   const complete = reveal || reduce || !crtEnabled || index >= text.length;
+  const onCompleteRef = useRef(onComplete);
+  useEffect(() => { onCompleteRef.current = onComplete; }, [onComplete]);
 
   useEffect(() => {
     if (complete) {
       if (index < text.length) setIndex(text.length);
-      else onComplete?.();
+      else onCompleteRef.current?.();
       return;
     }
     const timeout = setTimeout(() => setIndex(index + 1), speed);
     return () => clearTimeout(timeout);
-  }, [complete, index, text.length, speed, onComplete]);
+  }, [complete, index, text.length, speed]);
 
   return (
     <div className={`relative text-on-surface ${className}`}>

@@ -5,7 +5,7 @@ interface GlitchTextProps {
   text: string;
   className?: string;
   color?: 'red' | 'blue' | 'cyan' | 'green' | 'white';
-  as?: 'div' | 'h1';
+  as?: 'div' | 'span' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p';
 }
 
 export const GlitchText: React.FC<GlitchTextProps> = ({ 

@@ -5,8 +5,12 @@ const STORAGE_KEY = 'crt-effects';
 export function useCrtEffects(): [boolean, (enabled: boolean) => void] {
   const [enabled, setEnabled] = useState(() => {
     if (typeof window === 'undefined') return true;
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === null ? true : stored === 'true';
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      return stored === null ? true : stored === 'true';
+    } catch {
+      return true;
+    }
   });
 
   useEffect(() => {
@@ -15,7 +19,11 @@ export function useCrtEffects(): [boolean, (enabled: boolean) => void] {
 
   const toggle = useCallback((value: boolean) => {
     setEnabled(value);
-    localStorage.setItem(STORAGE_KEY, String(value));
+    try {
+      localStorage.setItem(STORAGE_KEY, String(value));
+    } catch {
+      // ignore storage failures (private mode, disabled storage)
+    }
   }, []);
 
   return [enabled, toggle];
