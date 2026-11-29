@@ -11,17 +11,20 @@ Keep the 15-mission campaign deterministic, client-only, and playable by keyboar
 
 ## Change
 
-- **Curriculum or objectives:** `src/data/constants.ts` sets mission order, files, and limits. `src/data/constants_static.ts` defines the briefings, initial text, and objectives. Update an objective and its validator together when the required action changes. Write the required action in the objective and the key or command in its hint. Update [TASK_VALIDATION.md](docs/TASK_VALIDATION.md) and [the curriculum map](docs/LEVEL.md).
-- **Vim commands, files, or windows:** Let CodeMirror handle Vim input. `VimEditor.tsx` integrates CodeMirror with React. Keep mission loading, objective validation, virtual files, and window policy in `src/utils/`. Preserve unsaved buffers when switching files. Interpret Ex file arguments only as names in the mission's virtual file set, never as host paths or shell commands. For simulator behavior changes, read and update [NEOVIM_BEHAVIOR_AUDIT.md](docs/NEOVIM_BEHAVIOR_AUDIT.md).
+- **Gameplay:** For an opening, Chapter transition, or Mission redesign, start with [gameplay design](docs/GAMEPLAY_DESIGN.md). Establish Ghost’s decision and its visible consequence before selecting a command to teach.
+- **Mission design:** Use [the mission map](docs/LEVEL.md) for placement and continuity. Change the affected briefing, starting files, and debrief together so the next Mission picks up what Ghost discovered.
+- **Learning:** Use [learning design](docs/LEARNING_DESIGN.md) to map skills to the encounter. Guide the first use; let the player choose the method on the next problem.
+- **Validation:** Use [technical validation](docs/TASK_VALIDATION.md) for evidence and edge cases. Accept equivalent solutions to an outcome. Require a particular action only when the Mission explicitly teaches and assesses that action; credit a technique only when observed.
+- **Vim commands, files, or windows:** CodeMirror owns Vim input; `VimEditor.tsx` integrates it with React. Keep mission loading, validation, virtual files, and window policy in `src/utils/`. Preserve unsaved buffers across file switches. Resolve Ex file arguments only within the mission’s virtual file set, never as host paths or shell commands. Consult the [behavior audit](docs/NEOVIM_BEHAVIOR_AUDIT.md) for simulator differences; verify current behavior in CodeMirror before acting on a historical finding.
 - **Screens, layout, or focus:** Read [DESIGN.md](DESIGN.md). `App.tsx` selects screens. Screen components own presentation and actions. `GameContext` owns campaign transitions and timing. Keep keyboard focus visible when entering a mission, opening help, or closing a split.
-- **Story or dialogue:** Read [the narrative design](docs/NARRATIVE_DESIGN.md) and [the story arc](docs/STORY_ARC.md). Preserve when each reveal appears.
+- **Narrative:** Use [narrative design](docs/NARRATIVE_DESIGN.md) for voices and how evidence reaches the player. Use [the story arc](docs/STORY_ARC.md) to check what Ghost can know at each reveal.
 - **Reference assets:** Cite the official source in [the reference inventory](resources/neovim-reference/SOURCES.md). Check redistribution rights separately.
 - **Shared TypeScript modules:** Use named exports. Give distinct result variants an explicit discriminant.
 
 ## Check and publish
 
 - **Application changes:** Run the affected `node:test` files. Use `npm test` for curriculum-wide changes. Run `npx tsc --noEmit` and `npm run build`. Add a focused regression test for new edge cases. Use `package.json` for the supported Node version.
-- **Editor or screen changes:** Play the changed flow with real keyboard input. Check relevant cases: `:w` before and after objective completion, read-only help and focus, dirty quit, split routing, retries, and episode boundaries. Unit tests do not establish that CodeMirror emits the expected command or moves focus correctly.
+- **Editor or screen changes:** Play the changed flow with real keyboard input. Check relevant cases: `:w` before and after objective completion, read-only help and focus, dirty quit, split routing, retries, and Chapter boundaries. For a redesigned Mission, also try a plausible wrong solution and an alternative valid one.
 - **Source changes:** Refresh the local graph with `npm run graphify:update`.
 - **Structural changes:** Run Knip and Fallow. Report retained findings without suppressing them.
 - **Deployment:** Read [README.md](README.md) for the Pages workflow and preview snapshot.

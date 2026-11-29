@@ -1,6 +1,6 @@
 # Neovim Protocol Domain
 
-The game combines a fixed Neovim-learning curriculum with a deterministic cyberpunk investigation. This is one domain context spanning its missions and narrative.
+Ghost investigates Echo's disappearance through the files left on Aethelgard's machines.
 
 ## Language
 
@@ -56,7 +56,7 @@ A fixed recovered transmission shown after completing a **Mission** to advance t
 _Avoid_: Signal intercept, generated dialogue
 
 **Signal Intercept**:
-A brief recovered log entry shown during a **Mission Attempt** when an **Objective** completes.
+A short piece of recovered evidence encountered while working on a **Mission**.
 _Avoid_: Lore fragment, toast, dialog
 
 **Ghost**:

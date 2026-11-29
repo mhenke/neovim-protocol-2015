@@ -1,0 +1,19 @@
+# Gameplay design
+
+Use this reference to decide what the player does, what the machine does in response, and why Ghost takes the next step. Design priorities are gameplay 40%, narrative 30%, learning 30%: a way to settle trade-offs, not a division of screen time. If a command checklist or a longer briefing makes the investigation worse, change the encounter first; then find a better place to teach the skill.
+
+## First contact and Chapter openings
+
+Give the player an action in the first minute. Let its response raise a specific question about Echo that Ghost can investigate immediately. For example: Ghost calls Echo; the line answers in Ghost's own voice. Calling again is a plausible instinct. Give that choice a revealing response rather than another paragraph about the relay. A returned voice is evidence about the line, not proof that Echo is alive or speaking.
+
+At a Chapter boundary, carry forward something the player recovered. Let a person or machine react to it in a way that changes the player's next decision. A title can orient the player; an extra acknowledgement screen cannot substitute for that reaction.
+
+## Design a Mission before mapping a skill
+
+1. Name what Ghost wants now, why it matters personally, and the obstacle the player can act on. Give the player something to try before asking them to compare records.
+2. Work through two plausible attempts. What can the player see or hear after each? A wrong guess should distinguish possibilities or expose a risk; a correct one should change what is available, protected, or believed. Let that change supply the reason to continue.
+3. Choose the Neovim technique that makes the action easier. Teach an unfamiliar operation on a safe, reversible edit. Then leave a related decision to the player, with help still available. Distinguish the world outcome from evidence that the player used the technique.
+
+## Playtest decision
+
+Start cold at the title and play with the keyboard. Record the first surprising response, the first decision the hint did not make for the player, and the first consequence visible outside a congratulations message. Ask the player what they want to try next and why. If their only reason is “the objective told me to,” revise the obstacle or the response before adding dialogue. A passing validator establishes correctness; it cannot establish curiosity.
