@@ -6,7 +6,7 @@ Neovim Protocol teaches editing through short, keyboard-driven missions. The act
 
 - **Explain modes before relying on them.** Normal-mode keys issue commands; `i` enters Insert mode and `Esc` returns to Normal mode. The first lesson introduces help and the command line as well as movement.
 - **Teach a useful operation in context.** A log correction or key transfer gives the learner a reason to navigate, edit, undo, or put text.
-- **Show the target and a hint.** The first briefing points players to `:help nvim`. The editor keeps each task’s hint alongside the objective, so players do not have to memorize the briefing. Position and text checks accept alternative ways to reach the same result where the precise key is not the skill being assessed.
+- **Show the target and a hint.** The first briefing points players to `:help`. The editor keeps each task’s hint alongside the objective, so players do not have to memorize the briefing. Position and text checks accept alternative ways to reach the same result where the precise key is not the skill being assessed.
 - **Make recovery normal.** Episode 1 practices `u` and `Ctrl-r` immediately after a deletion. A failed mission can be replayed.
 - **Fade guidance deliberately.** Early missions name commands; later missions combine techniques. The current final level still includes per-objective hints, so it is not an unassisted examination.
 
@@ -22,7 +22,7 @@ Neovim Protocol teaches editing through short, keyboard-driven missions. The act
 | 6–10 | Efficiency | Text objects, search, visual selection, precise motion, counts |
 | 11–15 | Mastery | Splits, indentation, substitution, marks, combined editing |
 
-Selected Episode 2 missions (6–9) have time limits. Episode 3 missions have keystroke limits. Episode 1 has neither.
+Selected Episode 2 missions (6–9) default to a timer; **Play without a timer** on their briefing completes the same objectives and advances the campaign. Episode 3 missions show a remaining keystroke budget. Tab and Shift+Tab do not spend it. Episode 1 has neither limit.
 
 ## Assessment and feedback
 
@@ -30,7 +30,7 @@ Objectives are checked against the current cursor, text, key sequence, or execut
 
 ## Fidelity boundaries
 
-- The local `:help nvim` window is a concise simulator guide, not the complete Neovim help system. `:q` closes it.
+- The local `:help` window is a concise simulator guide, not the complete Neovim help system. `:q` closes it.
 - Files are held in memory for the current mission; neither writing nor completing a mission saves to the host filesystem. Reloading restarts the campaign.
 - `:e` opens only supplied mission files and retains modified virtual buffers. At most two windows are available; close the secondary one before quitting the main one.
 - The game does not implement Neovim's startup CLI, plugins, configuration, or every command. Do not teach an unsupported command as available.

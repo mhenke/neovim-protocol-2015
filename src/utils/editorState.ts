@@ -1,9 +1,10 @@
 import type { EditorView } from '@codemirror/view';
+import type { Text } from '@codemirror/state';
 import type { Pos } from '@replit/codemirror-vim';
 import type { GameState, VimMode } from '../types';
 
 interface EditorSnapshot {
-  text: string[];
+  doc: Text;
   cursor: { x: number; y: number };
 }
 
@@ -14,6 +15,8 @@ interface VimState {
 }
 
 type KeyEvent = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey'>;
+
+const INCOMPLETE_WRITE = 'File written; mission not submitted.';
 
 export function isWindowCommand(event: KeyEvent, insert: boolean, dialog: boolean): boolean {
   return !insert && !dialog && event.ctrlKey && event.key.toLowerCase() === 'w';
@@ -27,12 +30,11 @@ export function recordNormalKey(keys: string[], event: KeyEvent, insert: boolean
 
 export function getEditorSnapshot(view: Pick<EditorView, 'state'>, visualHead?: Pos): EditorSnapshot {
   const { doc, selection } = view.state;
-  const text = doc.toString().split('\n');
-  if (visualHead) return { text, cursor: { x: visualHead.ch, y: visualHead.line } };
+  if (visualHead) return { doc, cursor: { x: visualHead.ch, y: visualHead.line } };
   const position = selection.main.head;
   const line = doc.lineAt(position);
   return {
-    text,
+    doc,
     cursor: { x: position - line.from, y: line.number - 1 },
   };
 }
@@ -56,17 +58,15 @@ export function updateGameState(
   cursor: EditorSnapshot['cursor'],
   mode: VimMode,
   command: string | undefined,
-  allDone: boolean,
+  nextObjective: string | undefined,
+  objectiveAdvanced: boolean,
 ): GameState {
-  const writing = command === ':w';
-  const message = writing
-    ? allDone ? '' : 'OBJECTIVES INCOMPLETE — FINISH THE TASKS AND WRITE AGAIN'
-    : allDone && previous.message.startsWith('OBJECTIVES INCOMPLETE') ? '' : previous.message;
-  return {
-    ...previous,
-    cursor,
-    mode,
-    message,
-    status: writing && allDone && previous.status === 'PLAYING' ? 'SUCCESS' : previous.status,
-  };
+  if (previous.status !== 'PLAYING') return previous;
+  if (command === ':w') {
+    return nextObjective === undefined
+      ? { ...previous, cursor, mode, status: 'SUCCESS', message: '' }
+      : { ...previous, cursor, mode, message: `${INCOMPLETE_WRITE} Next: ${nextObjective}` };
+  }
+  const message = objectiveAdvanced && previous.message.startsWith(INCOMPLETE_WRITE) ? '' : previous.message;
+  return { ...previous, cursor, mode, message };
 }

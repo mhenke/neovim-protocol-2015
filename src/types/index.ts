@@ -1,7 +1,4 @@
 import type React from 'react';
-import type { NarrativeState } from './narrative';
-
-export type { NarrativeState } from './narrative';
 
 export const VimMode = {
   NORMAL: 'NORMAL',
@@ -52,6 +49,7 @@ type TaskDefinition<K extends keyof TaskPayloads = keyof TaskPayloads> = {
     description: string;
     loreFragment?: string;
     keyHint?: string;
+    requiresNormalMode?: boolean;
   } & TaskPayloads[P];
 }[K];
 
@@ -79,7 +77,7 @@ export interface GameState {
   mode: VimMode;
   cursor: Cursor;
   message: string;
-  status: 'LANDING' | 'BOOT' | 'EPISODE_INTRO' | 'BRIEFING' | 'PLAYING' | 'SUCCESS' | 'GAMEOVER' | 'EPISODE_COMPLETE';
+  status: 'LANDING' | 'BOOT' | 'BRIEFING' | 'PLAYING' | 'SUCCESS' | 'GAMEOVER' | 'EPISODE_COMPLETE';
   timeLeft: number | null;
   keystrokeCount: number;
 }
@@ -89,6 +87,5 @@ export interface GameContextType {
   setGameState: React.Dispatch<React.SetStateAction<GameState>>;
   currentLevel: Level | null;
   setCurrentLevel: React.Dispatch<React.SetStateAction<Level | null>>;
-  loadLevel: (index: number) => void;
-  narrativeState: NarrativeState;
+  loadLevel: (index: number, startUntimed?: boolean) => void;
 }

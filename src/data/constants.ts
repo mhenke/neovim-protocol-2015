@@ -86,9 +86,9 @@ export const CURRICULUM: LevelConfig[] = [
     id: 11, episode: 3, episodeTitle: "THE CORE",
     filename: "main.log",
     objective: "Open a second file in a split and switch between windows.",
-    newKeys: [':vs', 'Ctrl-w h', 'Ctrl-w l'],
+    newKeys: [':vs', ':wincmd h', ':wincmd l'],
     mechanics: ['window_management'],
-    maxKeystrokes: 30,
+    maxKeystrokes: 40,
   },
   {
     id: 12, episode: 3, episodeTitle: "THE CORE",

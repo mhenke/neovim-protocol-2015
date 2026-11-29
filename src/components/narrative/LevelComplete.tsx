@@ -8,7 +8,7 @@ interface LevelCompleteProps {
   level: {
     number: number;
     title: string;
-    skills: string[];
+    reviewKeys: string[];
   };
   loreReveal: string;
   stats: {
@@ -29,73 +29,41 @@ export const LevelComplete: React.FC<LevelCompleteProps> = ({
 
   return (
     <TerminalLayout>
-        <StoryPanel className="my-auto w-full max-w-2xl shrink-0">
-          <div className="text-center mb-6">
-            <GlitchText 
-              as="h1"
-              text={`LEVEL ${level.number} COMPLETE`} 
-              className="text-2xl md:text-3xl mb-2 font-headline font-black" 
-              color="green" 
-            />
-            <div className="h-1 w-24 bg-primary-container mx-auto my-4"></div>
-          </div>
-          
-          <div className="mb-8">
-            <h2 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">MISSION STATUS</h2>
-            <div className="mb-6 bg-surface-container-low p-4">
-              <p className="text-on-surface text-lg font-body text-center">
-                "{level.title}" successfully completed
-              </p>
-            </div>
-            
-            <div className="mb-6 bg-surface-container-low p-4 text-on-surface" aria-label="Recovered transmission">
-              {loreReveal}
-            </div>
+      <StoryPanel className="my-auto w-full max-w-2xl shrink-0">
+        <div className="mb-5 space-y-2">
+          <GlitchText
+            as="h1"
+            text={`LEVEL ${level.number} COMPLETE`}
+            className="text-2xl md:text-3xl font-headline font-black"
+            color="green"
+          />
+          <p className="text-on-surface">Objectives verified for <code className="font-mono [overflow-wrap:anywhere]">{level.title}</code>. Mission submitted.</p>
+        </div>
 
-            <h2 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">PERFORMANCE METRICS</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-              <div className="bg-surface-container-low p-4 text-center">
-                <div className="text-2xl font-bold text-primary-container">{stats.time}s</div>
-                <div className="text-on-surface-variant">TIME</div>
-              </div>
-              <div className="bg-surface-container-low p-4 text-center">
-                <div className="text-2xl font-bold text-primary-container">{stats.keystrokes}</div>
-                <div className="text-on-surface-variant">KEYSTROKES</div>
-              </div>
-            </div>
-            
-            <h2 className="text-primary-container text-xl font-headline font-bold mb-4 text-center">SKILLS MASTERED</h2>
-            <div className="flex flex-wrap justify-center gap-2 mb-8">
-              {level.skills.map((skill, index) => (
-                <span 
-                  key={index} 
-                  className="px-3 py-1 border border-outline bg-surface-container-low text-primary-container text-sm font-label"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
-          
-          <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Button 
-              autoFocus
-              onClick={onNext}
-              className="px-6 py-2 font-headline font-bold"
-            >
-              NEXT MISSION
-            </Button>
-            {onReplay && (
-              <Button 
-                variant="secondary"
-                onClick={onReplay}
-                className="px-6 py-2 font-headline font-bold"
-              >
-                REPLAY LEVEL
-              </Button>
-            )}
-          </div>
-        </StoryPanel>
+        <section aria-label="Recovered transmission" className="mb-5 border border-outline bg-surface-container-low p-3 text-on-surface">
+          {loreReveal}
+        </section>
+
+        <div className="mb-5 flex flex-col gap-3 sm:flex-row">
+          <Button autoFocus onClick={onNext}>Next mission</Button>
+          {onReplay && <Button variant="secondary" onClick={onReplay}>Replay level</Button>}
+        </div>
+
+        <div className="space-y-2 border-t border-outline pt-4">
+          <h2 className="font-headline font-bold text-on-surface">Commands to review</h2>
+          <ul className="flex flex-wrap gap-2" aria-label="Commands to review">
+            {level.reviewKeys.map(key => (
+              <li key={key} className="border border-outline px-2 py-1 text-sm text-primary-container">
+                <kbd className="font-mono">{key}</kbd>
+              </li>
+            ))}
+          </ul>
+          <dl aria-label="Attempt statistics" className="flex flex-wrap gap-x-4 pt-1 text-sm text-on-surface-variant">
+            <div className="flex gap-1"><dt>Time:</dt><dd className="font-mono">{stats.time}s</dd></div>
+            <div className="flex gap-1"><dt>Keystrokes:</dt><dd className="font-mono">{stats.keystrokes}</dd></div>
+          </dl>
+        </div>
+      </StoryPanel>
     </TerminalLayout>
   );
 };

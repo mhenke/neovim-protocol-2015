@@ -4,9 +4,11 @@ The current browser game uses CodeMirror's Vim mode rather than the custom engin
 
 Episode 1 follows Neovim's [first steps](https://neovim.io/doc/user/usr_02/): help, modes, movement, editing, undo/redo, and writing. The game provides a short read-only help window, not the full Neovim manual. See [`docs/LEVEL.md`](docs/LEVEL.md) for the current curriculum.
 
-The mission filesystem lives in `src/utils/virtualFiles.ts` and resets when the mission ends. `:e` parks unsaved text when switching virtual files and preserves live edits when reopening the same file. Unlike Neovim's shared buffers, the simulator supports only one open window per virtual file; opening it in another window is rejected to avoid conflicting edits. Close the secondary window before quitting the mission. A plain `:q` refuses unwritten changes, including hidden buffers when quitting the mission; `:q!` discards them.
+The mission filesystem lives in `src/utils/virtualFiles.ts` and resets when the mission ends. `:e` parks unsaved text when switching virtual files and preserves live edits when reopening the same file. Unlike Neovim's shared buffers, the simulator supports only one open window per virtual file; opening it in another window is rejected to avoid conflicting edits. Close the secondary window before quitting the mission. A plain `:q` refuses unwritten changes, including hidden buffers when quitting the mission; `:q!` bypasses that file check. Quitting the main window still requires confirmation because leaving discards campaign progress and the next run starts at Level 1. `:q` in help closes only the manual, immediately.
 
 The game status follows CodeMirror's mode and command-prompt transitions. Open a colon prompt to see Command mode; Escape closes it without executing the command. Notifications such as “1 lines yanked” do not change modes. Visual mode reports Vim’s inclusive cursor position.
+
+The browser-safe split commands are Neovim's `:wincmd h` and `:wincmd l` for left and right. A browser may reserve `Ctrl+w` to close the tab, so no objective requires that chord.
 
 ## Narrative Note: LoreFragments as Echo Logs
 All `loreFragment` fields in the curriculum are now written as Echo's logs—Echo is not able to communicate in real time at this stage of the story. These logs are Echo's own voice, providing context and narrative flavor after each task. Real-time communication (e.g., a "handler" or unknown helper) may be introduced in future story arcs, but for now, all narrative feedback is from Echo's perspective, not as generic mission logs.

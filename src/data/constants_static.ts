@@ -35,7 +35,7 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
     targetText: [],
     loreReveal: "LOG_01 DECRYPTED: '...hiding a consciousness... deeper...' [FRAGMENTED, ORIGIN UNCERTAIN] - Echo",
     hints: [
-      "Commands start in Normal mode. `:help nvim` opens Echo's dead-drop note in the local manual; `:q` closes it. Press Enter after either command.",
+      "Commands start in Normal mode. `:help` opens Echo's dead-drop note in the local manual; `:q` closes it. Press Enter after either command.",
       "`i` enters Insert mode; `Esc` returns to Normal mode.",
       "In Normal mode, `h` moves left, `j` down, `k` up, and `l` right. `w` moves forward by a word.",
       "`Ctrl-d` scrolls down half a page; `Ctrl-u` scrolls up.",
@@ -43,28 +43,28 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
     ],
     tasks: [
       {
-        description: "Pull Echo's dead-drop note from the local manual with `:help nvim` and Enter.",
-        type: "run_command", value: ":help nvim", loreFragment: "LOG_00: 'Backdoor found. Echo hid the handshake in the local manual.'", keyHint: ":help nvim"
+        description: "Pull Echo's dead-drop note from the local manual with `:help` and Enter.",
+        type: "run_command", value: [":help", ":help nvim"], loreFragment: "LOG_00: 'Backdoor found. Echo hid the handshake in the local manual.'", keyHint: ":help"
       },
       {
-        description: "Clear the manual split with `:q` and Enter.",
+        description: "Read Echo's handshake in the manual, then close it with `:q` and Enter.",
         type: "run_command", value: ":q", loreFragment: "LOG_01A: 'Manual cleared. Returning to the perimeter log.'", keyHint: ":q"
       },
       {
         description: "On the empty first line, enter Insert mode and inject Echo's handshake `// GHOST ONLINE`, then press Esc.",
-        type: "contains", value: "// GHOST ONLINE", loreFragment: "LOG_01B: 'Handshake accepted. Perimeter uplink active.'", keyHint: "i Esc"
+        type: "contains", value: "// GHOST ONLINE", requiresNormalMode: true, loreFragment: "LOG_01B: 'Handshake accepted. Perimeter uplink active.'", keyHint: "i Esc"
       },
       {
         description: "Move the cursor onto `Agent` on the next line to inspect the header.",
-        type: "cursor_on", value: "Agent", loreFragment: "LOG_01C: 'Echo left a trace in the perimeter header.'", keyHint: "j 0 l"
+        type: "cursor_on", value: "Agent", loreFragment: "LOG_01C: 'Echo left a trace in the perimeter header.'", keyHint: "j 0 w"
       },
       {
         description: "Move onto `STATUS` in the perimeter log to verify the uplink drop.",
-        type: "cursor_on", value: "STATUS", loreFragment: "LOG_01D: 'Main server cut off 72 hours ago. Checking deeper telemetry.'", keyHint: "j w"
+        type: "cursor_on", value: "STATUS", loreFragment: "LOG_01D: 'Main server cut off 72 hours ago. Checking deeper telemetry.'", keyHint: "3j 0 fS"
       },
       {
-        description: "Scroll past the carrier noise with `Ctrl-d` and place the cursor on `RD_SECTOR_TRACE`.",
-        type: "cursor_on", value: "RD_SECTOR_TRACE", loreFragment: "LOG_01E: 'Signal locked on NODE-04. R&D sector coordinates acquired.'", keyHint: "Ctrl-d"
+        description: "Repeat `Ctrl-d` until the cursor reaches the `RD_SECTOR_TRACE` line. Then press `0` and `w` to land on the marker.",
+        type: "cursor_on", value: "RD_SECTOR_TRACE", loreFragment: "LOG_01E: 'Signal locked on NODE-04. R&D sector coordinates acquired.'", keyHint: "Ctrl-d, then 0 w"
       }
     ]
   },
@@ -222,6 +222,7 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
       "`:w` writes the current in-memory file. Press Enter to execute a colon command.",
       "`:q` closes the current window; it refuses to discard unsaved changes.",
       "`:wq` writes and quits; `:q!` quits without saving.",
+      "Leaving the campaign from the main window requires confirmation. Closing help does not.",
       "`:e <filename>` opens an available in-game file."
     ],
     tasks: [
@@ -304,10 +305,10 @@ export const STATIC_LEVELS: Record<number, StaticLevelContent> = {
     },
     targetText: [],
     loreReveal: "LOG_11: 'I can see it all at once. The connections are clear.' - Echo",
-    hints: ["`:vs <file>` opens a vertical split.", "`Ctrl-w h` focuses the left window; `Ctrl-w l` focuses the right."],
+    hints: ["`:vs <file>` opens a vertical split.", "`:wincmd h` focuses the left window; `:wincmd l` focuses the right."],
     tasks: [
-      { description: "Open 'credentials.cfg' in a vertical split.", type: "run_command", value: ":vs credentials.cfg", loreFragment: "LOG_11A: 'Comparing the log to the key file.'", keyHint: ":vs" },
-      { description: "Switch back to the main.log window on the left.", type: "run_command", value: "Ctrl-w h", loreFragment: "LOG_11B: 'Cross-referencing.'", keyHint: "Ctrl-w h" }
+      { description: "Open 'credentials.cfg' in a vertical split.", type: "run_command", value: ":vs credentials.cfg", loreFragment: "LOG_11A: 'Comparing the log to the key file.'", keyHint: ":vs credentials.cfg" },
+      { description: "Switch back to the main.log window on the left.", type: "run_command", value: ":wincmd h", loreFragment: "LOG_11B: 'Cross-referencing.'", keyHint: ":wincmd h" }
     ]
   },
   12: {

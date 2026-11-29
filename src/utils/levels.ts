@@ -18,7 +18,7 @@ export function createInitialGameState(): GameState {
   };
 }
 
-export function resolveLevelLoad(index: number, previousStatus: GameState['status']): LevelLoadResult {
+export function resolveLevelLoad(index: number, startUntimed = false): LevelLoadResult {
   if (index >= CURRICULUM.length) {
     return { kind: 'complete', message: 'SYSTEM RESTORED' };
   }
@@ -27,9 +27,6 @@ export function resolveLevelLoad(index: number, previousStatus: GameState['statu
   if (!config || !content) {
     return { kind: 'unavailable', message: `LEVEL ${index + 1} UNAVAILABLE` };
   }
-  const isNewEpisode = index === 0
-    ? previousStatus === 'LANDING' || previousStatus === 'EPISODE_COMPLETE'
-    : CURRICULUM[index - 1].episode < config.episode;
   const level: Level = {
     id: config.id,
     config,
@@ -42,8 +39,8 @@ export function resolveLevelLoad(index: number, previousStatus: GameState['statu
     state: {
       ...createInitialGameState(),
       currentLevelIndex: index,
-      status: isNewEpisode ? 'EPISODE_INTRO' : 'BRIEFING',
-      timeLeft: config.timeLimit ?? null,
+      status: startUntimed ? 'PLAYING' : 'BRIEFING',
+      timeLeft: startUntimed ? null : config.timeLimit ?? null,
     },
   };
 }

@@ -112,12 +112,33 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cm-editor .cm-cursorLayer { animation: none !important; }
 }
+@media (max-height: 700px) {
+  .game-intro .game-intro-header,
+  .game-intro .game-intro-card,
+  .game-intro .game-intro-instructions { margin-bottom: 0.5rem; }
+  .game-intro .game-intro-title { margin-bottom: 0.5rem; }
+  .game-intro .game-intro-rule { margin-block: 0.25rem; }
+  .game-intro .game-intro-card { padding: 0.75rem; }
+  .game-intro .game-intro-card-copy > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+}
+
+
+.mission-workspace,
+.mission-buffer-stack,
+.mission-windows {
+  flex: 1 0 auto;
+}
+
+.mission-editor-pane {
+  min-height: 8rem;
+}
+
+.mission-editor-mount {
+  contain: size;
+}
 
 @media (max-height: 360px) {
-  .mission-workspace {
-    flex-direction: row;
-    padding-block: 4px;
-  }
+  .mission-workspace { padding-block: 4px; }
   .mission-file-title { padding-block: 0; }
   .mission-workspace .cm-editor { font-size: 0.875rem; }
   .mission-objectives h2, .mission-message {
@@ -126,8 +147,16 @@ body {
   }
   .mission-message { padding-block: 2px; }
   .signal-intercept { padding-block: 2px; font-size: 0.75rem; line-height: 1rem; }
+}
+
+@media (min-width: 1024px), (max-height: 360px) and (min-width: 32rem) {
+  .mission-buffer-stack { flex: 1; }
+  .mission-objectives { max-height: max(8rem, calc(100dvh - 6rem)); }
+}
+
+@media (max-height: 360px) and (min-width: 32rem) {
+  .mission-workspace { flex-direction: row; }
   .mission-objectives {
-    max-height: none;
     width: min(18rem, 33%);
     overflow-wrap: anywhere;
   }

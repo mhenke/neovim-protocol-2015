@@ -6,10 +6,10 @@ import { GlitchText } from '../ui/GlitchText';
 import { VimEditor } from '../vim/VimEditor';
 
 export const PlayingScreen: React.FC = () => {
-  const { gameState, currentLevel } = useGame();
+  const { currentLevel } = useGame();
 
   return (
-    <TerminalLayout variant="editor">
+    <TerminalLayout variant="editor" footer={<StatusBar />}>
       <header className="flex flex-wrap items-center justify-between gap-x-4 px-3 py-1 sm:py-2">
         <div className="flex min-w-0 items-center gap-2">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-5 shrink-0 text-primary-container">
@@ -22,16 +22,7 @@ export const PlayingScreen: React.FC = () => {
         </p>
       </header>
 
-      <div
-        role="status"
-        aria-atomic="true"
-        tabIndex={gameState.message ? 0 : undefined}
-        className="max-h-[max(2.25rem,14dvh)] shrink-0 overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--tertiary-container)]"
-      >
-        {gameState.message && <p className="mission-message break-words bg-surface-container-low px-3 py-1 text-sm text-error">{gameState.message}</p>}
-      </div>
-      <VimEditor className="flex-1" />
-      <StatusBar />
+      <VimEditor />
     </TerminalLayout>
   );
 };

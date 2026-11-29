@@ -20,8 +20,9 @@ export const BriefingScreen: React.FC<BriefingScreenProps> = ({ level }) => {
   return (
     <LevelIntro
       level={levelData}
-      onStart={() => {
-        setGameState(prev => ({ ...prev, status: 'PLAYING' }));
+      timeLimit={level.config.timeLimit}
+      onStart={untimed => {
+        setGameState(prev => ({ ...prev, status: 'PLAYING', timeLeft: untimed ? null : prev.timeLeft }));
       }}
     />
   );

@@ -4,7 +4,9 @@ The 15 challenges use the local CodeMirror Vim editor and `src/utils/validateTas
 
 ## Episode 1 beginner audit
 
-The first lesson practices pulling Echo's dead-drop handshake from the simulator's local manual (`:help nvim`/`:q`), Insert and Normal modes, movement, and scrolling past carrier noise to `RD_SECTOR_TRACE`. Lessons 2–5 introduce edits, undo/redo, repeat, Visual selection, yank/put, and virtual file commands. Objective checks match the named target or resulting text; `:w` submits completed tasks. `:help` is a short local guide, and files are in-memory only.
+The first lesson opens Echo's dead-drop handshake in the local manual with `:help`; `:help nvim` also counts, and `:q` closes the manual. It then practices Insert and Normal modes, movement, and scrolling past carrier noise to `RD_SECTOR_TRACE`. Lessons 2–5 introduce edits, undo/redo, repeat, Visual selection, yank/put, and virtual file commands. Objective checks match the named target or resulting text; `:w` submits completed tasks. Files are in-memory only.
+The handshake objective checks for `// GHOST ONLINE` and a return to Normal mode before showing movement keys. The cursor hints follow the preceding objective's cursor: `j 0 w` reaches `Agent`, then `3j 0 fS` reaches `STATUS`. Repeat `Ctrl-d` to reach the trace line, then `0w` to move onto `RD_SECTOR_TRACE`; the cursor must be on the token, not just the line.
+
 
 References: [Neovim first steps](https://neovim.io/doc/user/usr_02/), [movement](https://neovim.io/doc/user/usr_03/), and [startup](https://neovim.io/doc/user/starting/).
 
@@ -12,7 +14,11 @@ References: [Neovim first steps](https://neovim.io/doc/user/usr_02/), [movement]
 
 Objective types require their matching data: a text or command value, both an executed command and cursor target, or an exact key suffix with an optional cursor or whole-line target. Objectives validate sequentially from the active (first incomplete) objective so later cursor or command tasks do not complete prematurely while already-satisfied buffer edits cascade once reached. Undo, redo, and repeat check exact flag lines so a correct edit counts even when CodeMirror leaves the caret just past the last character. Cursor objectives still require the caret to be inside the target.
 
+The editor shows the next incomplete objective and its key hint, with all objective statuses in the full checklist. An early `:w` writes the virtual buffer without submitting the mission; its notice names the next objective and clears when the player advances. The debrief confirms objective completion and submission, not mastery of every command in the review list.
+
 Visual objectives use the inclusive Vim cursor, not CodeMirror’s exclusive selection endpoint. Transient notifications such as a yank count do not enter Command mode or suppress key history.
+
+Level 11 credits switching left only after the split opens and focus actually moves to the main window. The taught path is `:vs credentials.cfg`, `:wincmd h`, then `:w` (33 keystrokes including Enter, from a budget of 40). Tab and Shift+Tab are for focus navigation and do not spend the budget. Timed missions (Levels 6–9) show their countdown in the editor status bar. After a timeout, players can start a fresh attempt without a timer directly from the failure screen. Both retry buttons expose the timeout reason and restart consequence to assistive technology. Untimed play does not change objective checks or progression.
 
 The seeded fast-check tests in `src/utils/` cover eligible Normal-mode key history (at most 100 keys), modifier normalization, write-to-submit transitions, keystroke limits, directional focus, and all eight quit-routing combinations. The virtual-file model generates edit, open, write, quit-check, and discard sequences over distinct Unicode filenames and contents, and checks public reads after every operation. Unknown opens and quit checks do not mutate files; reopening the active file preserves its live edits.
 

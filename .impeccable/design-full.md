@@ -44,6 +44,12 @@ typography:
     letterSpacing: "0.1em"
   mono:
     fontFamily: "Fira Code, monospace"
+  mono-compact:
+    fontFamily: "Fira Code, monospace"
+    fontSize: "0.875rem"
+  compact-ui:
+    fontSize: "0.75rem"
+    lineHeight: "1rem"
 rounded:
   square: "0px"
 spacing:
@@ -88,6 +94,9 @@ components:
   editor-gutter:
     backgroundColor: "{colors.surface-container-lowest}"
     textColor: "{colors.outline}"
+  editor-gutter-active:
+    backgroundColor: "{colors.surface-container-high}"
+    textColor: "{colors.primary}"
   mission-objectives:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.on-surface}"
@@ -130,11 +139,13 @@ Space Grotesk carries titles and interface labels. Inter carries narrative, inst
 
 The boot title grows from 30 to 36 to 48 px. Story and mission headings are generally 24 px on narrow screens and 30 px at the portrait breakpoint. Keep wider letter spacing on terminal titles and uppercase controls, not on explanatory prose.
 
+At heights of 360 px or less, use the compact monospace step for editor text and the compact UI step for objective headings and message strips. Keep the objective descriptions at their normal size.
+
 ## Layout
 
 - **Boot and story:** Center a full-width frame capped at 48 rem. Briefings and level results cap at 42 rem. The shell scrolls vertically when the frame does not fit. When focusing the action would scroll past opening text, start at the heading instead; Tab reaches the action.
 - **Transmission text:** Put full text in the layout from the first frame. The visual typing layer overlays it without changing the frame’s width or height. At 768 px, character portraits can sit beside the text; below that, they stack above it.
-- **Editor:** Keep the buffer, mode, and cursor position visible. Objectives scroll independently above the buffer at narrow widths and sit beside it from 1024 px. At heights of 360 px or less, move objectives into a slim side rail to give the buffer more vertical space. Stack help and the active file in separate, independently scrollable panes. Long code lines may scroll horizontally inside their pane, never at page level.
+- **Editor:** Objectives scroll independently above the buffer on narrow screens and sit beside it from 1024 px. At heights of 360 px or less, use the side rail only when the viewport is at least 32 rem wide. Give every pane at least 8 rem of height. Stack help above the active file, and let the workspace scroll vertically if both panes and surrounding UI do not fit. Long code lines may scroll horizontally inside their pane, never at page level.
 
 ## Elevation & Depth
 
@@ -160,9 +171,9 @@ Use **mission**, **objective**, and **help window** as defined in `GLOSSARY.md`.
 
 - **Buttons** (`src/components/ui/Button.tsx`): Use one green action to move forward and an amber outline for a supporting action. Shared buttons use 12 px vertical and 24 px horizontal padding and work with Enter and Space once focused.
 - **Story panel** (`src/components/ui/StoryPanel.tsx`): Use a single screen heading and a readable paragraph measure. In `src/components/ui/CharacterPortrait.tsx`, use a square crop for an image or a green initial when there is no image.
-- **Briefing** (`src/components/narrative/LevelIntro.tsx`): Lead with the objective and a first action. The first mission starts with `:help nvim`, then Enter. Keep the longer command reference optional and the relevant key hint next to each objective in the editor.
-- **Objectives, intercept, and feedback** (`src/components/vim/EditorPanels.tsx`, `src/components/screens/PlayingScreen.tsx`): Display `[ ]` or `[x]` and expose the corresponding incomplete or complete state; highlight the active objective with a full-perimeter amber outline and `ACTIVE OBJECTIVE` label. Below the editor panes, show decoded task `loreFragment`s in the non-blocking signal intercept strip. Announce new completions and command feedback in polite live regions. Do not announce each cursor move or timer tick.
-- **Vim prompt and gutter** (`src/components/vim/VimEditor.tsx`): Keep the command prefix and input in the active editor pane, with sage line numbers in the darker gutter. Name the focused field for the action it serves (**Vim command**, **Vim search**, or **Vim prompt**). A transient notification does not switch modes or take over the command field.
+- **Briefing** (`src/components/narrative/LevelIntro.tsx`): Lead with the objective and a first action. The first mission starts with `:help nvim`, then Enter. Keep the longer command reference optional and the relevant key hint next to each objective in the editor. Offer untimed play as a secondary action on timed briefings.
+- **Objectives, intercept, and feedback** (`src/components/vim/EditorPanels.tsx`, `src/components/screens/PlayingScreen.tsx`): Display `[ ]` or `[x]` and expose the corresponding incomplete or complete state. Highlight the active objective with an amber outline and `ACTIVE OBJECTIVE` label. Show decoded task fragments below the panes, with a separate, persistent polite live region for completion announcements. Keep the keystroke budget in the footer and announce only the low-budget warning, not individual keys, cursor moves, or time ticks.
+- **Vim prompt and gutter** (`src/components/vim/VimEditor.tsx`): Keep the command prefix and input in the active pane. Use sage line numbers in the recessed gutter and green on raised plum for the active line number. Name the focused field for the action it serves (**Vim command**, **Vim search**, or **Vim prompt**). A transient notification does not switch modes or take over the command field.
 
 ## Do's and Don'ts
 

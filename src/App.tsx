@@ -1,7 +1,6 @@
 import React from 'react';
 import { GameProvider, useGame } from './contexts/GameContext';
 import { LandingScreen } from './components/screens/LandingScreen';
-import { EpisodeIntroScreen } from './components/screens/EpisodeIntroScreen';
 import { BriefingScreen } from './components/screens/BriefingScreen';
 import { LevelCompleteScreen } from './components/screens/LevelCompleteScreen';
 import { EpisodeCompleteScreen } from './components/screens/EpisodeCompleteScreen';
@@ -36,7 +35,6 @@ const AppContent: React.FC = () => {
   }, [gameState.status, currentLevel?.id]);
 
   const levelScreens: Partial<Record<typeof gameState.status, React.ReactNode>> = currentLevel ? {
-    EPISODE_INTRO: <EpisodeIntroScreen level={currentLevel} />,
     BRIEFING: <BriefingScreen level={currentLevel} />,
     SUCCESS: <LevelCompleteScreen level={currentLevel} startedAt={startedAt.current} />,
   } : {};

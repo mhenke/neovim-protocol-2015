@@ -44,6 +44,12 @@ typography:
     letterSpacing: "0.1em"
   mono:
     fontFamily: "Fira Code, monospace"
+  mono-compact:
+    fontFamily: "Fira Code, monospace"
+    fontSize: "0.875rem"
+  compact-ui:
+    fontSize: "0.75rem"
+    lineHeight: "1rem"
 rounded:
   square: "0px"
 spacing:
@@ -88,6 +94,9 @@ components:
   editor-gutter:
     backgroundColor: "{colors.surface-container-lowest}"
     textColor: "{colors.outline}"
+  editor-gutter-active:
+    backgroundColor: "{colors.surface-container-high}"
+    textColor: "{colors.primary}"
   mission-objectives:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.on-surface}"

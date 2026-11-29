@@ -24,17 +24,15 @@ import {
 } from '../../utils/editorState';
 import { VirtualFiles } from '../../utils/virtualFiles';
 import { getQuitAction, getSplitAction, getSplitKind, getWindowTarget, HELP_FILE } from '../../utils/windowCommands';
+import { Button } from '../ui/Button';
 import { EditorWindows, MissionObjectives, SignalIntercept } from './EditorPanels';
 
-interface VimEditorProps {
-  className?: string;
-}
-
 const HELP_TEXT = [
+  'Uplink handshake: // GHOST ONLINE',
+  '',
   'NVIM(1) — GHOST FIELD PROTOCOL // LOCAL MANUAL (READ-ONLY)',
   '',
   '[DEAD DROP // ECHO -72H]',
-  '  Uplink handshake: // GHOST ONLINE',
   '  If the perimeter log cuts to carrier noise, scroll past it with Ctrl-d.',
   '  Close this manual with :q before editing.',
   '',
@@ -87,18 +85,21 @@ const editorTheme = EditorView.theme({
   '.cm-content': { caretColor: 'var(--primary-container)' },
   '.cm-gutters': { backgroundColor: 'var(--surface-container-lowest)', color: 'var(--outline)', border: 'none' },
   '.cm-panels': { backgroundColor: 'var(--surface-container-lowest)', color: 'var(--on-surface)' },
+  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--surface-container-high)' },
+  '.cm-activeLineGutter': { color: 'var(--primary-container)' },
   '.cm-vim-panel input': { minWidth: '0', width: '0' },
   '.cm-vim-message': { whiteSpace: 'normal', overflowWrap: 'anywhere' },
   '&.cm-focused': { outline: '1px solid var(--primary-container)' },
 });
 
-export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
+export const VimEditor: React.FC = () => {
   const { gameState, setGameState, currentLevel, setCurrentLevel } = useGame();
   const levelRef = useRef(currentLevel);
   levelRef.current = currentLevel;
   const mainMount = useRef<HTMLDivElement>(null);
   const splitMount = useRef<HTMLDivElement>(null);
   const splitView = useRef<EditorView | null>(null);
+  const exitDialog = useRef<HTMLDialogElement>(null);
   const [fileName, setFileName] = useState(currentLevel?.config.filename ?? '');
   const [splitFile, setSplitFile] = useState<string | null>(null);
   const [intercept, setIntercept] = useState<{ id: number; text: string; announcement: string } | null>(null);
@@ -135,19 +136,21 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
       const mode = getMode(cm);
       // CodeMirror's selection head is exclusive; Vim's Visual cursor is inclusive.
       const snapshot = getEditorSnapshot(view, vimState?.visualMode ? vimState.sel.head : undefined);
-      const tasks = validateTasks(objectives, { ...snapshot, keys, command });
+      const tasks = validateTasks(objectives, { ...snapshot, mode, keys, command });
+      const nextObjective = command === ':w' ? tasks.find(task => !task.completed)?.description : undefined;
+      const objectiveAdvanced = tasks !== objectives;
       setGameState(previous => updateGameState(
         previous,
         snapshot.cursor,
         mode,
         command,
-        tasks.every(task => task.completed),
+        nextObjective,
+        objectiveAdvanced,
       ));
-      if (!tasks.some((task, index) => task !== objectives[index])) return;
+      if (!objectiveAdvanced) return;
       const completed = tasks.filter((task, index) => task.completed && !objectives[index].completed);
       objectives = tasks;
       setCurrentLevel({ ...level, tasks });
-      if (completed.length === 0) return;
       const summary = `Objective complete: ${completed.map(task => task.description).join(' ')}`;
       const latestFragment = getLatestLoreFragment(completed);
       setIntercept(previous => ({
@@ -157,17 +160,24 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
       }));
     };
 
-    const report = (message: string) => setGameState(previous => ({ ...previous, message }));
+    const report = (message: string) => setGameState(previous =>
+      previous.status === 'PLAYING' ? { ...previous, message } : previous,
+    );
 
     const moveWindowFocus = (key: string, view: EditorView) => {
+      if (!names.has(view)) return;
       const target = getWindowTarget(key, view, main, splitView.current);
       if (!target) return report('NO WINDOW IN THAT DIRECTION');
       target.focus();
-      sync(target, `Ctrl-w ${key}`);
+      sync(target, `:wincmd ${key}`);
     };
 
-    const handleKey = (event: KeyboardEvent, view: EditorView) => {
+    const handleKey = (event: KeyboardEvent, view: EditorView, scheduleSync: (view: EditorView) => void) => {
       if (['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) return;
+      if (event.key === 'Tab') {
+        pendingWindowCommand = false;
+        return;
+      }
       const cm = getCM(view);
       const insert = !!cm?.state.vim.insertMode;
       const dialog = !!getPrompt(cm);
@@ -188,11 +198,20 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
       }
 
       recordNormalKey(keys, event, insert, dialog);
-      queueMicrotask(() => sync(view));
+      scheduleSync(view);
     };
 
     const makeView = (parent: HTMLElement, name: string, text: string) => {
       const readOnly = name === HELP_FILE;
+      let syncScheduled = false;
+      const scheduleSync = (view: EditorView) => {
+        if (syncScheduled) return;
+        syncScheduled = true;
+        queueMicrotask(() => {
+          syncScheduled = false;
+          if (view.dom.contains(document.activeElement)) sync(view);
+        });
+      };
       const view = new EditorView({
         doc: text,
         parent,
@@ -214,7 +233,7 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
             ...(readOnly ? { tabindex: '0' } : {}),
           }),
           EditorView.updateListener.of(update => {
-            if (update.docChanged || update.selectionSet) sync(update.view);
+            if (update.docChanged || update.selectionSet) scheduleSync(update.view);
           }),
         ],
       });
@@ -226,8 +245,8 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
         );
         publishMode(view);
       });
-      cm?.on('vim-mode-change', () => sync(view));
-      view.dom.addEventListener('keydown', event => handleKey(event, view), true);
+      cm?.on('vim-mode-change', () => scheduleSync(view));
+      view.dom.addEventListener('keydown', event => handleKey(event, view, scheduleSync), true);
       return view;
     };
 
@@ -278,7 +297,13 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
       const result = files.canQuit(name, view.state.doc.toString(), { force, includeHidden: quittingMission });
       if (result.kind === 'error') return report(result.message);
       if (quittingMission) {
-        setGameState(previous => ({ ...previous, status: 'LANDING', message: '' }));
+        // Let Vim close the command prompt before the dialog takes focus.
+        queueMicrotask(() => {
+          const dialog = exitDialog.current;
+          if (!dialog || dialog.open) return;
+          dialog.returnValue = '';
+          dialog.showModal();
+        });
         return;
       }
       files.discard(name);
@@ -338,6 +363,10 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
       openSplit(name, result.text);
       sync(view, `:vs ${name}`);
     });
+    onEx('wincmd', 'winc', (view, _name, direction) => {
+      // The Vim adapter refocuses the originating pane when it closes the prompt.
+      queueMicrotask(() => moveWindowFocus(direction, view));
+    });
 
     setFileName(level.config.filename);
     setSplitFile(null);
@@ -359,12 +388,12 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
   if (!currentLevel) return null;
 
   return (
-    <div className={`mission-workspace flex min-h-0 flex-col gap-2 p-2 sm:gap-3 sm:p-4 lg:flex-row ${className}`}>
+    <div className="mission-workspace flex flex-col gap-2 p-2 sm:gap-3 sm:p-4 lg:flex-row">
       <div role="status" className="sr-only">
         {notification && <span key={notification.id}>{notification.text}</span>}
       </div>
-      <MissionObjectives tasks={currentLevel.tasks} timeLeft={gameState.timeLeft} />
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+      <MissionObjectives tasks={currentLevel.tasks} />
+      <div className="mission-buffer-stack flex min-w-0 flex-col gap-2">
         <EditorWindows
           fileName={fileName}
           splitFile={splitFile}
@@ -372,8 +401,34 @@ export const VimEditor: React.FC<VimEditorProps> = ({ className = '' }) => {
           mainMount={mainMount}
           splitMount={splitMount}
         />
+        <div
+          role="status"
+          aria-atomic="true"
+          tabIndex={gameState.message ? 0 : undefined}
+          className="max-h-[max(2.25rem,14dvh)] shrink-0 overflow-y-auto empty:sr-only focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--tertiary-container)]"
+        >
+          {gameState.message && <p className="mission-message break-words border border-outline bg-surface-container-low px-2 py-1 text-sm text-on-surface">{gameState.message}</p>}
+        </div>
         <SignalIntercept intercept={intercept} />
       </div>
+      <dialog
+        ref={exitDialog}
+        aria-labelledby="campaign-exit-title"
+        aria-describedby="campaign-exit-consequence"
+        className="m-auto w-[calc(100%-2rem)] max-w-md border border-outline bg-surface-container-low p-4 text-on-surface backdrop:bg-surface backdrop:opacity-80 sm:p-6"
+        onClose={event => {
+          if (event.currentTarget.returnValue === 'leave') {
+            setGameState(previous => ({ ...previous, status: 'LANDING', message: '' }));
+          }
+        }}
+      >
+        <h2 id="campaign-exit-title" className="font-headline text-xl font-bold text-primary-container">Leave campaign?</h2>
+        <p id="campaign-exit-consequence" className="mt-2">You’ll lose this run’s progress. Starting again begins at Level 1.</p>
+        <form method="dialog" className="mt-4 flex flex-wrap gap-3">
+          <Button type="submit" value="keep">Keep playing</Button>
+          <Button type="submit" value="leave" variant="secondary">Leave campaign</Button>
+        </form>
+      </dialog>
     </div>
   );
 };

@@ -13,7 +13,6 @@ const modeLabels: Record<VimMode, string> = {
 const statusLabels: Record<GameState['status'], string> = {
   LANDING: 'INITIALIZING',
   BOOT: 'BOOT SEQUENCE',
-  EPISODE_INTRO: 'EPISODE INTRO',
   BRIEFING: 'BRIEFING',
   PLAYING: 'OPERATIONAL',
   SUCCESS: 'MISSION COMPLETE',
@@ -26,8 +25,12 @@ interface StatusBarProps {
 }
 
 export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
-  const { gameState } = useGame();
-
+  const { gameState, currentLevel } = useGame();
+  const limit = currentLevel?.config.maxKeystrokes;
+  const remaining = limit === undefined ? null : Math.max(0, limit - gameState.keystrokeCount);
+  const lowBudget = remaining !== null && remaining <= 5;
+  const { timeLeft } = gameState;
+  const lowTime = timeLeft !== null && timeLeft <= 15;
 
   return (
     <div className={`flex shrink-0 flex-wrap items-center justify-between gap-x-3 bg-surface-container-lowest px-3 py-1 font-mono text-xs ${className}`}>
@@ -38,6 +41,18 @@ export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
         <div className="text-on-surface">
           LINE: {gameState.cursor.y + 1} COL: {gameState.cursor.x + 1}
         </div>
+        {remaining !== null && (
+          <div className={lowBudget ? 'text-secondary' : 'text-on-surface'}>
+            {lowBudget ? 'LOW BUDGET · ' : ''}KEYS LEFT: {remaining}
+          </div>
+        )}
+        <div role="status" className="sr-only">{lowBudget ? 'Keystroke budget low.' : ''}</div>
+        {timeLeft !== null && (
+          <div role="timer" className={`whitespace-nowrap tabular-nums ${lowTime ? 'text-secondary' : 'text-on-surface'}`}>
+            {lowTime ? 'LOW TIME · ' : ''}TIME LEFT: {timeLeft}s
+          </div>
+        )}
+        <div role="status" className="sr-only">{lowTime ? '15 seconds or less remaining.' : ''}</div>
       </div>
       <div className="hidden flex-wrap items-center gap-x-3 sm:flex">
         <div className="text-on-surface">

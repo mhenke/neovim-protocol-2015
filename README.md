@@ -16,13 +16,13 @@ The game uses 15 static, hand-authored challenges. No AI service or API key is r
 *   **Vim Simulation**: A browser-based Vim editor supporting Normal, Insert, Visual, and Command modes.
 *   **Static Levels**: Fifteen self-contained challenges with fixed objectives and file contents.
 *   **Narrative Progression**: A 3-Episode arc (Foundation, Efficiency, Mastery) with unfolding lore.
-*   **Performance Metrics**: Tracks time and keystrokes; time limits apply to selected levels and keystroke limits to the final episode.
+*   **Practice Limits**: Selected Episode 2 levels offer timed and untimed play with the same progression. Final-episode levels show their remaining keystroke budget while you play.
 *   **Retro UI**: Static CRT scanlines and a short title effect. Reduced Motion skips decorative animation and shows complete transmissions immediately.
 
 ## 🕹️ Controls & Mechanics
 
 ### The Core Loop
-1.  **Read the Briefing**: The first mission starts with `:help nvim`, then Enter. The guide is local to the simulator.
+1.  **Read the Briefing**: The first mission starts with `:help`, then Enter. The guide is local to the simulator.
 2.  **Navigate & Edit**: Use Vim keys (`h`, `j`, `k`, `l`, `i`, `Esc`, etc.). The mission objectives show hints beside the tasks.
 3.  **Submit Changes**: Type `:w` and press Enter. The mission advances once all objectives are complete.
    Files and progress are held in memory; reloading the page restarts the campaign.

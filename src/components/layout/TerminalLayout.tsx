@@ -2,10 +2,11 @@ import React from 'react';
 
 interface TerminalLayoutProps {
   children: React.ReactNode;
+  footer?: React.ReactNode;
   variant?: 'story' | 'editor';
 }
 
-export const TerminalLayout: React.FC<TerminalLayoutProps> = ({ children, variant = 'story' }) => {
+export const TerminalLayout: React.FC<TerminalLayoutProps> = ({ children, footer, variant = 'story' }) => {
   const storyFrame = React.useRef<HTMLElement>(null);
 
   React.useLayoutEffect(() => {
@@ -22,10 +23,11 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({ children, varian
       <div className="crt-texture" aria-hidden="true" />
       <main
         ref={variant === 'story' ? storyFrame : undefined}
-        className={`flex min-h-0 flex-1 flex-col ${variant === 'story' ? 'items-center overflow-y-auto p-4 sm:p-8' : 'overflow-hidden'}`}
+        className={`flex min-h-0 flex-1 flex-col overflow-y-auto ${variant === 'story' ? 'items-center p-4 sm:p-8' : 'overflow-x-hidden'}`}
       >
         {children}
       </main>
+      {footer}
     </div>
   );
 };

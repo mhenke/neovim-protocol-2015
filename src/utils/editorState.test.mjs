@@ -37,7 +37,7 @@ test('starting Visual on the last character of ECHO credits the selection', () =
   const snapshot = getEditorSnapshot({ state }, { line: 8, ch: 11 });
   const objective = { ...level.tasks[4], completed: false };
 
-  assert.equal(validateTasks([objective], { ...snapshot, keys: ['v'] })[0].completed, true);
+  assert.equal(validateTasks([objective], { ...snapshot, mode: 'VISUAL', keys: ['v'] })[0].completed, true);
 });
 
 test('mode reporting prioritizes the command line and distinguishes Visual Line', () => {
@@ -49,14 +49,22 @@ test('mode reporting prioritizes the command line and distinguishes Visual Line'
 });
 
 test('only a complete write submits the mission', () => {
-  const complete = updateGameState(state, cursor, 'NORMAL', ':w', true);
-  assert.equal(complete.status, 'SUCCESS');
-  const incomplete = updateGameState(state, cursor, 'NORMAL', ':w', false);
-  assert.equal(incomplete.status, 'PLAYING');
-  assert.match(incomplete.message, /OBJECTIVES INCOMPLETE/);
-  const finished = updateGameState(incomplete, cursor, 'NORMAL', ':help nvim', true);
-  assert.equal(finished.status, 'PLAYING');
-  assert.equal(finished.message, '');
+  assert.equal(updateGameState(state, cursor, 'NORMAL', ':w', undefined, false).status, 'SUCCESS');
+  assert.equal(updateGameState(state, cursor, 'NORMAL', ':w', 'Open help.', false).status, 'PLAYING');
+  assert.equal(updateGameState(state, cursor, 'NORMAL', ':help nvim', undefined, true).status, 'PLAYING');
+});
+
+test('an early write points to the current objective and clears when the player advances', () => {
+  const incomplete = updateGameState(state, cursor, 'NORMAL', ':w', 'Open help.', false);
+  assert.match(incomplete.message, /Open help/);
+  assert.equal(updateGameState(incomplete, cursor, 'NORMAL', undefined, 'Open help.', false).message, incomplete.message);
+  assert.equal(updateGameState(incomplete, cursor, 'NORMAL', ':help nvim', 'Close help.', true).message, '');
+});
+
+test('a write after timeout preserves the failure reason', () => {
+  const timedOut = { ...state, status: 'GAMEOVER', message: 'CONNECTION TIMEOUT' };
+  const result = updateGameState(timedOut, cursor, 'NORMAL', ':w', 'Close help.', false);
+  assert.equal(result.message, timedOut.message);
 });
 
 test('keystroke limits fail only after the configured maximum', () => {
@@ -97,11 +105,11 @@ test('arbitrary input streams retain only the last 100 eligible Normal-mode keys
 
 test('mission submission transitions hold for arbitrary commands and prior states', () => {
   fc.assert(fc.property(
-    fc.constantFrom('PLAYING', 'SUCCESS', 'LANDING', 'GAMEOVER', 'BRIEFING', 'EPISODE_INTRO', 'EPISODE_COMPLETE'),
+    fc.constantFrom('PLAYING', 'SUCCESS', 'LANDING', 'GAMEOVER', 'BRIEFING', 'EPISODE_COMPLETE'),
     fc.oneof(fc.constantFrom(':w', ':wq', undefined), fc.string()),
     fc.boolean(),
     (status, command, allDone) => {
-      const result = updateGameState({ ...state, status }, cursor, 'NORMAL', command, allDone);
+      const result = updateGameState({ ...state, status }, cursor, 'NORMAL', command, allDone ? undefined : 'Close help.', false);
       assert.equal(result.status, status === 'PLAYING' && command === ':w' && allDone ? 'SUCCESS' : status);
     },
   ), { seed: 20261129, numRuns: 200 });

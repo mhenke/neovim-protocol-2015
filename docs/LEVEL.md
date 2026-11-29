@@ -10,8 +10,8 @@ In Episodes 1 and 2, players believe they're rescuing a captured partner. The tw
 ---
 
 ### LEVEL 1: FIRST STEPS
-**Core Skill:** `:help nvim`, `:q`, `i`, `Esc`, `h/j/k/l`, `w`, `Ctrl-d`, `:w`
-**Objectives:** Pull Echo's dead-drop handshake from the local manual (`:help nvim`), close the split (`:q`), inject `// GHOST ONLINE`, navigate to `Agent` and `STATUS`, scroll past the carrier noise to `RD_SECTOR_TRACE`, then submit with `:w`.
+**Core Skill:** `:help`, `:q`, `i`, `Esc`, `h/j/k/l`, `w`, `Ctrl-d`, `:w`
+**Objectives:** Pull Echo's dead-drop handshake from the local manual (`:help`), close the split (`:q`), inject `// GHOST ONLINE`, navigate to `Agent` and `STATUS`, scroll past the carrier noise to `RD_SECTOR_TRACE`, then submit with `:w`.
 **Narrative:** Ghost pulls Echo's hidden handshake from the local manual and follows the perimeter signal trace toward the R&D sector.
 
 ---
@@ -85,7 +85,7 @@ In Episodes 1 and 2, players believe they're rescuing a captured partner. The tw
 ---
 
 ### LEVEL 11: BUFFER & WINDOW MANAGEMENT
-**Core Skill:** `:vs`, `Ctrl-w h`
+**Core Skill:** `:vs`, `:wincmd h`, `:wincmd l`
 **Narrative:** The investigation reaches the Core. Ghost compares a log with its credentials as the episode introduction reveals Echo's upload.
 
 ---

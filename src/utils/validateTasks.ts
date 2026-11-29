@@ -1,14 +1,16 @@
-import type { Task } from '../types';
+import type { Text } from '@codemirror/state';
+import type { Task, VimMode } from '../types';
 
 interface TaskSnapshot {
-  text: string[];
+  doc: Text;
   cursor: { x: number; y: number };
+  mode: VimMode;
   keys: string[];
   command?: string;
 }
 
 interface ValidationContext extends TaskSnapshot {
-  buffer: string;
+  buffer?: string;
   line: string;
 }
 
@@ -36,14 +38,18 @@ function matchesSequenceTarget(target: Task<'verify_key_sequence'>['target'], co
   return values(target.value).some(value => onTarget(value, context));
 }
 
+function bufferContains(context: ValidationContext, value: string): boolean {
+  return (context.buffer ??= context.doc.toString()).includes(value);
+}
+
 const validators: Validators = {
   contains: (task, context) => {
     const expected = values(task.value);
-    return expected.length > 0 && expected.every(value => context.buffer.includes(value));
+    return expected.length > 0 && expected.every(value => bufferContains(context, value));
   },
   missing: (task, context) => {
     const expected = values(task.value);
-    return expected.length > 0 && expected.every(value => !context.buffer.includes(value));
+    return expected.length > 0 && expected.every(value => !bufferContains(context, value));
   },
   cursor_on: (task, context) => values(task.value).some(value => onTarget(value, context)),
   run_command: (task, context) => values(task.value).some(value =>
@@ -58,23 +64,24 @@ const validators: Validators = {
 };
 
 function matchesObjective<K extends Task['type']>(task: Task<K>, context: ValidationContext): boolean {
-  return validators[task.type](task, context);
+  return (!task.requiresNormalMode || context.mode === 'NORMAL') && validators[task.type](task, context);
 }
 
 export function validateTasks(tasks: Task[], snapshot: TaskSnapshot): Task[] {
-  const context = {
+  const firstIncomplete = tasks.findIndex(task => !task.completed);
+  if (firstIncomplete === -1) return tasks;
+  const row = snapshot.cursor.y + 1;
+  const context: ValidationContext = {
     ...snapshot,
-    buffer: snapshot.text.join('\n'),
-    line: snapshot.text[snapshot.cursor.y] ?? '',
+    line: row >= 1 && row <= snapshot.doc.lines ? snapshot.doc.line(row).text : '',
   };
-  let changed = false;
-  const next = tasks.slice();
-  for (let index = 0; index < next.length; index++) {
-    const task = next[index];
+  let next = tasks;
+  for (let index = firstIncomplete; index < tasks.length; index++) {
+    const task = tasks[index];
     if (task.completed) continue;
     if (!matchesObjective(task, context)) break;
+    if (next === tasks) next = tasks.slice();
     next[index] = { ...task, completed: true };
-    changed = true;
   }
-  return changed ? next : tasks;
+  return next;
 }

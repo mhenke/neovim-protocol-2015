@@ -11,11 +11,13 @@ interface LevelIntroProps {
     objective: string;
     skills: string[];
   };
-  onStart: () => void;
+  timeLimit?: number;
+  onStart: (untimed: boolean) => void;
 }
 
 export const LevelIntro: React.FC<LevelIntroProps> = ({ 
   level,
+  timeLimit,
   onStart 
 }) => {
 
@@ -39,13 +41,23 @@ export const LevelIntro: React.FC<LevelIntroProps> = ({
 
         <div className="mb-4 space-y-2">
           {level.number === 1 && (
-            <p>In the editor, type <kbd className="whitespace-nowrap font-mono text-primary-container">:help nvim</kbd>, then press <kbd className="font-mono">Enter</kbd>.</p>
+            <p>In the editor, type <kbd className="whitespace-nowrap font-mono text-primary-container">:help</kbd>, then press <kbd className="font-mono">Enter</kbd>.</p>
           )}
           <p className="text-on-surface-variant">Every objective shows a key hint. No memorization needed.</p>
         </div>
 
         <div className="mb-4 text-center">
-          <Button autoFocus onClick={onStart}>ENGAGE PROTOCOL</Button>
+          {timeLimit !== undefined && (
+            <p className="mb-3 text-sm text-on-surface-variant">
+              Timed challenge: {timeLimit} seconds. Both options advance the campaign.
+            </p>
+          )}
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button autoFocus onClick={() => onStart(false)}>Open editor</Button>
+            {timeLimit !== undefined && (
+              <Button variant="secondary" onClick={() => onStart(true)}>Play without a timer</Button>
+            )}
+          </div>
         </div>
 
         {level.skills.length > 0 && (

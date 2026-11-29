@@ -1,9 +1,3 @@
-interface EpisodeIntroContent {
-  title: string;
-  description: string;
-  character?: { name: string; message: string };
-}
-
 interface EpisodeCompleteContent {
   title: string;
   summary: string;
@@ -18,7 +12,6 @@ interface NarrativeContent {
     description: string;
     instructions: string;
   };
-  episodeIntro: (episode: number) => EpisodeIntroContent;
   episodeComplete: (episode: number) => EpisodeCompleteContent;
   gameComplete: {
     title: string;
@@ -38,37 +31,6 @@ export const narrativeService: NarrativeContent = {
     subtitle: "CYBERPUNK TERMINAL ADVENTURE",
     description: "YEAR: 2015 — AETHLGARD BIOTECH CORP.\nSTATUS: MAINFRAME BREACH DETECTED\nIDENTITY: GHOST // ROLE: INTRUSION SPECIALIST\nOBJECTIVE: LOCATE AND EXTRACT ECHO // MISSING PARTNER\nTHREAT LEVEL: CRITICAL // DAEMON ACTIVITY INCREASING",
     instructions: "A terminal-based adventure to master Neovim through a cyberpunk narrative.\nUse Vim keys to play. Press Space on the start button."
-  },
-
-  episodeIntro: (episode: number) => {
-    const episodeMessages: Record<number, EpisodeIntroContent> = {
-      1: {
-        title: "THE BREACH",
-        description: "Agent 'Echo' went dark 72 hours ago. You are at the perimeter.\n\nThe system logs are fragmented, but they contain the coordinates to the R&D sector.\n\nUse basic navigation and editing tools to reconstruct the trail without tripping the perimeter alarms.",
-        character: {
-          name: "ECHO",
-          message: "I'm trapped in the mainframe. Follow my signal trace to locate me. The perimeter logs hold the key."
-        }
-      },
-      2: {
-        title: "THE TRACE",
-        description: "You've breached R&D. The security here is adaptive. 'Watcher' daemons trace every connection.\n\nSpeed is your only defense. You must manipulate data structures instantly. Repetitive actions will get you caught.\n\nEfficiency is survival.",
-        character: {
-          name: "ECHO",
-          message: "Watcher is learning. Every action you take, it adapts. You must be unpredictable. Use advanced techniques."
-        }
-      },
-      3: {
-        title: "THE CORE",
-        description: "You've reached the Core. The truth is worse than we thought.\n\nEcho wasn't captured. Echo was uploaded. They are the system now.\n\nTo free them, you must operate with surgical precision. The interface provides no help here. You must know your tools.",
-        character: {
-          name: "ECHO",
-          message: "I'm not trapped. I am the trap. To free me, you must break me. Use everything you've learned."
-        }
-      }
-    };
-    
-    return episodeMessages[episode] || episodeMessages[1];
   },
 
   episodeComplete: (episode: number) => {

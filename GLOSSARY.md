@@ -17,11 +17,19 @@ A self-contained Neovim exercise with starting **Virtual Files**, fixed **Object
 _Avoid_: Level, challenge
 
 **Mission Attempt**:
-One try at a **Mission**, with its own **Objective** progress, **Virtual File** changes, and limit usage. A retry starts a fresh **Mission Attempt** at the same **Mission**.
+One try at a **Mission**, with its own **Objective** progress, **Virtual File** changes, and applicable **Mission Limit**. A retry starts a fresh **Mission Attempt** at the same **Mission**.
 
 **Objective**:
 A required player action or observable text outcome within a **Mission**. **Objectives** complete in order during a **Mission Attempt**, starting from the first incomplete **Objective**, and stay complete even after later edits.
 _Avoid_: Task, subtask
+
+**Mission Submission**:
+The final write that successfully ends a **Mission Attempt** once all **Objectives** are complete. A write with objectives remaining saves the **Virtual File** without submitting the **Mission**.
+_Avoid_: Save, objective completion
+
+**Mission Debrief**:
+The result shown after a **Mission Submission**, with the **Lore Reveal**, attempt statistics, and commands to review. It confirms objective completion, not mastery of every listed command.
+_Avoid_: Mastery report
 
 **Virtual File**:
 A named document that exists only within a **Mission Attempt**, never on the player's host filesystem.
@@ -40,7 +48,7 @@ A read-only secondary **Window** containing the simulator's concise guide, rathe
 _Avoid_: Help modal, manual
 
 **Mission Limit**:
-An optional time or keystroke budget set by a **Mission**. Running out of time or exceeding the keystroke budget ends the current **Mission Attempt**.
+An optional time or keystroke budget for a **Mission Attempt**. Running out of time or exceeding the keystroke budget ends that attempt; where untimed play is offered, it removes the time budget without changing the **Objectives** or **Campaign** progression.
 _Avoid_: Threat meter, score
 
 **Lore Reveal**:

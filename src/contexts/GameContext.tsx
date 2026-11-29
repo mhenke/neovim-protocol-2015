@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { GameState, Level, NarrativeState, GameContextType } from '../types';
+import type { GameState, Level, GameContextType } from '../types';
 import { createInitialGameState, resolveLevelLoad } from '../utils/levels';
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -8,20 +8,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [gameState, setGameState] = useState<GameState>(createInitialGameState);
 
   const [currentLevel, setCurrentLevel] = useState<Level | null>(null);
-  const [narrativeState, setNarrativeState] = useState<NarrativeState>({
-    currentEpisode: null,
-    storyBeatsCompleted: [],
-    eventsDiscovered: [],
-    charactersMet: [],
-    loreFragments: [],
-    narrativeFlags: {}
-  });
 
+  const timerRunning = gameState.status === 'PLAYING' && gameState.timeLeft !== null;
   useEffect(() => {
-    if (gameState.status !== 'PLAYING') return;
+    if (!timerRunning) return;
     const timer = window.setInterval(() => {
       setGameState(prev => {
-        if (prev.timeLeft === null) return prev;
+        if (prev.status !== 'PLAYING' || prev.timeLeft === null) return prev;
         if (prev.timeLeft <= 1) {
           return { ...prev, timeLeft: 0, status: 'GAMEOVER', message: 'CONNECTION TIMEOUT' };
         }
@@ -29,10 +22,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [gameState.status]);
+  }, [timerRunning]);
 
-  const loadLevel = (index: number) => {
-    const result = resolveLevelLoad(index, gameState.status);
+  const loadLevel = (index: number, startUntimed = false) => {
+    const result = resolveLevelLoad(index, startUntimed);
     if (result.kind !== 'ready') {
       setGameState(previous => ({
         ...previous,
@@ -43,9 +36,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     const { level, state } = result;
     setCurrentLevel(level);
-    if (state.status === 'EPISODE_INTRO') {
-      setNarrativeState(previous => ({ ...previous, currentEpisode: level.config.episode }));
-    }
     setGameState(state);
   };
 
@@ -55,7 +45,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     currentLevel,
     setCurrentLevel,
     loadLevel,
-    narrativeState,
   };
 
   return (
