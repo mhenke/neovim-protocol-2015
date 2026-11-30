@@ -3,23 +3,40 @@ import type { CaseFileEntry, EditorSession, GameState, Mission, GameContextType 
 import { fileMission } from '../utils/caseFile';
 import { createInitialGameState, resolveMissionLoad } from '../utils/missions';
 import { loadSession, saveSession } from '../utils/sessionStorage';
+import { parseUrlParams } from '../utils/urlParams';
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const urlParams = React.useMemo(parseUrlParams, []);
   const savedSession = React.useMemo(loadSession, []);
-  const [gameState, setGameState] = useState<GameState>(() => savedSession?.gameState ?? createInitialGameState());
-  const [editorSession, setEditorSession] = useState<EditorSession | null>(savedSession?.editor ?? null);
+  const [gameState, setGameState] = useState<GameState>(() => {
+    const base = savedSession?.gameState ?? createInitialGameState();
+    if (urlParams.missionIndex !== null) {
+      const result = resolveMissionLoad(urlParams.missionIndex, urlParams.skipIntro);
+      if (result.kind === 'ready') {
+        return { ...result.state, attemptId: base.attemptId };
+      }
+    }
+    if (urlParams.skipIntro && base.status === 'BRIEFING') {
+      return { ...base, status: 'PLAYING' as const };
+    }
+    return base;
+  });
+  const [editorSession, setEditorSession] = useState<EditorSession | null>(() => savedSession?.editor ?? null);
   const [caseFile, setCaseFile] = useState<CaseFileEntry[]>(() => savedSession?.caseFile ?? []);
   const filedAttempt = React.useRef<number | null>(null);
 
   const [currentMission, setCurrentMission] = useState<Mission | null>(() => {
+    const targetIndex = urlParams.missionIndex !== null ? urlParams.missionIndex : savedSession?.gameState.currentMissionIndex;
+    if (targetIndex === undefined || targetIndex === null) return null;
+    const result = resolveMissionLoad(targetIndex);
+    if (result.kind !== 'ready') return null;
     const saved = savedSession?.mission;
-    if (!savedSession || !saved) return null;
-    const result = resolveMissionLoad(savedSession.gameState.currentMissionIndex);
-    return result.kind === 'ready' && result.mission.id === saved.id
-      ? { ...result.mission, tasks: saved.tasks, observed: saved.observed }
-      : null;
+    if (saved && saved.id === result.mission.id && urlParams.missionIndex === null) {
+      return { ...result.mission, tasks: saved.tasks, observed: saved.observed };
+    }
+    return result.mission;
   });
 
   // A Mission Submission files the evidence once per attempt; replay replaces that Mission's entry.

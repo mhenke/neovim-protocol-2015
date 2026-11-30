@@ -29,7 +29,7 @@ export const narrativeService: NarrativeContent = {
   },
 
   chapterComplete: (chapter: number) => {
-    const chapterMessages: Record<number, ChapterCompleteContent> = {
+    const chapterMessages: Record<string, ChapterCompleteContent> = {
       "1": {
         title: "THE BREACH COMPLETE",
         summary: "The manifest opens the R&D stairwell. Someone has taped a shift note over the light switch.",

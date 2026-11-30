@@ -53,7 +53,7 @@ function getPrompt(cm: VimAdapter | null) {
 }
 
 function getMode(cm: VimAdapter | null): VimMode {
-  return getVimModeName(!!getPrompt(cm), cm?.state.vim);
+  return getVimModeName(!!getPrompt(cm), cm?.state.vim ?? undefined);
 }
 
 function getPromptLabel(prefix?: string | null): string {
@@ -226,7 +226,7 @@ export const VimEditor: React.FC = () => {
         return;
       }
       const cm = getCM(view);
-      const insert = !!cm?.state.vim.insertMode;
+      const insert = !!cm?.state.vim?.insertMode;
       const dialog = !!getPrompt(cm);
       setGameState(previous => recordKeystroke(previous, mission.config.maxKeystrokes));
 
@@ -301,7 +301,7 @@ export const VimEditor: React.FC = () => {
               insertMode: !!vimState?.insertMode,
               overwrite: !!cm?.state.overwrite,
               replaceAction: !!action && action.action === 'replace',
-              edit: edit && { operator: String(edit.operator), motion: String(edit.motion) },
+              edit: edit && typeof edit === 'object' ? { operator: String((edit as { operator?: unknown }).operator), motion: String((edit as { motion?: unknown }).motion) } : undefined,
               sameAsPrevious: edit === previousEdit,
               typedText: transaction.isUserEvent('input.type'),
               insideVimOp: !!cm?.curOp?.isVimOp,

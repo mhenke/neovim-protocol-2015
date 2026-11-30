@@ -1,34 +1,32 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { TerminalLayout } from '../layout/TerminalLayout';
 import { GlitchText } from '../ui/GlitchText';
-import { Button } from '../ui/Button';
 import { StoryPanel } from '../ui/StoryPanel';
 
 interface SwitchboardScreenProps {
   onStart: () => void;
 }
 
-type Phase = 'idle' | 'calling' | 'response' | 'printer' | 'ready';
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+type Phase = 'idle' | 'dialing' | 'connected' | 'response' | 'printer' | 'ready';
 
 export const SwitchboardScreen: React.FC<SwitchboardScreenProps> = ({ onStart }) => {
   const [phase, setPhase] = useState<Phase>('idle');
+  const [input, setInput] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
   const artwork = new URL('../../../docs/neovim-protocol-artwork/webp/episodes/episode-01-the-breach.webp', import.meta.url).href;
-  const skipRef = useRef<HTMLButtonElement>(null);
 
+  // Dramatic timing for each phase transition
   useEffect(() => {
-    if (prefersReducedMotion()) {
-      if (phase !== 'idle' && phase !== 'ready') setPhase('ready');
-      return;
+    if (phase === 'dialing') {
+      const t = setTimeout(() => setPhase('connected'), 800);
+      return () => clearTimeout(t);
     }
-    if (phase === 'calling') {
-      const t = setTimeout(() => setPhase('response'), 1200);
+    if (phase === 'connected') {
+      const t = setTimeout(() => setPhase('response'), 1500);
       return () => clearTimeout(t);
     }
     if (phase === 'response') {
-      const t = setTimeout(() => setPhase('printer'), 2000);
+      const t = setTimeout(() => setPhase('printer'), 2200);
       return () => clearTimeout(t);
     }
     if (phase === 'printer') {
@@ -37,27 +35,26 @@ export const SwitchboardScreen: React.FC<SwitchboardScreenProps> = ({ onStart })
     }
   }, [phase]);
 
-  const skip = () => setPhase('ready');
-
-  const initiateCall = () => {
-    if (phase === 'idle') setPhase(prefersReducedMotion() ? 'ready' : 'calling');
-  };
-
+  // Keyboard-only: listen for Enter to initiate, then Enter to continue
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (phase === 'idle' && (e.key === 'Enter' || e.key === ' ')) {
+      if (e.key === 'Enter') {
         e.preventDefault();
-        initiateCall();
-      } else if (phase !== 'idle' && phase !== 'ready' && (e.key === 'Escape' || e.key === ' ')) {
-        e.preventDefault();
-        skip();
+        if (phase === 'idle') {
+          setPhase('dialing');
+        } else if (phase === 'ready') {
+          onStart();
+        }
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [phase]);
+  }, [phase, onStart]);
 
-  const showSkip = phase !== 'idle' && phase !== 'ready';
+  // Auto-focus the input on mount
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   return (
     <TerminalLayout>
@@ -86,27 +83,55 @@ export const SwitchboardScreen: React.FC<SwitchboardScreenProps> = ({ onStart })
         <div className="mb-4 border border-outline bg-surface-container-low p-3 font-mono text-sm space-y-1">
           <p className="text-primary-container">ROOK :: SESSION ESTABLISHED</p>
           <p className="text-on-surface">CONTACT: ECHO</p>
-          <p className="text-on-surface-variant">STATUS: NO RESPONSE</p>
+          <p className="text-on-surface-variant">STATUS: {phase === 'idle' ? 'NO RESPONSE' : phase === 'dialing' ? 'DIALING...' : phase === 'connected' ? 'CONNECTED' : 'ACTIVE'}</p>
           <p className="text-on-surface-variant">LAST ACTIVITY: 18:04:10</p>
         </div>
 
         {phase === 'idle' && (
           <div className="text-center">
-            <p className="mb-4 text-on-surface-variant">Outgoing call ready.</p>
-            <Button autoFocus onClick={initiateCall}>
-              [ENTER] Initiate contact
-            </Button>
+            <div className="mb-4 flex items-center justify-center gap-2 font-mono text-sm">
+              <span className="text-primary-container">ROOK&gt;</span>
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    setPhase('dialing');
+                  }
+                }}
+                className="min-h-11 flex-1 border border-outline bg-surface-container-lowest px-2 text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)]"
+                placeholder="Type CALL ECHO and press Enter"
+                aria-label="Switchboard command input"
+              />
+            </div>
+            <p className="text-xs text-on-surface-variant">Keyboard only. Press Enter to initiate contact.</p>
           </div>
         )}
 
-        {phase === 'calling' && (
+        {phase === 'dialing' && (
           <div className="text-center">
             <GlitchText
               as="h1"
-              text="CONNECTING..."
+              text="DIALING..."
               color="cyan"
               className="text-xl md:text-2xl"
             />
+            <p className="mt-2 font-mono text-xs text-tertiary-container">ESTABLISHING CONNECTION</p>
+          </div>
+        )}
+
+        {phase === 'connected' && (
+          <div className="text-center">
+            <GlitchText
+              as="h1"
+              text="CONNECTED"
+              color="cyan"
+              className="text-xl md:text-2xl"
+            />
+            <p className="mt-2 font-mono text-xs text-tertiary-container">CHANNEL OPEN · 18:06 / 2015</p>
           </div>
         )}
 
@@ -131,30 +156,18 @@ export const SwitchboardScreen: React.FC<SwitchboardScreenProps> = ({ onStart })
             <p className="mt-1 text-sm text-on-surface">
               Beside the switchboard, the desk printer flashes STALLED. A missing test page blocks a parcel slip from Echo's line.
             </p>
+            <p className="mt-2 text-xs text-on-surface-variant">
+              The paused spooler allows removal of the failed job only. Save the repaired queue to restart it.
+            </p>
           </section>
         )}
 
         {phase === 'ready' && (
           <div className="text-center">
             <p className="mb-4 text-on-surface-variant">
-              The paused spooler allows removal of the failed job only. Save the repaired queue to restart it.
+              The investigation has begun. Ticket 41 is waiting in the queue.
             </p>
-            <Button autoFocus onClick={onStart}>
-              Continue to briefing
-            </Button>
-          </div>
-        )}
-
-        {showSkip && (
-          <div className="text-center">
-            <button
-              ref={skipRef}
-              type="button"
-              className="min-h-11 px-3 text-xs text-on-surface-variant hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tertiary-container)]"
-              onClick={skip}
-            >
-              Skip (Esc)
-            </button>
+            <p className="mb-4 font-mono text-xs text-on-surface-variant">Press Enter to continue to the briefing.</p>
           </div>
         )}
       </StoryPanel>

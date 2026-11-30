@@ -85,9 +85,15 @@ export const StatusBar: React.FC<StatusBarProps> = ({ className = '' }) => {
             </ol>
           )}
         </div>
+        {caseFile.length > 0 && caseFile[caseFile.length - 1].lead && (
+          <section className="mt-3 border-t border-outline pt-2" aria-label="Investigative lead">
+            <h3 className="font-label text-xs text-secondary">Investigative lead</h3>
+            <p className="font-mono text-xs text-on-surface-variant">{caseFile[caseFile.length - 1].lead}</p>
+          </section>
+        )}
         {currentMission && (
-          <section className="mt-3 border-t border-outline pt-2" aria-label="Current lead">
-            <h3 className="font-label text-xs text-secondary">Current lead</h3>
+          <section className="mt-3 border-t border-outline pt-2" aria-label="Current objective">
+            <h3 className="font-label text-xs text-secondary">Current objective</h3>
             <p className="font-mono text-xs text-on-surface-variant">{currentMission.config.objective}</p>
           </section>
         )}

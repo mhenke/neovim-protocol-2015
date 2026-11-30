@@ -96,6 +96,7 @@ export interface CaseFileEntry {
   missionId: number;
   objective: string;
   evidence: string[];
+  lead?: string;
 }
 
 export interface EditorSession {

@@ -57,7 +57,7 @@ const validators: Validators = {
       ? context.command === value
       : endsWithKeys(context.keys, Array.from(value))),
   command_and_cursor_on: (task, context) =>
-    values(task.command).includes(context.command) &&
+    context.command !== undefined && values(task.command).includes(context.command) &&
     values(task.value).some(value => onTarget(value, context)),
   verify_key_sequence: (task, context) =>
     endsWithKeys(context.keys, task.expectedKeySequence) && matchesSequenceTarget(task.target, context),
