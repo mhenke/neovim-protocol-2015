@@ -21,7 +21,9 @@ async function seedBriefing(page: Page, index: number, status: 'BRIEFING' | 'SUC
   await page.addInitScript(({ key, value }) => {
     localStorage.setItem(key, value);
   }, { key: SESSION_KEY, value: JSON.stringify(session) });
-  await page.goto('.', { waitUntil: 'domcontentloaded' });
+  // Cache-bust the search string: a hash-only change is a same-document
+  // navigation, so the init script would never re-run for the next mission.
+  await page.goto(`/?seed=${index}#/mission/${index + 1}`, { waitUntil: 'domcontentloaded' });
 }
 
 async function openMissionOneEditor(page: Page): Promise<void> {

@@ -15,8 +15,14 @@ export const SwitchboardScreen: React.FC<SwitchboardScreenProps> = ({ onStart })
   const inputRef = useRef<HTMLInputElement>(null);
   const artwork = new URL('../../../docs/neovim-protocol-artwork/webp/episodes/episode-01-the-breach.webp', import.meta.url).href;
 
+  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   // Dramatic timing for each phase transition
   useEffect(() => {
+    if (reducedMotion) {
+      if (phase !== 'idle' && phase !== 'ready') setPhase('ready');
+      return;
+    }
     if (phase === 'dialing') {
       const t = setTimeout(() => setPhase('connected'), 800);
       return () => clearTimeout(t);
@@ -33,7 +39,10 @@ export const SwitchboardScreen: React.FC<SwitchboardScreenProps> = ({ onStart })
       const t = setTimeout(() => setPhase('ready'), 1800);
       return () => clearTimeout(t);
     }
-  }, [phase]);
+  }, [phase, reducedMotion]);
+
+  // Skip to ready on Enter during any non-idle, non-ready phase
+  // (handled by the keyboard handler below)
 
   // Keyboard-only: listen for Enter to initiate, then Enter to continue
   useEffect(() => {
@@ -44,7 +53,13 @@ export const SwitchboardScreen: React.FC<SwitchboardScreenProps> = ({ onStart })
           setPhase('dialing');
         } else if (phase === 'ready') {
           onStart();
+        } else {
+          setPhase('ready');
         }
+      }
+      if (e.key === 'Escape' && phase !== 'idle' && phase !== 'ready') {
+        e.preventDefault();
+        setPhase('ready');
       }
     };
     window.addEventListener('keydown', handler);
@@ -99,6 +114,7 @@ export const SwitchboardScreen: React.FC<SwitchboardScreenProps> = ({ onStart })
                 onKeyDown={e => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
+                    e.stopPropagation();
                     setPhase('dialing');
                   }
                 }}

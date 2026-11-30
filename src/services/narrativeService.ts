@@ -32,11 +32,11 @@ export const narrativeService: NarrativeContent = {
     const chapterMessages: Record<string, ChapterCompleteContent> = {
       "1": {
         title: "THE BREACH COMPLETE",
-        summary: "The manifest opens the R&D stairwell. Someone has taped a shift note over the light switch.",
+        summary: "Five missions. Five pieces of evidence. The manifest names the R&D stairwell — and the Watcher is already there.",
         nextChapterTitle: "THE TRACE",
         character: {
           name: "NIGHT PORTER",
-          message: "If the hall light comes on, stand still. If it stays off, the Watcher is already looking."
+          message: "I carried blankets up to that floor for twenty years. That night all they asked me for was a cable. If the hall light comes on, stand still. If it stays off, the Watcher is already looking."
         }
       },
       "2": {

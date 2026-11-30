@@ -15,12 +15,16 @@ interface ChapterCompleteProps {
     name: string;
     message: string;
   };
+  caseFile?: { missionId: number; objective: string; evidence: string[]; lead?: string }[];
+  demonstratedSkills?: string[];
   onNext: () => void;
 }
 
 export const ChapterComplete: React.FC<ChapterCompleteProps> = ({ 
   chapter,
   character,
+  caseFile,
+  demonstratedSkills,
   onNext 
 }) => {
   const [revealed, setRevealed] = React.useState(false);
@@ -38,6 +42,39 @@ export const ChapterComplete: React.FC<ChapterCompleteProps> = ({
             {chapter.summary}
           </p>
         </div>
+
+        {caseFile && caseFile.length > 0 && (
+          <section aria-label="Recovered evidence" className="mb-6 border border-outline bg-surface-container-low p-4">
+            <h3 className="font-headline font-bold text-primary-container mb-2">RECOVERED EVIDENCE</h3>
+            <ol className="space-y-2 text-sm">
+              {caseFile.map(entry => (
+                <li key={entry.missionId} className="border-l-2 border-primary-container pl-3">
+                  <span className="font-mono text-primary-container">MISSION {entry.missionId}</span>
+                  <p className="text-on-surface">{entry.objective}</p>
+                  {entry.evidence.length > 0 && (
+                    <p className="text-on-surface-variant text-xs">{entry.evidence.join(' · ')}</p>
+                  )}
+                  {entry.lead && (
+                    <p className="text-secondary text-xs mt-1">→ {entry.lead}</p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {demonstratedSkills && demonstratedSkills.length > 0 && (
+          <section aria-label="Demonstrated skills" className="mb-6 border border-outline bg-surface-container-low p-4">
+            <h3 className="font-headline font-bold text-primary-container mb-2">DEMONSTRATED SKILLS</h3>
+            <ul className="flex flex-wrap gap-2" aria-label="Learned commands">
+              {[...new Set(demonstratedSkills)].map(skill => (
+                <li key={skill} className="border border-outline px-2 py-1 text-sm text-primary-container">
+                  <kbd className="font-mono">{skill}</kbd>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         
         {character && (
           <div className="flex flex-col md:flex-row gap-6 mb-8">
