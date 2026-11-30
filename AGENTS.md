@@ -26,6 +26,11 @@ Keep the 15-mission campaign deterministic, client-only, and playable by keyboar
 - **Neovim reference assets:** Cite the official source in the [reference inventory](resources/neovim-reference/SOURCES.md). Check redistribution rights separately.
 - **Shared TypeScript modules:** Use named exports. Give distinct result variants an explicit discriminant.
 
+## Audit and evidence
+
+- **Platform scope first:** This product is keyboard-only on desktop. When auditing, confirm the target platform before scoring responsive or touch dimensions; skip mobile/touch findings for keyboard-only surfaces and note the exemption.
+- **Show your work on evidence:** When interpreting logs, relay records, or other evidence for the user, state the reasoning explicitly (e.g., "NODE-04 has the only OUT/BACK pair; NODE-09 is playback") rather than giving the answer alone. Misreads are catchable only when the reasoning is visible.
+
 ## Check and publish
 
 - **Application changes:** Run the affected `node:test` files. Use `npm test` for curriculum-wide changes. Run `npx tsc --noEmit` and `npm run build`. Add a focused regression test for new edge cases. Use `package.json` for the supported Node version.
