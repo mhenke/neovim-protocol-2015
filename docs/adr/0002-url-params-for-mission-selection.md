@@ -18,20 +18,25 @@ proven and familiar.
 
 ## Decision
 
-Adopt URL query parameters for mission selection and intro skipping, following
-Yazi Quest's convention:
+Adopt URL-based mission routing, supporting both query params and hash routes,
+following Yazi Quest's convention for params and adding hash-based paths for
+navigation without server config:
 
-1. **Mission selection:** `?mission=N`, `?level=N`, `?lvl=N`, or `?m=N` (1-based)
-   jumps to mission N. `?ep=N` or `?episode=N` jumps to the first mission of
-   chapter N.
-2. **Skip intro:** `?intro=false`, `?skipIntro=true`, or `?skip=true` skips the
+1. **Mission selection (query):** `?mission=N`, `?level=N`, `?lvl=N`, or `?m=N`
+   (1-based) jumps to mission N. `?ep=N` or `?episode=N` jumps to the first
+   mission of chapter N.
+2. **Mission selection (hash):** `/#/mission/N`, `/#/m/N`, or `/#/level/N`
+   (1-based) jumps to mission N. The URL updates automatically as the player
+   progresses through missions.
+3. **Skip intro:** `?intro=false`, `?skipIntro=true`, or `?skip=true` skips the
    briefing and goes straight to the editor.
-3. **Task overrides:** `?tasks=all` or `?tasks=1,2` marks tasks complete;
+4. **Task overrides:** `?tasks=all` or `?tasks=1,2` marks tasks complete;
    `?startAtTask=N` starts at task N. Useful for testing.
-4. **Debug:** `?debug=true` is parsed (reserved for future use).
+5. **Debug:** `?debug=true` is parsed (reserved for future use).
 
-URL params override the saved session when present. Without params, the saved
-session (or Mission 1) is used as before.
+Query params take precedence over hash params. Without params, the saved session
+(or Mission 1) is used as before. The URL hash updates via `replaceState` on
+every mission load, so the address bar always reflects the current mission.
 
 ## Consequences
 
@@ -52,8 +57,8 @@ session (or Mission 1) is used as before.
 
 ## Implementation
 
-- `src/utils/urlParams.ts` — `parseUrlParams()` returns `{ missionIndex, skipIntro, debug, tasks, startAtTask }`.
-- `src/contexts/GameContext.tsx` — reads URL params on mount; overrides saved session when present.
+- `src/utils/urlParams.ts` — `parseUrlParams()` returns `{ missionIndex, skipIntro, debug, tasks, startAtTask }`. Supports both query params and hash routes. `buildMissionUrl(index)` returns `#/mission/N`.
+- `src/contexts/GameContext.tsx` — reads URL params on mount; overrides saved session when present. Updates the URL hash via `replaceState` on every mission load.
 
 ## References
 
