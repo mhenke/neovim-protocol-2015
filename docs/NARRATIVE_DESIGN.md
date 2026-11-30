@@ -25,7 +25,9 @@ Each handoff starts with something the player just recovered or changed. The nex
 
 The case file is **Rook**'s record of recovered evidence. Each **Mission Submission** files one entry with the **Mission** number, its **Mission Objective**, and the evidence observed during the **Mission Attempt**. The entry is shown in that **Mission Debrief**, where the player can review the campaign so far before the next handoff. Replaying a Mission replaces its entry; retries before a submission do not add one.
 
-Evidence comes from the **Signal Intercepts** recorded by completed **Tasks** and the discoveries observed in the attempt. Do not add a live answer from **Echo** to the case file before the first explicit confirmation in Mission 11, and do not show the case file at the campaign title, where no evidence has been recovered. The chapter banners and existing mission stills are the only artwork; the case file is text on the debrief screen.
+Evidence comes from the **Signal Intercepts** recorded by completed **Tasks** and the discoveries observed in the attempt. Do not add a live answer from **Echo** to the case file before the first explicit confirmation in Mission 11, and do not show the case file at the campaign title, where no evidence has been recovered. The chapter banners and existing mission stills are the only artwork; the case file is text on the debrief screen and in the in-editor case file view.
+
+Design precedent: Yazi Quest builds an evidence trail whose meaning changes as later discoveries reinterpret earlier artifacts. Apply that method here — record what each Mission established, attribute discoveries to the artifact and actor that produced them, and let later Missions change their interpretation. Do not copy Yazi Quest's level-specific input paths or gate essential comprehension behind an opaque score; keep progression in explicit campaign orchestration and preserve keyboard input ownership.
 
 The table describes proposed continuity where the [mission review](LEVEL.md) calls for changes. Preserve the existing Chapter boundaries and the carbon's return in the final exchange.
 
