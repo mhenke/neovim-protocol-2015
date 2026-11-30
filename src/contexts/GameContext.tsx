@@ -33,10 +33,33 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const result = resolveMissionLoad(targetIndex);
     if (result.kind !== 'ready') return null;
     const saved = savedSession?.mission;
-    if (saved && saved.id === result.mission.id && urlParams.missionIndex === null) {
-      return { ...result.mission, tasks: saved.tasks, observed: saved.observed };
+    let mission = (saved && saved.id === result.mission.id && urlParams.missionIndex === null)
+      ? { ...result.mission, tasks: saved.tasks, observed: saved.observed }
+      : result.mission;
+    // Apply URL task overrides
+    if (urlParams.tasks && mission.tasks.length > 0) {
+      const completedIds = urlParams.tasks === 'all'
+        ? mission.tasks.map((_, i) => String(i + 1))
+        : urlParams.tasks.split(',').map(s => s.trim());
+      mission = {
+        ...mission,
+        tasks: mission.tasks.map((t, i) => ({
+          ...t,
+          completed: completedIds.includes(String(i + 1)) || completedIds.includes(t.description),
+        })),
+      };
     }
-    return result.mission;
+    if (urlParams.startAtTask && urlParams.startAtTask > 0 && mission.tasks.length > 0) {
+      const idx = urlParams.startAtTask - 1;
+      mission = {
+        ...mission,
+        tasks: mission.tasks.map((t, i) => ({
+          ...t,
+          completed: i < idx,
+        })),
+      };
+    }
+    return mission;
   });
 
   // A Mission Submission files the evidence once per attempt; replay replaces that Mission's entry.
