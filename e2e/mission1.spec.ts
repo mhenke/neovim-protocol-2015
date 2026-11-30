@@ -7,10 +7,9 @@ import { test, expect, type Page } from '@playwright/test';
 
 async function reachMission1Editor(page: Page): Promise<void> {
   await page.goto('.', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /Initiate contact/i }).focus();
+  await page.getByLabel('Switchboard command input').focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('button', { name: /Continue to briefing/i })).toBeVisible({ timeout: 10000 });
-  await page.getByRole('button', { name: /Continue to briefing/i }).focus();
+  await expect(page.getByText('Press Enter to continue to the briefing.')).toBeVisible({ timeout: 10000 });
   await page.keyboard.press('Enter'); // switchboard -> briefing
   await page.getByRole('button', { name: /Open editor/i }).focus();
   await page.keyboard.press('Enter'); // briefing -> editor
@@ -44,14 +43,13 @@ const progress = (page: Page) => page.getByText(/\d+ of \d+/).first();
 test.describe('Briefing and editor presentation', () => {
   test('chapter artwork carries the briefing; command reference lives in the editor', async ({ page }) => {
     await page.goto('.', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: /Initiate contact/i }).focus();
+    await page.getByLabel('Switchboard command input').focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('button', { name: /Continue to briefing/i })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Press Enter to continue to the briefing.')).toBeVisible({ timeout: 10000 });
 
     await expect(page.locator('main img').first()).toBeVisible();
     await expect(page.getByText('Command reference')).toHaveCount(0);
 
-    await page.getByRole('button', { name: /Continue to briefing/i }).focus();
     await page.keyboard.press('Enter');
     await page.getByRole('button', { name: /Open editor/i }).focus();
     await page.keyboard.press('Enter');
