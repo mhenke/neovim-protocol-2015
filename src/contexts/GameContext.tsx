@@ -3,7 +3,7 @@ import type { CaseFileEntry, EditorSession, GameState, Mission, GameContextType 
 import { fileMission } from '../utils/caseFile';
 import { createInitialGameState, resolveMissionLoad } from '../utils/missions';
 import { loadSession, saveSession } from '../utils/sessionStorage';
-import { parseUrlParams } from '../utils/urlParams';
+import { parseUrlParams, buildMissionUrl } from '../utils/urlParams';
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
@@ -100,6 +100,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loadMission = (index: number, startUntimed = false) => {
     setEditorSession(null);
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', buildMissionUrl(index));
+    }
     const result = resolveMissionLoad(index, startUntimed);
     if (result.kind !== 'ready') {
       setGameState(previous => ({
