@@ -11,29 +11,41 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const urlParams = React.useMemo(parseUrlParams, []);
   const savedSession = React.useMemo(loadSession, []);
   const [gameState, setGameState] = useState<GameState>(() => {
-    const base = savedSession?.gameState ?? createInitialGameState();
-    if (urlParams.missionIndex !== null) {
-      const result = resolveMissionLoad(urlParams.missionIndex, urlParams.skipIntro);
-      if (result.kind === 'ready') {
-        return { ...result.state, attemptId: base.attemptId };
-      }
+    // Root URL (no mission param) → always start fresh
+    if (urlParams.missionIndex === null) {
+      return createInitialGameState();
     }
-    if (urlParams.skipIntro && base.status === 'BRIEFING') {
-      return { ...base, status: 'PLAYING' as const };
+    // URL has a mission → restore saved session only if it matches that mission
+    const savedMatches = savedSession && savedSession.gameState.currentMissionIndex === urlParams.missionIndex;
+    if (savedMatches && savedSession) {
+      return savedSession.gameState;
     }
-    return base;
+    const result = resolveMissionLoad(urlParams.missionIndex, urlParams.skipIntro);
+    if (result.kind === 'ready') {
+      return result.state;
+    }
+    return createInitialGameState();
   });
-  const [editorSession, setEditorSession] = useState<EditorSession | null>(() => savedSession?.editor ?? null);
-  const [caseFile, setCaseFile] = useState<CaseFileEntry[]>(() => savedSession?.caseFile ?? []);
+  const [editorSession, setEditorSession] = useState<EditorSession | null>(() => {
+    if (urlParams.missionIndex === null) return null; // root → fresh
+    const savedMatches = savedSession && savedSession.gameState.currentMissionIndex === urlParams.missionIndex;
+    return savedMatches ? (savedSession?.editor ?? null) : null;
+  });
+  const [caseFile, setCaseFile] = useState<CaseFileEntry[]>(() => {
+    if (urlParams.missionIndex === null) return []; // root → fresh
+    const savedMatches = savedSession && savedSession.gameState.currentMissionIndex === urlParams.missionIndex;
+    return savedMatches ? (savedSession?.caseFile ?? []) : [];
+  });
   const filedAttempt = React.useRef<number | null>(null);
 
   const [currentMission, setCurrentMission] = useState<Mission | null>(() => {
-    const targetIndex = urlParams.missionIndex !== null ? urlParams.missionIndex : savedSession?.gameState.currentMissionIndex;
-    if (targetIndex === undefined || targetIndex === null) return null;
+    const targetIndex = urlParams.missionIndex;
+    if (targetIndex === null) return null;
     const result = resolveMissionLoad(targetIndex);
     if (result.kind !== 'ready') return null;
     const saved = savedSession?.mission;
-    let mission = (saved && saved.id === result.mission.id && urlParams.missionIndex === null)
+    const savedMatches = savedSession && savedSession.gameState.currentMissionIndex === targetIndex;
+    let mission = (savedMatches && saved)
       ? { ...result.mission, tasks: saved.tasks, observed: saved.observed }
       : result.mission;
     // Apply URL task overrides
